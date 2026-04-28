@@ -7,7 +7,7 @@
 #include <csignal>
 #include <atomic>
 
-const float  OBSTACLE_THRESHOLD = 0.5f;
+const float  OBSTACLE_THRESHOLD = 0.12f;
 const float  DRIVE_SPEED        = 2.0f;
 const float  TURN_SPEED         = 1.0f;
 const double TURN_DURATION      = 1.0;
@@ -58,7 +58,7 @@ public:
                 } else {
                     callDiffDrive(-turnDir_ * TURN_SPEED, turnDir_ * TURN_SPEED);
                 }
-            } else if (dist < OBSTACLE_THRESHOLD) {
+            } else if (dist <= OBSTACLE_THRESHOLD) {
                 RCLCPP_INFO(this->get_logger(), "Obstacle at %.2f m — turning %s",
                             dist, turnDir_ > 0 ? "left" : "right");
                 callDiffDrive(-turnDir_ * TURN_SPEED, turnDir_ * TURN_SPEED);
@@ -93,7 +93,7 @@ private:
         int center = static_cast<int>(std::round(-scan.angle_min / scan.angle_increment));
 
         // ±30° window around forward direction
-        const float HALF_FOV = 30.0f * static_cast<float>(M_PI) / 180.0f;
+        const float HALF_FOV = 90.0f * static_cast<float>(M_PI) / 180.0f;
         int window = static_cast<int>(std::round(HALF_FOV / scan.angle_increment));
 
         float minDist = std::numeric_limits<float>::infinity();
