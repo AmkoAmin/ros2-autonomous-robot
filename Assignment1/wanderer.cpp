@@ -4,16 +4,26 @@
 #include <cmath>
 #include <limits>
 #include <chrono>
+#include <csignal>
+#include <atomic>
 
 const float  OBSTACLE_THRESHOLD = 0.5f;
-const float  DRIVE_SPEED        = 10.0f;
-const float  TURN_SPEED         = 5.0f;
+const float  DRIVE_SPEED        = 2.0f;
+const float  TURN_SPEED         = 1.0f;
 const double TURN_DURATION      = 1.0;
+
+static std::atomic<bool> g_shutdown{false};
+
+void signalHandler(int /*sig*/)
+{
+    g_shutdown.store(true);
+}
 
 class Wanderer : public rclcpp::Node
 {
 public:
-    Wanderer() : Node("wanderer"), scanReceived_(false), turnDir_(1)
+    Wanderer() : Node("wanderer"), scanReceived_(false), turnDir_(1),
+                 turning_(false)
     {
         sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>(
             "scan_filtered", 1,
@@ -24,20 +34,36 @@ public:
 
     void run()
     {
+        while (rclcpp::ok() && !g_shutdown &&
+               !client_->wait_for_service(std::chrono::seconds(1))) {
+            RCLCPP_INFO(this->get_logger(), "Waiting for diff_drive service...");
+        }
+        if (!rclcpp::ok() || g_shutdown) return;
+
+        RCLCPP_INFO(this->get_logger(), "diff_drive service available — starting wanderer");
+
         rclcpp::Rate rate(10);
 
-        while (rclcpp::ok()) {
+        while (rclcpp::ok() && !g_shutdown) {
             rclcpp::spin_some(shared_from_this());
 
             float dist = minFrontDistance();
+            auto  now  = std::chrono::steady_clock::now();
 
-            if (dist < OBSTACLE_THRESHOLD) {
+            if (turning_) {
+                double elapsed = std::chrono::duration<double>(now - turnStart_).count();
+                if (elapsed >= TURN_DURATION) {
+                    turning_ = false;
+                    turnDir_ = -turnDir_;
+                } else {
+                    callDiffDrive(-turnDir_ * TURN_SPEED, turnDir_ * TURN_SPEED);
+                }
+            } else if (dist < OBSTACLE_THRESHOLD) {
                 RCLCPP_INFO(this->get_logger(), "Obstacle at %.2f m — turning %s",
                             dist, turnDir_ > 0 ? "left" : "right");
                 callDiffDrive(-turnDir_ * TURN_SPEED, turnDir_ * TURN_SPEED);
-                rclcpp::sleep_for(std::chrono::milliseconds(
-                    static_cast<int>(TURN_DURATION * 1000)));
-                turnDir_ = -turnDir_;
+                turning_   = true;
+                turnStart_ = now;
             } else {
                 RCLCPP_INFO(this->get_logger(), "Path clear (%.2f m) — driving forward", dist);
                 callDiffDrive(DRIVE_SPEED, DRIVE_SPEED);
@@ -60,14 +86,20 @@ private:
     {
         if (!scanReceived_) return std::numeric_limits<float>::infinity();
 
-        int total  = static_cast<int>(latestScan_.ranges.size());
-        int center = total / 2;
-        int window = total / 6; // roughly 60° in front
+        const auto& scan  = latestScan_;
+        int         total = static_cast<int>(scan.ranges.size());
+
+        // Index of the ray pointing straight ahead (angle = 0°)
+        int center = static_cast<int>(std::round(-scan.angle_min / scan.angle_increment));
+
+        // ±30° window around forward direction
+        const float HALF_FOV = 30.0f * static_cast<float>(M_PI) / 180.0f;
+        int window = static_cast<int>(std::round(HALF_FOV / scan.angle_increment));
 
         float minDist = std::numeric_limits<float>::infinity();
         for (int i = center - window; i <= center + window; ++i) {
             if (i < 0 || i >= total) continue;
-            float r = latestScan_.ranges[i];
+            float r = scan.ranges[i];
             if (std::isfinite(r) && r < minDist)
                 minDist = r;
         }
@@ -87,10 +119,16 @@ private:
     sensor_msgs::msg::LaserScan latestScan_;
     bool scanReceived_;
     int  turnDir_;
+    bool turning_;
+    std::chrono::steady_clock::time_point turnStart_;
 };
 
 int main(int argc, char **argv)
 {
+    std::signal(SIGINT,  signalHandler);
+    std::signal(SIGTERM, signalHandler);
+    std::signal(SIGHUP,  signalHandler);
+
     rclcpp::init(argc, argv);
     auto node = std::make_shared<Wanderer>();
     node->run();
