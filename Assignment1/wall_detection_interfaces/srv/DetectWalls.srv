@@ -1,4 +1,0 @@
-wall_detection_interfaces/Point2D[] points
----
-bool success
-string message
