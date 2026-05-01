@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -21,7 +22,7 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 {
 	public:
 		MeasureTurnMeasureNode()
-		: Node("measure_turn_measure")
+		: Node("align")
 		{
 			current_position_.x = 0.0;
 			current_position_.y = 0.0;
@@ -50,69 +51,63 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 		void run()
 		{
 			waitForService();
-
 			all_points_.clear();
 
-			RCLCPP_INFO(this->get_logger(), "waiting for first scan");
-			const sensor_msgs::msg::LaserScan first_scan = waitForScan();
-
-			const std::vector<ScanPoint> first_scan_points =
-				convertScanToScanPoints(first_scan);
-
-			appendGlobalPoints(
-				first_scan_points,
-				current_position_,
-				degreesToRadians(0.0));
-
+			// Two scans 180 deg apart with a small backwards hop to reduce
+			// the 24 cm dead strip caused by the sensor being 12 cm ahead
+			// of the robot center.
+			scanAndAppend(0.0);
+			driveDistance(-0.10);
 			turnDegrees(180.0);
+			scanAndAppend(degreesToRadians(-30.0));
 
-			RCLCPP_INFO(this->get_logger(), "waiting for second scan");
-			const sensor_msgs::msg::LaserScan second_scan = waitForScan();
+			std::string frame_id = last_scan_.header.frame_id;
 
-			const std::vector<ScanPoint> second_scan_points =
-				convertScanToScanPoints(second_scan);
-			appendGlobalPoints(
-				second_scan_points,
-				current_position_,
-				degreesToRadians(-30.0));
-
-			const wall_detection::FieldDetectionResult result =
+			wall_detection::FieldDetectionResult result =
 				wall_detection::detectFieldFromPoints(all_points_);
 
 			if (!result.success) {
-				RCLCPP_INFO(
-					this->get_logger(),
-					"%s",
-					result.message.c_str());
-
+				RCLCPP_WARN(this->get_logger(), "%s", result.message.c_str());
 				rclcpp::shutdown();
 				return;
 			}
 
-			RCLCPP_INFO(
-				this->get_logger(),
-				"field center: x=%.3f y=%.3f",
-				result.field.center.x,
-				result.field.center.y);
-
-
-
-
-
+			const double alpha_rad = gridAlphaFromField(result.field);
 
 			RCLCPP_INFO(
 				this->get_logger(),
-				"markers published");
+				"grid alpha=%.1f deg — aligning and centering",
+				alpha_rad * 180.0 / M_PI);
+
+			// 1. Align to the grid so the axes are forward/sideways.
+			alignToGrid(alpha_rad);
+
+			// 2. Center along the forward/backward axis.
+			centerOnAxis();
+
+			// 3. Turn 90 deg and center along the other axis.
+			turnDegrees(90.0);
+			centerOnAxis();
+
+			// 4. Restore grid-aligned heading.
+			turnDegrees(-90.0);
+
+			RCLCPP_INFO(
+				this->get_logger(),
+				"done. final pose: x=%.3f y=%.3f rot=%.3f",
+				current_position_.x,
+				current_position_.y,
+				current_position_.rot);
 
 			while (rclcpp::ok()) {
 				publishVisualization(
 					all_points_,
 					result.selected_clusters,
-					second_scan.header.frame_id);
+					frame_id);
 
 				publishFieldVisualization(
 					result.field,
-					second_scan.header.frame_id);
+					frame_id);
 
 				rclcpp::spin_some(shared_from_this());
 				rclcpp::sleep_for(std::chrono::milliseconds(500));
@@ -298,6 +293,199 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 				current_position_.x,
 				current_position_.y,
 				current_position_.rot);
+		}
+
+		void driveDistance(
+			const double distance)
+		{
+			const double abs_distance = std::abs(distance);
+			const double drive_time =
+				abs_distance / (driving_speed_ * wheel_radius_);
+
+			RCLCPP_INFO(
+				this->get_logger(),
+				"driving %.3f m",
+				distance);
+
+			if (distance >= 0.0) {
+				drive(driving_speed_, driving_speed_);
+			} else {
+				drive(-driving_speed_, -driving_speed_);
+			}
+
+			rclcpp::sleep_for(
+				std::chrono::milliseconds(
+					static_cast<int>(drive_time * 1000.0)));
+
+			drive(0.0, 0.0);
+
+			current_position_.x +=
+				distance * std::cos(current_position_.rot);
+			current_position_.y +=
+				distance * std::sin(current_position_.rot);
+
+			rclcpp::sleep_for(std::chrono::milliseconds(500));
+
+			RCLCPP_INFO(
+				this->get_logger(),
+				"current pose: x=%.3f y=%.3f rot=%.3f",
+				current_position_.x,
+				current_position_.y,
+				current_position_.rot);
+		}
+
+		// Returns the minimum LiDAR distance within ±15° of the forward
+		// direction, or infinity when the cone contains no valid readings.
+		double getWallDistance()
+		{
+			const sensor_msgs::msg::LaserScan scan = waitForScan();
+			const double cone = degreesToRadians(15.0);
+			double min_dist = std::numeric_limits<double>::infinity();
+
+			std::size_t i;
+			for (i = 0; i < scan.ranges.size(); ++i) {
+				const double angle =
+					static_cast<double>(scan.angle_min) +
+					static_cast<double>(i) *
+					static_cast<double>(scan.angle_increment);
+
+				if (std::abs(normalizeAngle(angle)) > cone) {
+					continue;
+				}
+
+				const float r = scan.ranges[i];
+				if (!std::isfinite(r) ||
+					r <= scan.range_min ||
+					r >= scan.range_max)
+				{
+					continue;
+				}
+
+				if (static_cast<double>(r) < min_dist) {
+					min_dist = static_cast<double>(r);
+				}
+			}
+
+			return min_dist;
+		}
+
+		// Centers the robot along its current forward/backward axis.
+		// The sensor sits 12 cm ahead of the robot center, so the target
+		// sensor-to-wall reading for a 1 m cell is 0.5 - 0.12 = 0.38 m.
+		// If there is no wall ahead the robot turns around, centers from
+		// the wall behind, then turns back.
+		void centerOnAxis()
+		{
+			static constexpr double cell_size = 1.0;
+			static constexpr double sensor_offset = 0.12;
+			static constexpr double target_sensor_dist =
+				cell_size / 2.0 - sensor_offset;         // 0.38 m
+			// A sensor reading beyond this means the side is open.
+			static constexpr double wall_threshold =
+				cell_size - sensor_offset + 0.05;         // 0.93 m
+
+			double d = getWallDistance();
+
+			if (d < wall_threshold) {
+				// Wall ahead: drive until sensor is at target distance.
+				driveDistance(d - target_sensor_dist);
+			} else {
+				// Open side ahead: look for the wall behind instead.
+				turnDegrees(180.0);
+				d = getWallDistance();
+
+				if (d < wall_threshold) {
+					driveDistance(d - target_sensor_dist);
+				} else {
+					RCLCPP_WARN(
+						this->get_logger(),
+						"no wall found on this axis — skipping");
+				}
+
+				// Restore original heading.
+				turnDegrees(-180.0);
+			}
+		}
+
+		void driveToPoint(
+			const double x,
+			const double y)
+		{
+			const double dx = x - current_position_.x;
+			const double dy = y - current_position_.y;
+			const double distance = std::hypot(dx, dy);
+
+			if (distance < 1e-3) {
+				return;
+			}
+
+			const double target_heading = std::atan2(dy, dx);
+			const double turn = normalizeAngle(
+				target_heading - current_position_.rot);
+
+			turnDegrees(turn * 180.0 / M_PI);
+			driveDistance(distance);
+		}
+
+		void alignToGrid(
+			const double alpha_rad)
+		{
+			// Four equivalent axis-aligned headings: alpha + k*pi/2.
+			// Pick the one that needs the smallest turn from the current
+			// heading.
+			double best_turn = 0.0;
+			double best_abs = std::numeric_limits<double>::max();
+
+			int k;
+			for (k = 0; k < 4; ++k) {
+				const double target =
+					alpha_rad + static_cast<double>(k) * (M_PI / 2.0);
+				const double turn = normalizeAngle(
+					target - current_position_.rot);
+				const double abs_turn = std::fabs(turn);
+
+				if (abs_turn < best_abs) {
+					best_abs = abs_turn;
+					best_turn = turn;
+				}
+			}
+
+			turnDegrees(best_turn * 180.0 / M_PI);
+		}
+
+		void scanAndAppend(
+			const double angle_offset_rad)
+		{
+			RCLCPP_INFO(this->get_logger(), "waiting for scan");
+
+			const sensor_msgs::msg::LaserScan scan = waitForScan();
+			const std::vector<ScanPoint> scan_points =
+				convertScanToScanPoints(scan);
+
+			appendGlobalPoints(
+				scan_points,
+				current_position_,
+				angle_offset_rad);
+		}
+
+		bool hasBothAxes(
+			const wall_detection::Field & field) const
+		{
+			// extractField sets walls[0]/walls[2] from has_y_walls and
+			// walls[1]/walls[3] from has_x_walls.
+			const bool has_y = field.walls[0] || field.walls[2];
+			const bool has_x = field.walls[1] || field.walls[3];
+			return has_x && has_y;
+		}
+
+		double gridAlphaFromField(
+			const wall_detection::Field & field) const
+		{
+			// corners[0] -> corners[1] is the bottom edge of the cell;
+			// its angle in the world frame is the grid rotation alpha.
+			return std::atan2(
+				field.corners[1].y - field.corners[0].y,
+				field.corners[1].x - field.corners[0].x);
 		}
 
 		void scanCallback(
