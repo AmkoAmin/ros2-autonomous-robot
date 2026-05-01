@@ -5,7 +5,6 @@
 #include "geometry_msgs/msg/point.hpp"
 #include "visualization_msgs/msg/marker.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
-
 #include "lilac_fundamentals/wall_detection/node_detection.hpp"
 
 //for testing
@@ -124,6 +123,7 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 		static constexpr double wheel_radius_ = 0.0326;
 		static constexpr double wheel_base_ = 0.264;
 		static constexpr double turn_speed_ = 4.5;
+		static constexpr double driving_speed_ = 3.0;
 
 		struct ScanPoint
 		{

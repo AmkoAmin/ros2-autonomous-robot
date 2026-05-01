@@ -9,6 +9,49 @@ namespace wall_detection
 	{
 
 		constexpr double PI = 3.14159265358979323846;
+		constexpr double GRID_SIZE = 1.0;
+
+		// Wrap value into [min, min + size).
+		double wrapToRange(double value, double min, double size)
+		{
+			double w = std::fmod(value - min, size);
+			if (w < 0.0) {
+				w += size;
+			}
+			return min + w;
+		}
+
+		// Weighted circular mean of values on a periodic axis.
+		// Maps each value to angle 2*pi*v/period on the unit circle, takes the
+		// weighted vector mean, converts back. Robust to wraparound.
+		double weightedCircularMean(
+			const std::vector<double> & values,
+			const std::vector<double> & weights,
+			double period)
+		{
+			double sum_cos = 0.0;
+			double sum_sin = 0.0;
+			double weight_total = 0.0;
+
+			for (std::size_t i = 0; i < values.size(); ++i) {
+				const double angle = 2.0 * PI * values[i] / period;
+				const double w = (i < weights.size()) ? weights[i] : 1.0;
+				sum_cos += w * std::cos(angle);
+				sum_sin += w * std::sin(angle);
+				weight_total += w;
+			}
+
+			if (weight_total <= 0.0) {
+				return 0.0;
+			}
+
+			const double mean_angle = std::atan2(sum_sin, sum_cos);
+			double result = mean_angle / (2.0 * PI) * period;
+			if (result < 0.0) {
+				result += period;
+			}
+			return result;
+		}
 
 	}
 
@@ -721,52 +764,127 @@ namespace wall_detection
 		return field;
 		}
 
-	// this function is the case decididing function to Select the correct field reconstruction case based on 
-	// the number of detected clusters (and for 2 we need to check if they are parrallel).
+	// Grid-line based cell extraction:
+	// Walls in a 1x1 grid are all axis-aligned, so detected wall lines (whether
+	// they belong to the robot's own cell or a neighbouring cell) all sit on the
+	// same 1m raster. We exploit that by:
+	//   1. Estimating the grid rotation from the median wall orientation.
+	//   2. Projecting each wall onto the grid axes and taking position mod 1m.
+	//   3. The robot is at (0,0); its enclosing cell is determined by the two
+	//      grid lines bracketing the origin on each axis.
+	// This works for 1, 2, 3, 4 measured walls and is robust to walls coming
+	// from neighbouring cells.
 	Field extractField(
 		const std::vector<Cluster> & clusters,
 		double min_wall_length,
 		double parallel_angle_threshold_deg)
 	{
-		if (clusters.size() == 4) {
-			return extractFieldFromFourWalls(
-			clusters,
-			parallel_angle_threshold_deg);
+		(void)min_wall_length;
+		(void)parallel_angle_threshold_deg;
+
+		Field field = createEmptyField();
+
+		if (clusters.empty()) {
+			return field;
 		}
 
-		if (clusters.size() == 3) {
-			return extractFieldFromThreeWalls(
-			clusters,
-			parallel_angle_threshold_deg);
+		// 1. Grid rotation alpha in [0, 90): all wall thetas modulo 90° should
+		//    cluster around the same angle (the grid orientation).
+		std::vector<double> theta_mod_values;
+		std::vector<double> theta_weights;
+		for (std::size_t i = 0; i < clusters.size(); ++i) {
+			theta_mod_values.push_back(
+				wrapToRange(clusters[i].theta_deg, 0.0, 90.0));
+			theta_weights.push_back(static_cast<double>(clusters[i].score));
 		}
+		const double alpha_deg =
+			weightedCircularMean(theta_mod_values, theta_weights, 90.0);
+		const double alpha_rad = alpha_deg * PI / 180.0;
 
-		if (clusters.size() == 2) {
-			if (areWallsParallel(
-			clusters[0],
-			clusters[1],
-			parallel_angle_threshold_deg))
-			{
-				return extractFieldFromTwoParallelWalls(
-				clusters,
-				min_wall_length,
-				parallel_angle_threshold_deg);
+		// 2. Classify each wall and project it onto the grid axes.
+		//    After rotating into the grid frame, theta' = theta - alpha is near
+		//    0° (x-perpendicular wall) or near ±90° (y-perpendicular wall).
+		std::vector<double> x_positions;
+		std::vector<double> y_positions;
+		std::vector<double> x_weights;
+		std::vector<double> y_weights;
+
+		for (std::size_t i = 0; i < clusters.size(); ++i) {
+			const double theta_rel_deg =
+				wrapToRange(clusters[i].theta_deg - alpha_deg, -90.0, 180.0);
+			const double theta_rel_rad = theta_rel_deg * PI / 180.0;
+
+			const double cos_t = std::cos(theta_rel_rad);
+			const double sin_t = std::sin(theta_rel_rad);
+
+			if (std::fabs(cos_t) >= std::fabs(sin_t)) {
+				x_positions.push_back(clusters[i].rho * cos_t);
+				x_weights.push_back(static_cast<double>(clusters[i].score));
+			} else {
+				y_positions.push_back(clusters[i].rho * sin_t);
+				y_weights.push_back(static_cast<double>(clusters[i].score));
 			}
-
-			return extractFieldFromTwoIntersectingWalls(
-			clusters,
-			min_wall_length,
-			parallel_angle_threshold_deg);
 		}
 
-		if (clusters.size() == 1) {
-			return extractFieldFromOneWall(
-			clusters,
-			min_wall_length,
-			parallel_angle_threshold_deg);
-		}
+		// 3. Per-axis grid offset: positions modulo GRID_SIZE all share the
+		//    same residue (regardless of which cell they belong to).
+		auto findOffset = [&](
+			const std::vector<double> & positions,
+			const std::vector<double> & weights_in) -> double
+		{
+			if (positions.empty()) {
+				return 0.5 * GRID_SIZE;  // No info: place center at robot.
+			}
+			std::vector<double> mods;
+			for (std::size_t i = 0; i < positions.size(); ++i) {
+				mods.push_back(wrapToRange(positions[i], 0.0, GRID_SIZE));
+			}
+			return weightedCircularMean(mods, weights_in, GRID_SIZE);
+		};
 
-	    Field field{};
-	    return field;
+		const double offset_x = findOffset(x_positions, x_weights);
+		const double offset_y = findOffset(y_positions, y_weights);
+
+		// 4. Cell bounds in the grid frame. Grid lines sit at offset + k*GRID,
+		//    so the cell enclosing the origin is [offset - GRID, offset].
+		const double left_x_grid = offset_x - GRID_SIZE;
+		const double right_x_grid = offset_x;
+		const double bottom_y_grid = offset_y - GRID_SIZE;
+		const double top_y_grid = offset_y;
+
+		const double center_x_grid = offset_x - 0.5 * GRID_SIZE;
+		const double center_y_grid = offset_y - 0.5 * GRID_SIZE;
+
+		// 5. Rotate the cell back into the robot frame.
+		const double cos_alpha = std::cos(alpha_rad);
+		const double sin_alpha = std::sin(alpha_rad);
+
+		auto rotateBack = [&](double xg, double yg) -> Point2D {
+			Point2D p;
+			p.x = xg * cos_alpha - yg * sin_alpha;
+			p.y = xg * sin_alpha + yg * cos_alpha;
+			return p;
+		};
+
+		field.center = rotateBack(center_x_grid, center_y_grid);
+
+		field.corners[0] = rotateBack(left_x_grid, bottom_y_grid);
+		field.corners[1] = rotateBack(right_x_grid, bottom_y_grid);
+		field.corners[2] = rotateBack(right_x_grid, top_y_grid);
+		field.corners[3] = rotateBack(left_x_grid, top_y_grid);
+
+		// Mark a wall as measured if at least one observation was projected
+		// onto the corresponding grid axis. With the modulo approach we cannot
+		// tell which exact edge was seen, so this is coarse but useful for viz.
+		const bool has_x_walls = !x_positions.empty();
+		const bool has_y_walls = !y_positions.empty();
+
+		field.walls[0] = has_y_walls;  // bottom edge: corners 0->1
+		field.walls[1] = has_x_walls;  // right edge:  corners 1->2
+		field.walls[2] = has_y_walls;  // top edge:    corners 2->3
+		field.walls[3] = has_x_walls;  // left edge:   corners 3->0
+
+		return field;
 	}
 
 }
