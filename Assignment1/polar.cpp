@@ -179,6 +179,10 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 					static_cast<double>(scan.angle_min) +
 					static_cast<double>(i) * static_cast<double>(scan.angle_increment);
 
+				if (std::abs(normalizeAngle(angle)) > degreesToRadians(94.5)) {
+					continue;
+				}
+
 				scan_points.push_back(
 					createScanPoint(
 						normalizeAngle(angle),
@@ -393,9 +397,9 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 			static constexpr double cell_size = 0.8;
 			static constexpr double sensor_offset = 0.12;
 			static constexpr double target_sensor_dist =
-				cell_size / 2.0 - sensor_offset;          // 0.38 m
+				cell_size / 2.0 - sensor_offset;          // 0.28 m
 			static constexpr double wall_threshold =
-				cell_size - sensor_offset + 0.05;         // 0.93 m
+				cell_size - sensor_offset + 0.05;         // 0.73 m
 			static constexpr double drive_step = 0.2;
 			static constexpr double max_drive = 5.0;
 
