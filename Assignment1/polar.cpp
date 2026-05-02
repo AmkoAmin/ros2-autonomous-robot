@@ -53,11 +53,7 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 			waitForService();
 			all_points_.clear();
 
-			// Two scans 180 deg apart with a small backwards hop to reduce
-			// the 24 cm dead strip caused by the sensor being 12 cm ahead
-			// of the robot center.
 			scanAndAppend(0.0);
-			driveDistance(-0.10);
 			turnDegrees(180.0);
 			scanAndAppend(degreesToRadians(-30.0));
 
@@ -79,18 +75,32 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 				"grid alpha=%.1f deg — aligning and centering",
 				alpha_rad * 180.0 / M_PI);
 
-			// 1. Align to the grid so the axes are forward/sideways.
 			alignToGrid(alpha_rad);
 
-			// 2. Center along the forward/backward axis.
-			centerOnAxis();
+			if (hasBothAxes(result.field)) {
+				driveToPoint(
+					result.field.center.x,
+					result.field.center.y);
+				alignToGrid(alpha_rad);
+			} else {
+				const bool has_y =
+					result.field.walls[0] || result.field.walls[2];
+				const bool has_x =
+					result.field.walls[1] || result.field.walls[3];
 
-			// 3. Turn 90 deg and center along the other axis.
-			turnDegrees(90.0);
-			centerOnAxis();
-
-			// 4. Restore grid-aligned heading.
-			turnDegrees(-90.0);
+				if (!has_x && !has_y) {
+					RCLCPP_WARN(
+						this->get_logger(),
+						"no walls detected — skipping centering");
+				} else {
+					// Center on both axes via live LiDAR.
+					// centerOnAxis() internally handles open sides (Case 3).
+					centerOnAxis();
+					turnDegrees(90.0);
+					centerOnAxis();
+					turnDegrees(-90.0);
+				}
+			}
 
 			RCLCPP_INFO(
 				this->get_logger(),
@@ -158,6 +168,10 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 				}
 
 				if (range < scan.range_min || range > scan.range_max) {
+					continue;
+				}
+
+				if (range > 0.78f) {
 					continue;
 				}
 
@@ -376,35 +390,67 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 		// the wall behind, then turns back.
 		void centerOnAxis()
 		{
-			static constexpr double cell_size = 1.0;
+			static constexpr double cell_size = 0.8;
 			static constexpr double sensor_offset = 0.12;
 			static constexpr double target_sensor_dist =
-				cell_size / 2.0 - sensor_offset;         // 0.38 m
-			// A sensor reading beyond this means the side is open.
+				cell_size / 2.0 - sensor_offset;          // 0.38 m
 			static constexpr double wall_threshold =
 				cell_size - sensor_offset + 0.05;         // 0.93 m
+			static constexpr double drive_step = 0.2;
+			static constexpr double max_drive = 5.0;
 
+			// Case 1: wall ahead in own cell.
 			double d = getWallDistance();
-
 			if (d < wall_threshold) {
-				// Wall ahead: drive until sensor is at target distance.
 				driveDistance(d - target_sensor_dist);
-			} else {
-				// Open side ahead: look for the wall behind instead.
-				turnDegrees(180.0);
-				d = getWallDistance();
-
-				if (d < wall_threshold) {
-					driveDistance(d - target_sensor_dist);
-				} else {
-					RCLCPP_WARN(
-						this->get_logger(),
-						"no wall found on this axis — skipping");
-				}
-
-				// Restore original heading.
-				turnDegrees(-180.0);
+				return;
 			}
+
+			// Case 2: check the opposite side.
+			turnDegrees(180.0);
+			d = getWallDistance();
+			if (d < wall_threshold) {
+				driveDistance(d - target_sensor_dist);
+				turnDegrees(-180.0);
+				return;
+			}
+
+			// Case 3: both sides open — restore forward heading and drive
+			// until any wall is found, then use dead-reckoning to return
+			// to the center of the starting cell.
+			turnDegrees(-180.0);
+
+			d = getWallDistance();
+			double d_total = 0.0;
+
+			while (d > wall_threshold && d_total < max_drive) {
+				double step = std::isfinite(d)
+					? (d - wall_threshold)
+					: drive_step;
+				step = std::max(step, 0.01);
+				step = std::min(step, max_drive - d_total);
+				driveDistance(step);
+				d_total += step;
+				d = getWallDistance();
+			}
+
+			if (d > wall_threshold) {
+				driveDistance(-d_total);
+				RCLCPP_WARN(
+					this->get_logger(),
+					"no wall found within %.1f m — returning to start",
+					max_drive);
+				return;
+			}
+
+			// Fine-tune to exact target distance.
+			const double fine = d - target_sensor_dist;
+			driveDistance(fine);
+			d_total += fine;
+
+			// Drive back to center of the starting cell.
+			const double n = std::round(d_total / cell_size);
+			driveDistance(-(n * cell_size));
 		}
 
 		void driveToPoint(
@@ -846,3 +892,5 @@ int main(
 
 	return 0;
 }
+
+//fun
