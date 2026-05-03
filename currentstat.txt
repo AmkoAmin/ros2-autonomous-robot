@@ -1,0 +1,37 @@
+Ziel des Algorithmus      
+                                                          
+  Der Roboter soll sich ausgehend von einer beliebigen    
+  Position im Raster (80×80 cm Zellen) vollständig
+  zentrieren und grid-aligned ausrichten — auch wenn nur  
+  eine einzige Wand sichtbar ist.                       
+
+  ---
+  Schritte (geplant)
+                                                          
+  1. 360°-Scan + Wanddetektion + Ausrichten (aktuell 
+  implementiert)                                          
+  Der Roboter macht zwei 180°-Scans und nutzt den       
+  Hough-basierten detectFieldFromPoints-Algorithmus, um   
+  Wände zu erkennen. Danach richtet er sich parallel zur
+  erkannten Wand aus (alignToGrid).                       
+  2. Senkrecht zur Wand fahren, 40 cm Abstand einnehmen 
+  (noch nicht implementiert)                              
+  Der Roboter dreht 90° zur Wand, fährt heran bis der
+  LiDAR-Frontwert 40 cm zeigt, dreht dann zurück.         
+  3. Entlang der Wand fahren bis Querwand gefunden (noch 
+  nicht implementiert)                                    
+  90°-Drehung, dann in 20-cm-Schritten vorwärts bis ein 
+  seitlicher Messwert erscheint. driven wird akkumuliert. 
+  4. D mod 80 Zentrierung (noch nicht implementiert)    
+  D = driven + measurement, r = D mod 80, delta =         
+  measurement - r - 40. Fahre delta vorwärts/rückwärts →  
+  Roboter steht mittig in der Zelle.                      
+                                                          
+  ---                                                   
+  Aktueller Stand
+                 
+  Schritt 1 ist vollständig implementiert in
+  Assignment1/grid_alignment_node.cpp. Scanning und       
+  Visualisierung sind identisch zu polar.cpp. Das
+  Alignment funktioniert für Einzel- und                  
+  Mehrwand-Szenarien. 
