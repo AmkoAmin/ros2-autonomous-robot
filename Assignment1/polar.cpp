@@ -204,7 +204,7 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 					continue;
 				}
 
-				if (range > 0.78f) {
+				if (range > 1.0f) {
 					continue;
 				}
 
