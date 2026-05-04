@@ -6,8 +6,8 @@
 #include <limits>
 
 const float OBSTACLE_THRESHOLD = 0.22f;
-const float DRIVE_SPEED        = 2.0f;
-const float TURN_SPEED         = 1.0f;
+const float DRIVE_SPEED        = 4.0f;
+const float TURN_SPEED         = 2.0f;
 
 using DiffDrive = create_fundamentals::srv::DiffDrive;
 
@@ -73,7 +73,7 @@ private:
         for (int i = center - window; i <= center + window; ++i) {
             if (i < 0 || i >= total) continue;
             float r = scan.ranges[i];
-            if (std::isfinite(r) && r < minDist)
+            if (std::isfinite(r) && r >= scan.range_min && r < minDist)
                 minDist = r;
         }
         return minDist;
