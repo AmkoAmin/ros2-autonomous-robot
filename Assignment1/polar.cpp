@@ -53,9 +53,8 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 			waitForService();
 			all_points_.clear();
 
+			// Single 200° scan (±100°)
 			scanAndAppend(0.0);
-			turnDegrees(180.0);
-			scanAndAppend(degreesToRadians(-30.0));
 
 			std::string frame_id = last_scan_.header.frame_id;
 
@@ -179,7 +178,7 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 					static_cast<double>(scan.angle_min) +
 					static_cast<double>(i) * static_cast<double>(scan.angle_increment);
 
-				if (std::abs(normalizeAngle(angle)) > degreesToRadians(94.5)) {
+if (std::abs(normalizeAngle(angle)) > degreesToRadians(100.0)) {
 					continue;
 				}
 

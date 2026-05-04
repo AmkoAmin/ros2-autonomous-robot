@@ -10,6 +10,7 @@
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <utility>
 #include <vector>
 
 class GridAlignmentNode : public rclcpp::Node
@@ -39,43 +40,108 @@ public:
 		waitForService();
 		all_points_.clear();
 
-		// ── Phase 1: 360° scan + wall detection ───────────────────────────
-		RCLCPP_INFO(get_logger(), "[Phase 1] scanning...");
+		// ── Phase 1: Find walls with rotational search ───────────────────
+		RCLCPP_INFO(get_logger(), "[Phase 1] scanning with rotation...");
 
-		scanAndAppend(0.0);
-		turnDegrees(180.0);
-		scanAndAppend(degreesToRadians(-30.0));
+		wall_detection::FieldDetectionResult result;
+		std::string frame_id;
+		bool wall_found = false;
 
-		const std::string frame_id = last_scan_.header.frame_id;
+		for (int attempt = 0; attempt < 4; ++attempt) {
+			RCLCPP_INFO(get_logger(), "[Phase 1] attempt %d/4 - scanning 180°", attempt + 1);
+			
+			all_points_.clear();
+			scanAndAppend(0.0);
+			
+			result = wall_detection::detectFieldFromPoints(all_points_);
 
-		wall_detection::FieldDetectionResult result =
-			wall_detection::detectFieldFromPoints(all_points_);
+			if (result.success && !result.selected_clusters.empty()) {
+				const wall_detection::Cluster * best = &result.selected_clusters[0];
+				for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
+					if (result.selected_clusters[i].score > best->score) {
+						best = &result.selected_clusters[i];
+					}
+				}
 
-		if (!result.success || result.selected_clusters.empty()) {
-			RCLCPP_WARN(get_logger(), "[Phase 1] no wall detected: %s", result.message.c_str());
+				const auto clipped_points = clipPointsToBestWall(all_points_, *best, 0.04);
+				if (clipped_points.size() >= 20 && clipped_points.size() < all_points_.size()) {
+					RCLCPP_INFO(
+						get_logger(),
+						"[Phase 1] clipping points to best wall: %zu -> %zu",
+						all_points_.size(),
+						clipped_points.size());
+					all_points_ = clipped_points;
+					result = wall_detection::detectFieldFromPoints(all_points_);
+				}
+			}
+			
+			if (result.success && !result.selected_clusters.empty()) {
+				RCLCPP_INFO(get_logger(), "[Phase 1] wall detected on attempt %d", attempt + 1);
+				wall_found = true;
+				break;
+			}
+			
+			if (attempt < 3) {
+				RCLCPP_INFO(get_logger(), "[Phase 1] no wall found - rotating 90°");
+				turnDegrees(90.0);
+			}
+		}
+
+		if (!wall_found) {
+			RCLCPP_WARN(get_logger(), "[Phase 1] no wall detected after 4 attempts");
 			rclcpp::shutdown();
 			return;
 		}
 
+		// Use the frame_id from the last scan we used for detection
+		frame_id = last_scan_.header.frame_id;
+
+		// Snap detected field corners to the nearest actual scan points when
+		// they are sufficiently close. This ensures the calculated corners lie
+		// on measured data instead of being slightly offset by extraction math.
+		auto snapFieldCornersToScanPoints = [&](wall_detection::Field & field,
+			const std::vector<wall_detection::Point2D> & scan_points,
+			double max_dist = 0.12) {
+			if (field.corners.empty()) return;
+			for (std::size_t i = 0; i < field.corners.size(); ++i) {
+				double best_d = std::numeric_limits<double>::infinity();
+				std::size_t best_j = 0;
+				for (std::size_t j = 0; j < scan_points.size(); ++j) {
+					double dx = field.corners[i].x - scan_points[j].x;
+					double dy = field.corners[i].y - scan_points[j].y;
+					double d2 = dx*dx + dy*dy;
+					if (d2 < best_d) { best_d = d2; best_j = j; }
+				}
+				if (best_d < max_dist * max_dist) {
+					field.corners[i].x = scan_points[best_j].x;
+					field.corners[i].y = scan_points[best_j].y;
+				}
+			}
+		};
+
+		// Apply snapping with a conservative max distance (12 cm)
+		snapFieldCornersToScanPoints(result.field, all_points_, 0.12);
+
 		RCLCPP_INFO(get_logger(), "[Phase 1] detected %zu wall(s)", result.selected_clusters.size());
 
-		// ── Phase 2: align to nearest wall ────────────────────────────────
-		RCLCPP_INFO(get_logger(), "[Phase 2] aligning to nearest wall...");
+		// ── Phase 2: align to the single best wall ────────────────────────
+		RCLCPP_INFO(get_logger(), "[Phase 2] aligning to best-score wall...");
 
-		const wall_detection::Cluster * nearest = &result.selected_clusters[0];
+		const wall_detection::Cluster * best = &result.selected_clusters[0];
 		for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
-			if (result.selected_clusters[i].rho < nearest->rho) {
-				nearest = &result.selected_clusters[i];
+			if (result.selected_clusters[i].score > best->score) {
+				best = &result.selected_clusters[i];
 			}
 		}
 
 		RCLCPP_INFO(
 			get_logger(),
-			"[Phase 2] nearest wall: theta=%.1f deg, rho=%.3f m",
-			nearest->theta_deg,
-			nearest->rho);
+			"[Phase 2] best wall: theta=%.1f deg, rho=%.3f m, score=%d",
+			best->theta_deg,
+			best->rho,
+			best->score);
 
-		alignToWall(nearest->theta_deg * M_PI / 180.0);
+		alignToWall(best->theta_deg * M_PI / 180.0);
 
 		// ── Phase 3: drive to 40cm from wall ──────────────────────────────
 		RCLCPP_INFO(get_logger(), "[Phase 3] adjusting distance to wall...");
@@ -95,25 +161,25 @@ public:
 		}
 
 		// ── Phase 4: turn 90°, drive until side wall found ────────────────
-		RCLCPP_INFO(get_logger(), "[Phase 4] turning and searching for side wall...");
+		// RCLCPP_INFO(get_logger(), "[Phase 4] turning and searching for side wall...");
 
-		turnDegrees(90.0);
+		// turnDegrees(90.0);
 
-		static constexpr double drive_step     = 0.20;
-		static constexpr double max_drive      = 5.0;
-		static constexpr double wall_threshold = 1.5;
+		// static constexpr double drive_step     = 0.20;
+		// static constexpr double max_drive      = 5.0;
+		// static constexpr double wall_threshold = 1.5;
 
-		double driven      = 0.0;
-		double measurement = getWallDistance();
+		// double driven      = 0.0;
+		// double measurement = getWallDistance();
 
-		while ((!std::isfinite(measurement) || measurement > wall_threshold)
-			&& driven < max_drive)
-		{
-			driveDistance(drive_step);
-			driven      += drive_step;
-			measurement  = getWallDistance();
-			RCLCPP_INFO(get_logger(), "[Phase 4] driven=%.2f m, front=%.3f m", driven, measurement);
-		}
+		// while ((!std::isfinite(measurement) || measurement > wall_threshold)
+		// 	&& driven < max_drive)
+		// {
+		// 	driveDistance(drive_step);
+		// 	driven      += drive_step;
+		// 	measurement  = getWallDistance();
+		// 	RCLCPP_INFO(get_logger(), "[Phase 4] driven=%.2f m, front=%.3f m", driven, measurement);
+		// }
 
 		// ── Phase 5: D mod 80 centering ───────────────────────────────────
 		// RCLCPP_INFO(get_logger(), "[Phase 5] centering in cell...");
@@ -136,9 +202,11 @@ public:
 
 		// RCLCPP_INFO(get_logger(), "grid alignment complete");
 
+		RCLCPP_INFO(get_logger(), "Phase 3 complete — robot aligned and at target distance");
+
 		while (rclcpp::ok()) {
 			publishVisualization(all_points_, result.selected_clusters, frame_id);
-			publishFieldVisualization(result.field, frame_id);
+			publishFieldVisualization(result.field, result.selected_clusters, frame_id);
 			rclcpp::spin_some(shared_from_this());
 			rclcpp::sleep_for(std::chrono::milliseconds(500));
 		}
@@ -221,6 +289,28 @@ private:
 		return points;
 	}
 
+	std::vector<wall_detection::Point2D> clipPointsToBestWall(
+		const std::vector<wall_detection::Point2D> & points,
+		const wall_detection::Cluster & cluster,
+		const double max_dist) const
+	{
+		std::vector<wall_detection::Point2D> clipped;
+		if (points.empty()) return clipped;
+
+		const double theta = degreesToRadians(cluster.theta_deg);
+		const double cos_theta = std::cos(theta);
+		const double sin_theta = std::sin(theta);
+
+		for (const auto & p : points) {
+			const double signed_dist = std::fabs(p.x * cos_theta + p.y * sin_theta - cluster.rho);
+			if (signed_dist <= max_dist) {
+				clipped.push_back(p);
+			}
+		}
+
+		return clipped;
+	}
+
 	void scanAndAppend(const double angle_offset_rad)
 	{
 		RCLCPP_INFO(get_logger(), "waiting for scan");
@@ -245,7 +335,9 @@ private:
 			if (std::abs(normalizeAngle(angle)) > cone) continue;
 
 			const float r = scan.ranges[i];
+			// Artificially limit visible range to 1.0 m
 			if (!std::isfinite(r) || r <= scan.range_min || r >= scan.range_max) continue;
+			if (r > 1.0f) continue;
 
 			if (static_cast<double>(r) < min_dist) {
 				min_dist = static_cast<double>(r);
@@ -298,6 +390,61 @@ private:
 		turnDegrees(best_turn * 180.0 / M_PI);
 	}
 
+	void alignToCorner(
+		const std::vector<wall_detection::Cluster> & clusters)
+	{
+		const auto [best_ptr, second_ptr] = selectTopTwoClusters(clusters);
+		if (best_ptr == nullptr || second_ptr == nullptr) {
+			return;
+		}
+
+		const wall_detection::Cluster & best = *best_ptr;
+		const wall_detection::Cluster & second = *second_ptr;
+		const double primary_rad = degreesToRadians(best.theta_deg);
+		const double secondary_detected_rad = degreesToRadians(second.theta_deg);
+
+		const double orthogonal_a = normalizeAngle(primary_rad + M_PI / 2.0);
+		const double orthogonal_b = normalizeAngle(primary_rad - M_PI / 2.0);
+		const double diff_a = std::fabs(normalizeAngle(secondary_detected_rad - orthogonal_a));
+		const double diff_b = std::fabs(normalizeAngle(secondary_detected_rad - orthogonal_b));
+		const double secondary_rad = (diff_a <= diff_b) ? orthogonal_a : orthogonal_b;
+
+		RCLCPP_INFO(
+			get_logger(),
+			"aligning to corner: primary=%.1f deg, secondary=%.1f deg",
+			primary_rad * 180.0 / M_PI,
+			secondary_rad * 180.0 / M_PI);
+
+		alignToWall(primary_rad);
+	}
+
+	std::pair<const wall_detection::Cluster *, const wall_detection::Cluster *> selectTopTwoClusters(
+		const std::vector<wall_detection::Cluster> & clusters) const
+	{
+		if (clusters.size() < 2) {
+			return {nullptr, nullptr};
+		}
+
+		const wall_detection::Cluster * best = &clusters[0];
+		const wall_detection::Cluster * second = &clusters[1];
+
+		if (second->score > best->score) {
+			std::swap(best, second);
+		}
+
+		for (std::size_t i = 2; i < clusters.size(); ++i) {
+			const wall_detection::Cluster * candidate = &clusters[i];
+			if (candidate->score > best->score) {
+				second = best;
+				best = candidate;
+			} else if (candidate->score > second->score) {
+				second = candidate;
+			}
+		}
+
+		return {best, second};
+	}
+
 	void turnDegrees(const double degrees)
 	{
 		const double angle_rad = degreesToRadians(degrees);
@@ -330,6 +477,32 @@ private:
 		while (!client_->wait_for_service(std::chrono::seconds(1))) {
 			RCLCPP_INFO(get_logger(), "waiting for /diff_drive");
 		}
+	}
+
+	bool hasBothAxes(const wall_detection::Field & field) const
+	{
+		if (field.walls.size() < 4) {
+			return false;
+		}
+
+		// extractField sets walls[0]/walls[2] from has_y_walls and
+		// walls[1]/walls[3] from has_x_walls.
+		const bool has_y = field.walls[0] || field.walls[2];
+		const bool has_x = field.walls[1] || field.walls[3];
+		return has_x && has_y;
+	}
+
+	double gridAlphaFromField(const wall_detection::Field & field) const
+	{
+		if (field.corners.size() < 2) {
+			return current_position_.rot;
+		}
+
+		// corners[0] -> corners[1] is the bottom edge of the cell;
+		// its angle in the world frame is the grid rotation alpha.
+		return std::atan2(
+			field.corners[1].y - field.corners[0].y,
+			field.corners[1].x - field.corners[0].x);
 	}
 
 	void scanCallback(const sensor_msgs::msg::LaserScan::SharedPtr msg)
@@ -407,35 +580,49 @@ private:
 		visualization_msgs::msg::MarkerArray & marker_array,
 		const std::string & frame_id)
 	{
+		// Draw only the single best cluster as a red line.
+		if (clusters.empty()) return;
+
+		// Find the highest score.
+		int best_idx = -1;
+		int best_score = std::numeric_limits<int>::min();
+
 		for (std::size_t i = 0; i < clusters.size(); ++i) {
-			const double theta_rad = clusters[i].theta_deg * M_PI / 180.0;
-			const double rho       = clusters[i].rho;
-			const double x0 = rho * std::cos(theta_rad);
-			const double y0 = rho * std::sin(theta_rad);
-			const double dx = -std::sin(theta_rad);
-			const double dy =  std::cos(theta_rad);
-
-			geometry_msgs::msg::Point p1, p2;
-			p1.x = x0 - 3.0 * dx; p1.y = y0 - 3.0 * dy; p1.z = 0.0;
-			p2.x = x0 + 3.0 * dx; p2.y = y0 + 3.0 * dy; p2.z = 0.0;
-
-			visualization_msgs::msg::Marker marker;
-			marker.header.frame_id    = frame_id;
-			marker.header.stamp       = this->get_clock()->now();
-			marker.ns                 = "wall_detection";
-			marker.id                 = static_cast<int>(100 + i);
-			marker.type               = visualization_msgs::msg::Marker::LINE_STRIP;
-			marker.action             = visualization_msgs::msg::Marker::ADD;
-			marker.pose.orientation.w = 1.0;
-			marker.scale.x = 0.03;
-			marker.color.r = 1.0f;
-			marker.color.g = 0.0f;
-			marker.color.b = 0.0f;
-			marker.color.a = 1.0f;
-			marker.points.push_back(p1);
-			marker.points.push_back(p2);
-			marker_array.markers.push_back(marker);
+			const int s = clusters[i].score;
+			if (s > best_score) {
+				best_score = s;
+				best_idx = static_cast<int>(i);
+			}
 		}
+
+		const auto & c = clusters[best_idx];
+		const double theta_rad = c.theta_deg * M_PI / 180.0;
+		const double rho       = c.rho;
+		const double x0 = rho * std::cos(theta_rad);
+		const double y0 = rho * std::sin(theta_rad);
+		const double dx = -std::sin(theta_rad);
+		const double dy = std::cos(theta_rad);
+
+		geometry_msgs::msg::Point p1, p2;
+		p1.x = x0 - 3.0 * dx; p1.y = y0 - 3.0 * dy; p1.z = 0.0;
+		p2.x = x0 + 3.0 * dx; p2.y = y0 + 3.0 * dy; p2.z = 0.0;
+
+		visualization_msgs::msg::Marker marker;
+		marker.header.frame_id    = frame_id;
+		marker.header.stamp       = this->get_clock()->now();
+		marker.ns                 = "wall_detection";
+		marker.id                 = 100;
+		marker.type               = visualization_msgs::msg::Marker::LINE_STRIP;
+		marker.action             = visualization_msgs::msg::Marker::ADD;
+		marker.pose.orientation.w = 1.0;
+		marker.scale.x = 0.03;
+		marker.color.r = 1.0f;
+		marker.color.g = 0.0f;
+		marker.color.b = 0.0f;
+		marker.color.a = 1.0f;
+		marker.points.push_back(p1);
+		marker.points.push_back(p2);
+		marker_array.markers.push_back(marker);
 	}
 
 	void publishVisualization(
@@ -453,6 +640,7 @@ private:
 
 		addOriginMarker(marker_array, frame_id);
 		addPointMarker(points, marker_array, frame_id);
+
 		addWallMarkers(clusters, marker_array, frame_id);
 
 		marker_pub_->publish(marker_array);
@@ -460,6 +648,7 @@ private:
 
 	void publishFieldVisualization(
 		const wall_detection::Field & field,
+		const std::vector<wall_detection::Cluster> & clusters,
 		const std::string & frame_id)
 	{
 		visualization_msgs::msg::MarkerArray marker_array;
@@ -537,6 +726,10 @@ private:
 		marker_array.markers.push_back(present_wall_marker);
 		marker_array.markers.push_back(missing_wall_marker);
 
+		if (hasBothAxes(field) && clusters.size() >= 2) {
+			addCornerAlignmentMarkers(field, clusters, marker_array, frame_id);
+		}
+
 		visualization_msgs::msg::Marker center_marker;
 		center_marker.header.frame_id    = frame_id;
 		center_marker.header.stamp       = this->get_clock()->now();
@@ -558,6 +751,103 @@ private:
 		marker_array.markers.push_back(center_marker);
 
 		field_marker_pub_->publish(marker_array);
+	}
+
+	void addWallMarkersFromField(
+		const wall_detection::Field & field,
+		visualization_msgs::msg::MarkerArray & marker_array,
+		const std::string & frame_id)
+	{
+		// Draw present walls from the field corners as red lines (ids 100..)
+		visualization_msgs::msg::Marker marker;
+		marker.header.frame_id    = frame_id;
+		marker.header.stamp       = this->get_clock()->now();
+		marker.ns                 = "wall_detection";
+		marker.id                 = 100;
+		marker.type               = visualization_msgs::msg::Marker::LINE_LIST;
+		marker.action             = visualization_msgs::msg::Marker::ADD;
+		marker.pose.orientation.w = 1.0;
+		marker.scale.x = 0.03;
+		marker.color.r = 1.0f;
+		marker.color.g = 0.0f;
+		marker.color.b = 0.0f;
+		marker.color.a = 1.0f;
+
+		for (std::size_t i = 0; i < field.walls.size(); ++i) {
+			if (!field.walls[i]) continue;
+			const std::size_t next = (i + 1) % field.corners.size();
+			geometry_msgs::msg::Point start, end;
+			start.x = field.corners[i].x; start.y = field.corners[i].y; start.z = 0.0;
+			end.x   = field.corners[next].x; end.y = field.corners[next].y; end.z = 0.0;
+			marker.points.push_back(start);
+			marker.points.push_back(end);
+		}
+
+		if (!marker.points.empty()) marker_array.markers.push_back(marker);
+	}
+
+	void addCornerAlignmentMarkers(
+		const wall_detection::Field & field,
+		const std::vector<wall_detection::Cluster> & clusters,
+		visualization_msgs::msg::MarkerArray & marker_array,
+		const std::string & frame_id)
+	{
+		const auto [best_ptr, second_ptr] = selectTopTwoClusters(clusters);
+		if (best_ptr == nullptr || second_ptr == nullptr) {
+			return;
+		}
+
+		const wall_detection::Cluster & best = *best_ptr;
+		const wall_detection::Cluster & second = *second_ptr;
+		const double alpha_rad = degreesToRadians(best.theta_deg);
+		const double second_detected_rad = degreesToRadians(second.theta_deg);
+		const double orthogonal_a = normalizeAngle(alpha_rad + M_PI / 2.0);
+		const double orthogonal_b = normalizeAngle(alpha_rad - M_PI / 2.0);
+		const double diff_a = std::fabs(normalizeAngle(second_detected_rad - orthogonal_a));
+		const double diff_b = std::fabs(normalizeAngle(second_detected_rad - orthogonal_b));
+		const double beta_rad = (diff_a <= diff_b) ? orthogonal_a : orthogonal_b;
+
+		const double half_length = 0.55;
+		const double cos_a = std::cos(alpha_rad);
+		const double sin_a = std::sin(alpha_rad);
+		const double cos_b = std::cos(beta_rad);
+		const double sin_b = std::sin(beta_rad);
+
+		visualization_msgs::msg::Marker axis_marker;
+		axis_marker.header.frame_id    = frame_id;
+		axis_marker.header.stamp       = this->get_clock()->now();
+		axis_marker.ns                 = "field";
+		axis_marker.id                 = 204;
+		axis_marker.type               = visualization_msgs::msg::Marker::LINE_LIST;
+		axis_marker.action             = visualization_msgs::msg::Marker::ADD;
+		axis_marker.pose.orientation.w = 1.0;
+		axis_marker.scale.x            = 0.04;
+		axis_marker.color.r            = 1.0f;
+		axis_marker.color.g            = 0.0f;
+		axis_marker.color.b            = 0.0f;
+		axis_marker.color.a            = 1.0f;
+
+		geometry_msgs::msg::Point a1, a2;
+		a1.x = field.center.x - half_length * cos_a;
+		a1.y = field.center.y - half_length * sin_a;
+		a1.z = 0.0;
+		a2.x = field.center.x + half_length * cos_a;
+		a2.y = field.center.y + half_length * sin_a;
+		a2.z = 0.0;
+		axis_marker.points.push_back(a1);
+		axis_marker.points.push_back(a2);
+
+		geometry_msgs::msg::Point b1, b2;
+		b1.x = field.center.x - half_length * cos_b;
+		b1.y = field.center.y - half_length * sin_b;
+		b1.z = 0.0;
+		b2.x = field.center.x + half_length * cos_b;
+		b2.y = field.center.y + half_length * sin_b;
+		b2.z = 0.0;
+		axis_marker.points.push_back(b1);
+		axis_marker.points.push_back(b2);
+
+		marker_array.markers.push_back(axis_marker);
 	}
 
 	Position current_position_ = {0.0, 0.0, 0.0};
