@@ -1,0 +1,151 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-c6046a53bd253995d2dd.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "lilac_fundamentals",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "backup::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-backup-5e738ca0809843568bd8.json",
+					"name" : "backup",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "get_encoder_values::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-get_encoder_values-d53e75126749f8c92e33.json",
+					"name" : "get_encoder_values",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "grid::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-grid-c41438be655ca726d218.json",
+					"name" : "grid",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "lilac_fundamentals_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-lilac_fundamentals_uninstall-f0a8d2e6e81ab2d3d3b5.json",
+					"name" : "lilac_fundamentals_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "my_example::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-my_example-d2bfbeaef208bbab1fe4.json",
+					"name" : "my_example",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "polar::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-polar-77991bc3069941c1a325.json",
+					"name" : "polar",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "square::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-square-9834d44b9b5765c0155e.json",
+					"name" : "square",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "square_with_encoders::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-square_with_encoders-2a48bf86f3622e395d46.json",
+					"name" : "square_with_encoders",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-50a07786736a322e9ff6.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "wall_detection_core::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-wall_detection_core-a83ea95bd93f08816de8.json",
+					"name" : "wall_detection_core",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "wanderer::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-wanderer-9ad0fe0858d181707e42.json",
+					"name" : "wanderer",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals",
+		"source" : "/home/lilac/lilac_ws/src/lilac_fundamentals"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

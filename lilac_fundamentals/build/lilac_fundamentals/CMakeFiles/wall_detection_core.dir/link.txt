@@ -1,0 +1,2 @@
+/usr/bin/ar qc libwall_detection_core.a CMakeFiles/wall_detection_core.dir/src/wall_detection/point_hough_table.cpp.o CMakeFiles/wall_detection_core.dir/src/wall_detection/point_hough_table_io.cpp.o CMakeFiles/wall_detection_core.dir/src/wall_detection/clusterings.cpp.o CMakeFiles/wall_detection_core.dir/src/wall_detection/wall_extraction.cpp.o CMakeFiles/wall_detection_core.dir/src/wall_detection/node_detection.cpp.o
+/usr/bin/ranlib libwall_detection_core.a

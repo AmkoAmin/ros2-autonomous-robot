@@ -1,0 +1,77 @@
+[0.053s] Invoking command in '/home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --build /home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals -- -j4 -l4
+[0.180s] -- Found ament_cmake: 1.3.13 (/opt/ros/humble/share/ament_cmake/cmake)
+[0.821s] -- Found rclcpp: 16.0.18 (/opt/ros/humble/share/rclcpp/cmake)
+[1.019s] -- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[1.032s] -- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[1.062s] -- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[1.108s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[1.167s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[1.320s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[1.327s] -- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+[2.386s] -- Using RMW implementation 'rmw_fastrtps_cpp' as default
+[2.605s] -- Found rclpy: 3.3.20 (/opt/ros/humble/share/rclpy/cmake)
+[2.606s] -- Found sensor_msgs: 4.9.1 (/opt/ros/humble/share/sensor_msgs/cmake)
+[2.735s] -- Found create_fundamentals: 1.0.0 (/home/lilac/lilac_ws/install/create_fundamentals/share/create_fundamentals/cmake)
+[2.806s] -- Found visualization_msgs: 4.9.1 (/opt/ros/humble/share/visualization_msgs/cmake)
+[3.260s] -- Configuring done
+[3.497s] -- Generating done
+[3.576s] -- Build files have been written to: /home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals
+[3.703s] [35m[1mConsolidate compiler generated dependencies of target wall_detection_core[0m
+[3.705s] [35m[1mConsolidate compiler generated dependencies of target wanderer[0m
+[3.711s] [35m[1mConsolidate compiler generated dependencies of target square_with_encoders[0m
+[3.716s] [35m[1mConsolidate compiler generated dependencies of target square[0m
+[3.739s] gmake[2]: Warning: File '../../src/wall_detection/point_hough_table.cpp' has modification time 21229137 s in the future
+[3.757s] gmake[2]: Warning: File '../../src/wanderer.cpp' has modification time 21161967 s in the future
+[3.766s] gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13521472 s in the future
+[3.773s] gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13521472 s in the future
+[3.788s] [  4%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/point_hough_table.cpp.o[0m
+[3.817s] [  9%] [32mBuilding CXX object CMakeFiles/wanderer.dir/src/wanderer.cpp.o[0m
+[3.834s] [ 13%] [32mBuilding CXX object CMakeFiles/square_with_encoders.dir/src/square_with_encoders.cpp.o[0m
+[3.838s] [ 18%] [32mBuilding CXX object CMakeFiles/square.dir/src/square.cpp.o[0m
+[5.146s] [ 22%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/point_hough_table_io.cpp.o[0m
+[7.026s] [ 27%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/clusterings.cpp.o[0m
+[11.086s] [ 31%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/wall_extraction.cpp.o[0m
+[14.665s] [ 36%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/node_detection.cpp.o[0m
+[16.714s] [ 40%] [32m[1mLinking CXX static library libwall_detection_core.a[0m
+[16.942s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[16.995s] [ 40%] Built target wall_detection_core
+[17.065s] [35m[1mConsolidate compiler generated dependencies of target get_encoder_values[0m
+[17.124s] gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13521459 s in the future
+[17.194s] [ 45%] [32mBuilding CXX object CMakeFiles/get_encoder_values.dir/src/get_encoder_values.cpp.o[0m
+[59.936s] [ 50%] [32m[1mLinking CXX executable square[0m
+[60.780s] [ 54%] [32m[1mLinking CXX executable wanderer[0m
+[63.176s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[63.230s] [ 54%] Built target square
+[63.316s] [35m[1mConsolidate compiler generated dependencies of target my_example[0m
+[63.375s] gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13521413 s in the future
+[63.446s] [ 59%] [32mBuilding CXX object CMakeFiles/my_example.dir/src/my_example.cpp.o[0m
+[63.537s] [ 63%] [32m[1mLinking CXX executable square_with_encoders[0m
+[64.046s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[64.104s] [ 63%] Built target wanderer
+[64.177s] [35m[1mConsolidate compiler generated dependencies of target grid[0m
+[64.240s] gmake[2]: Warning: File '../../src/grid_alignment_node.cpp' has modification time 21583343 s in the future
+[64.316s] [ 68%] [32mBuilding CXX object CMakeFiles/grid.dir/src/grid_alignment_node.cpp.o[0m
+[66.263s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[66.310s] [ 68%] Built target square_with_encoders
+[66.377s] [35m[1mConsolidate compiler generated dependencies of target polar[0m
+[66.436s] gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13521410 s in the future
+[66.503s] [ 72%] [32mBuilding CXX object CMakeFiles/polar.dir/src/polar.cpp.o[0m
+[66.647s] [ 77%] [32m[1mLinking CXX executable polar[0m
+[67.460s] /usr/bin/ld: /usr/lib/gcc/aarch64-linux-gnu/11/../../../aarch64-linux-gnu/Scrt1.o: in function `_start':
+[67.461s] (.text+0x1c): undefined reference to `main'
+[67.462s] /usr/bin/ld: (.text+0x20): undefined reference to `main'
+[67.472s] collect2: error: ld returned 1 exit status
+[67.478s] gmake[2]: *** [CMakeFiles/polar.dir/build.make:192: polar] Error 1
+[67.480s] gmake[1]: *** [CMakeFiles/Makefile2:231: CMakeFiles/polar.dir/all] Error 2
+[67.482s] gmake[1]: *** Waiting for unfinished jobs....
+[77.281s] [ 81%] [32m[1mLinking CXX executable get_encoder_values[0m
+[80.030s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[80.077s] [ 81%] Built target get_encoder_values
+[113.535s] [ 86%] [32m[1mLinking CXX executable grid[0m
+[114.905s] [ 90%] [32m[1mLinking CXX executable my_example[0m
+[116.690s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[116.726s] [ 90%] Built target grid
+[117.811s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[117.849s] [ 90%] Built target my_example
+[117.854s] gmake: *** [Makefile:146: all] Error 2
+[117.861s] Invoked command in '/home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals' returned '2': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --build /home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals -- -j4 -l4

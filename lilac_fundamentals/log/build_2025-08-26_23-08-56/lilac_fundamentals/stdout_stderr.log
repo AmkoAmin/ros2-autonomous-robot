@@ -1,0 +1,367 @@
+-- Found ament_cmake: 1.3.13 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found rclcpp: 16.0.18 (/opt/ros/humble/share/rclcpp/cmake)
+-- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+-- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+-- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+-- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+-- Using RMW implementation 'rmw_fastrtps_cpp' as default
+-- Found rclpy: 3.3.20 (/opt/ros/humble/share/rclpy/cmake)
+-- Found sensor_msgs: 4.9.1 (/opt/ros/humble/share/sensor_msgs/cmake)
+-- Found create_fundamentals: 1.0.0 (/home/lilac/lilac_ws/install/create_fundamentals/share/create_fundamentals/cmake)
+-- Found visualization_msgs: 4.9.1 (/opt/ros/humble/share/visualization_msgs/cmake)
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals
+[35m[1mConsolidate compiler generated dependencies of target wall_detection_core[0m
+[35m[1mConsolidate compiler generated dependencies of target wanderer[0m
+[35m[1mConsolidate compiler generated dependencies of target square[0m
+[35m[1mConsolidate compiler generated dependencies of target square_with_encoders[0m
+gmake[2]: Warning: File '../../src/wall_detection/point_hough_table.cpp' has modification time 21219178 s in the future
+gmake[2]: Warning: File '../../src/wanderer.cpp' has modification time 21152008 s in the future
+gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13511514 s in the future
+gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13511514 s in the future
+[  4%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/point_hough_table.cpp.o[0m
+[ 13%] [32mBuilding CXX object CMakeFiles/wanderer.dir/src/wanderer.cpp.o[0m
+[ 13%] [32mBuilding CXX object CMakeFiles/square.dir/src/square.cpp.o[0m
+[ 18%] [32mBuilding CXX object CMakeFiles/square_with_encoders.dir/src/square_with_encoders.cpp.o[0m
+[ 22%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/point_hough_table_io.cpp.o[0m
+[ 27%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/clusterings.cpp.o[0m
+[ 31%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/wall_extraction.cpp.o[0m
+[ 36%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/node_detection.cpp.o[0m
+[ 40%] [32m[1mLinking CXX static library libwall_detection_core.a[0m
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 40%] Built target wall_detection_core
+[35m[1mConsolidate compiler generated dependencies of target get_encoder_values[0m
+gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13511500 s in the future
+[ 45%] [32mBuilding CXX object CMakeFiles/get_encoder_values.dir/src/get_encoder_values.cpp.o[0m
+[ 50%] [32m[1mLinking CXX executable wanderer[0m
+[ 54%] [32m[1mLinking CXX executable square[0m
+[ 59%] [32m[1mLinking CXX executable square_with_encoders[0m
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 59%] Built target wanderer
+[35m[1mConsolidate compiler generated dependencies of target my_example[0m
+gmake[2]: Warning: File '../../src/my_example.cpp' has modification time 21584325 s in the future
+[ 63%] [32mBuilding CXX object CMakeFiles/my_example.dir/src/my_example.cpp.o[0m
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 63%] Built target square
+[35m[1mConsolidate compiler generated dependencies of target polar[0m
+gmake[2]: Warning: File '../../src/polar.cpp' has modification time 21583307 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 68%] [32mBuilding CXX object CMakeFiles/polar.dir/src/polar.cpp.o[0m
+[ 68%] Built target square_with_encoders
+[35m[1mConsolidate compiler generated dependencies of target backup[0m
+gmake[2]: Warning: File '../../src/polar.cpp' has modification time 21583307 s in the future
+[ 72%] [32mBuilding CXX object CMakeFiles/backup.dir/src/polar.cpp.o[0m
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:20:39:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+   20 | class MeasureTurnMeasureNode : public [01;31m[Krclcpp[m[K::Node
+      |                                       [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:20:47:[m[K [01;31m[Kerror: [m[Kexpected ‘[01m[K{[m[K’ before ‘[01m[KNode[m[K’
+   20 | class MeasureTurnMeasureNode : public rclcpp::[01;31m[KNode[m[K
+      |                                               [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:22:1:[m[K [01;31m[Kerror: [m[Kexpected primary-expression before ‘[01m[Kpublic[m[K’
+   22 | [01;31m[Kpublic[m[K:
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:22:1:[m[K [01;31m[Kerror: [m[Kexpected ‘[01m[K}[m[K’ before ‘[01m[Kpublic[m[K’
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:21:1:[m[K [01;36m[Knote: [m[Kto match this ‘[01m[K{[m[K’
+   21 | [01;36m[K{[m[K
+      | [01;36m[K^[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid run()[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:52:1:[m[K [01;31m[Kerror: [m[K‘[01m[KwaitForService[m[K’ was not declared in this scope
+   52 | [01;31m[KwaitForService[m[K();
+      | [01;31m[K^~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:54:1:[m[K [01;31m[Kerror: [m[K‘[01m[Kall_points_[m[K’ was not declared in this scope
+   54 | [01;31m[Kall_points_[m[K.clear();
+      | [01;31m[K^~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:56:13:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+   56 | RCLCPP_INFO([01;31m[Kthis[m[K->get_logger(), "waiting for first scan");
+      |             [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:56:1:[m[K [01;31m[Kerror: [m[K‘[01m[KRCLCPP_INFO[m[K’ was not declared in this scope
+   56 | [01;31m[KRCLCPP_INFO[m[K(this->get_logger(), "waiting for first scan");
+      | [01;31m[K^~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:57:48:[m[K [01;31m[Kerror: [m[K‘[01m[KwaitForScan[m[K’ was not declared in this scope
+   57 | const sensor_msgs::msg::LaserScan first_scan = [01;31m[KwaitForScan[m[K();
+      |                                                [01;31m[K^~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:59:19:[m[K [01;31m[Kerror: [m[K‘[01m[KScanPoint[m[K’ was not declared in this scope
+   59 | const std::vector<[01;31m[KScanPoint[m[K> first_scan_points =
+      |                   [01;31m[K^~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:59:28:[m[K [01;31m[Kerror: [m[Ktemplate argument 1 is invalid
+   59 | const std::vector<ScanPoint[01;31m[K>[m[K first_scan_points =
+      |                            [01;31m[K^[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:59:28:[m[K [01;31m[Kerror: [m[Ktemplate argument 2 is invalid
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:60:9:[m[K [01;31m[Kerror: [m[K‘[01m[KconvertScanToScanPoints[m[K’ was not declared in this scope
+   60 | cutScan([01;31m[KconvertScanToScanPoints[m[K(first_scan));
+      |         [01;31m[K^~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:60:1:[m[K [01;31m[Kerror: [m[K‘[01m[KcutScan[m[K’ was not declared in this scope
+   60 | [01;31m[KcutScan[m[K(convertScanToScanPoints(first_scan));
+      | [01;31m[K^~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:64:1:[m[K [01;31m[Kerror: [m[K‘[01m[Kcurrent_position_[m[K’ was not declared in this scope
+   64 | [01;31m[Kcurrent_position_[m[K);
+      | [01;31m[K^~~~~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:62:1:[m[K [01;31m[Kerror: [m[K‘[01m[KappendGlobalPoints[m[K’ was not declared in this scope
+   62 | [01;31m[KappendGlobalPoints[m[K(
+      | [01;31m[K^~~~~~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:66:1:[m[K [01;31m[Kerror: [m[K‘[01m[KturnDegrees[m[K’ was not declared in this scope
+   66 | [01;31m[KturnDegrees[m[K(180.0);
+      | [01;31m[K^~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:68:13:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+   68 | RCLCPP_INFO([01;31m[Kthis[m[K->get_logger(), "waiting for second scan");
+      |             [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:71:28:[m[K [01;31m[Kerror: [m[Ktemplate argument 2 is invalid
+   71 | const std::vector<ScanPoint[01;31m[K>[m[K second_scan_points =
+      |                            [01;31m[K^[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:83:1:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+   83 | [01;31m[Kthis[m[K->get_logger(),
+      | [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:87:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+   87 | [01;31m[Krclcpp[m[K::shutdown();
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:92:1:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+   92 | [01;31m[Kthis[m[K->get_logger(),
+      | [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:98:1:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+   98 | [01;31m[Kthis[m[K->get_logger(),
+      | [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:101:8:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+  101 | while ([01;31m[Krclcpp[m[K::ok()) {
+      |        [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:102:1:[m[K [01;31m[Kerror: [m[K‘[01m[KpublishVisualization[m[K’ was not declared in this scope
+  102 | [01;31m[KpublishVisualization[m[K(
+      | [01;31m[K^~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:107:1:[m[K [01;31m[Kerror: [m[K‘[01m[KpublishFieldVisualization[m[K’ was not declared in this scope
+  107 | [01;31m[KpublishFieldVisualization[m[K(
+      | [01;31m[K^~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:111:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+  111 | [01;31m[Krclcpp[m[K::spin_some(shared_from_this());
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:111:19:[m[K [01;31m[Kerror: [m[K‘[01m[Kshared_from_this[m[K’ was not declared in this scope
+  111 | rclcpp::spin_some([01;31m[Kshared_from_this[m[K());
+      |                   [01;31m[K^~~~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:112:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+  112 | [01;31m[Krclcpp[m[K::sleep_for(std::chrono::milliseconds(500));
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K At global scope:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:116:1:[m[K [01;31m[Kerror: [m[Kexpected unqualified-id before ‘[01m[Kprivate[m[K’
+  116 | [01;31m[Kprivate[m[K:
+      | [01;31m[K^~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:136:21:[m[K [01;31m[Kerror: [m[Knon-member function ‘[01m[KScanPoint createScanPoint(double, double)[m[K’ cannot have cv-qualifier
+  136 | const double range) [01;31m[Kconst[m[K
+      |                     [01;31m[K^~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:146:43:[m[K [01;31m[Kerror: [m[Knon-member function ‘[01m[Kstd::vector<ScanPoint> convertScanToScanPoints(const LaserScan&)[m[K’ cannot have cv-qualifier
+  146 | const sensor_msgs::msg::LaserScan & scan) [01;31m[Kconst[m[K
+      |                                           [01;31m[K^~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kstd::vector<ScanPoint> convertScanToScanPoints(const LaserScan&)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:168:1:[m[K [01;31m[Kerror: [m[K‘[01m[KnormalizeAngle[m[K’ was not declared in this scope
+  168 | [01;31m[KnormalizeAngle[m[K(angle),
+      | [01;31m[K^~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K At global scope:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:176:45:[m[K [01;31m[Kerror: [m[Knon-member function ‘[01m[Kstd::vector<ScanPoint> cutScan(const std::vector<ScanPoint>&)[m[K’ cannot have cv-qualifier
+  176 | const std::vector<ScanPoint> & scan_points) [01;31m[Kconst[m[K
+      |                                             [01;31m[K^~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid appendGlobalPoints(const std::vector<ScanPoint>&, const Position&)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:209:1:[m[K [01;31m[Kerror: [m[K‘[01m[KconvertScanPointsToPoint2D[m[K’ was not declared in this scope; did you mean ‘[01m[KconvertScanToScanPoints[m[K’?
+  209 | [01;31m[KconvertScanPointsToPoint2D[m[K(
+      | [01;31m[K^~~~~~~~~~~~~~~~~~~~~~~~~~[m[K
+      | [32m[KconvertScanToScanPoints[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:215:1:[m[K [01;31m[Kerror: [m[K‘[01m[Kall_points_[m[K’ was not declared in this scope
+  215 | [01;31m[Kall_points_[m[K.push_back(points[i]);
+      | [01;31m[K^~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K At global scope:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:221:28:[m[K [01;31m[Kerror: [m[Knon-member function ‘[01m[Kstd::vector<wall_detection::Point2D> convertScanPointsToPoint2D(const std::vector<ScanPoint>&, const Position&)[m[K’ cannot have cv-qualifier
+  221 | const Position & position) [01;31m[Kconst[m[K
+      |                            [01;31m[K^~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:243:23:[m[K [01;31m[Kerror: [m[Knon-member function ‘[01m[Kdouble degreesToRadians(double)[m[K’ cannot have cv-qualifier
+  243 | const double degrees) [01;31m[Kconst[m[K
+      |                       [01;31m[K^~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:249:15:[m[K [01;31m[Kerror: [m[Knon-member function ‘[01m[Kdouble normalizeAngle(double)[m[K’ cannot have cv-qualifier
+  249 | double angle) [01;31m[Kconst[m[K
+      |               [01;31m[K^~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid turnDegrees(double)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:273:24:[m[K [01;31m[Kerror: [m[K‘[01m[Kwheel_radius_[m[K’ was not declared in this scope; did you mean ‘[01m[Kwheel_base_[m[K’?
+  273 | ((turn_speed_ * 2.0) * [01;31m[Kwheel_radius_[m[K);
+      |                        [01;31m[K^~~~~~~~~~~~~[m[K
+      |                        [32m[Kwheel_base_[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:276:1:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  276 | [01;31m[Kthis[m[K->get_logger(),
+      | [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:275:1:[m[K [01;31m[Kerror: [m[K‘[01m[KRCLCPP_INFO[m[K’ was not declared in this scope
+  275 | [01;31m[KRCLCPP_INFO[m[K(
+      | [01;31m[K^~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:281:1:[m[K [01;31m[Kerror: [m[K‘[01m[Kdrive[m[K’ was not declared in this scope; did you mean ‘[01m[Kdiv[m[K’?
+  281 | [01;31m[Kdrive[m[K(-turn_speed_, turn_speed_);
+      | [01;31m[K^~~~~[m[K
+      | [32m[Kdiv[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:283:1:[m[K [01;31m[Kerror: [m[K‘[01m[Kdrive[m[K’ was not declared in this scope; did you mean ‘[01m[Kdiv[m[K’?
+  283 | [01;31m[Kdrive[m[K(turn_speed_, -turn_speed_);
+      | [01;31m[K^~~~~[m[K
+      | [32m[Kdiv[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:286:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+  286 | [01;31m[Krclcpp[m[K::sleep_for(
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:290:1:[m[K [01;31m[Kerror: [m[K‘[01m[Kdrive[m[K’ was not declared in this scope; did you mean ‘[01m[Kdiv[m[K’?
+  290 | [01;31m[Kdrive[m[K(0.0, 0.0);
+      | [01;31m[K^~~~~[m[K
+      | [32m[Kdiv[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:292:1:[m[K [01;31m[Kerror: [m[K‘[01m[Kcurrent_position_[m[K’ was not declared in this scope
+  292 | [01;31m[Kcurrent_position_[m[K.rot =
+      | [01;31m[K^~~~~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:295:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+  295 | [01;31m[Krclcpp[m[K::sleep_for(std::chrono::milliseconds(500));
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:298:1:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  298 | [01;31m[Kthis[m[K->get_logger(),
+      | [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid scanCallback(sensor_msgs::msg::LaserScan_<std::allocator<void> >::SharedPtr)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:308:1:[m[K [01;31m[Kerror: [m[K‘[01m[Klast_scan_[m[K’ was not declared in this scope
+  308 | [01;31m[Klast_scan_[m[K = *msg;
+      | [01;31m[K^~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:309:1:[m[K [01;31m[Kerror: [m[K‘[01m[Khas_scan_[m[K’ was not declared in this scope
+  309 | [01;31m[Khas_scan_[m[K = true;
+      | [01;31m[K^~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Ksensor_msgs::msg::LaserScan waitForScan()[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:314:1:[m[K [01;31m[Kerror: [m[K‘[01m[Khas_scan_[m[K’ was not declared in this scope
+  314 | [01;31m[Khas_scan_[m[K = false;
+      | [01;31m[K^~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:316:8:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+  316 | while ([01;31m[Krclcpp[m[K::ok() && !has_scan_) {
+      |        [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:317:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+  317 | [01;31m[Krclcpp[m[K::spin_some(shared_from_this());
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:317:19:[m[K [01;31m[Kerror: [m[K‘[01m[Kshared_from_this[m[K’ was not declared in this scope
+  317 | rclcpp::spin_some([01;31m[Kshared_from_this[m[K());
+      |                   [01;31m[K^~~~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:318:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+  318 | [01;31m[Krclcpp[m[K::sleep_for(std::chrono::milliseconds(50));
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:321:8:[m[K [01;31m[Kerror: [m[K‘[01m[Klast_scan_[m[K’ was not declared in this scope
+  321 | return [01;31m[Klast_scan_[m[K;
+      |        [01;31m[K^~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid waitForService()[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:326:9:[m[K [01;31m[Kerror: [m[K‘[01m[Kclient_[m[K’ was not declared in this scope
+  326 | while (![01;31m[Kclient_[m[K->wait_for_service(std::chrono::seconds(1))) {
+      |         [01;31m[K^~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:328:1:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  328 | [01;31m[Kthis[m[K->get_logger(),
+      | [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:327:1:[m[K [01;31m[Kerror: [m[K‘[01m[KRCLCPP_INFO[m[K’ was not declared in this scope
+  327 | [01;31m[KRCLCPP_INFO[m[K(
+      | [01;31m[K^~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid drive(double, double)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:343:1:[m[K [01;31m[Kerror: [m[K‘[01m[Kclient_[m[K’ was not declared in this scope
+  343 | [01;31m[Kclient_[m[K->async_send_request(request);
+      | [01;31m[K^~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K At global scope:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:348:45:[m[K [01;31m[Kerror: [m[Knon-member function ‘[01m[Kvoid printScanPoints(const string&, const std::vector<ScanPoint>&)[m[K’ cannot have cv-qualifier
+  348 | const std::vector<ScanPoint> & scan_points) [01;31m[Kconst[m[K
+      |                                             [01;31m[K^~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid printScanPoints(const string&, const std::vector<ScanPoint>&)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:351:1:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  351 | [01;31m[Kthis[m[K->get_logger(),
+      | [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:350:1:[m[K [01;31m[Kerror: [m[K‘[01m[KRCLCPP_INFO[m[K’ was not declared in this scope
+  350 | [01;31m[KRCLCPP_INFO[m[K(
+      | [01;31m[K^~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:358:1:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  358 | [01;31m[Kthis[m[K->get_logger(),
+      | [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid addOriginMarker(visualization_msgs::msg::MarkerArray&, const string&)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:374:23:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  374 | marker.header.stamp = [01;31m[Kthis[m[K->get_clock()->now();
+      |                       [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid addPointMarker(const std::vector<wall_detection::Point2D>&, visualization_msgs::msg::MarkerArray&, const string&)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:405:23:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  405 | marker.header.stamp = [01;31m[Kthis[m[K->get_clock()->now();
+      |                       [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid addWallMarkers(const std::vector<wall_detection::Cluster>&, visualization_msgs::msg::MarkerArray&, const string&)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:467:23:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  467 | marker.header.stamp = [01;31m[Kthis[m[K->get_clock()->now();
+      |                       [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid addFieldMarkers(const wall_detection::Field&, visualization_msgs::msg::MarkerArray&, const string&)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:495:30:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  495 | corner_marker.header.stamp = [01;31m[Kthis[m[K->get_clock()->now();
+      |                              [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:522:36:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  522 | present_wall_marker.header.stamp = [01;31m[Kthis[m[K->get_clock()->now();
+      |                                    [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:536:36:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  536 | missing_wall_marker.header.stamp = [01;31m[Kthis[m[K->get_clock()->now();
+      |                                    [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:576:30:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  576 | center_marker.header.stamp = [01;31m[Kthis[m[K->get_clock()->now();
+      |                              [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid publishVisualization(const std::vector<wall_detection::Point2D>&, const std::vector<wall_detection::Cluster>&, const string&)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:608:29:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  608 | clear_marker.header.stamp = [01;31m[Kthis[m[K->get_clock()->now();
+      |                             [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:616:1:[m[K [01;31m[Kerror: [m[K‘[01m[Kmarker_pub_[m[K’ was not declared in this scope
+  616 | [01;31m[Kmarker_pub_[m[K->publish(marker_array);
+      | [01;31m[K^~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kvoid publishFieldVisualization(const wall_detection::Field&, const string&)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:627:29:[m[K [01;31m[Kerror: [m[Kinvalid use of ‘[01m[Kthis[m[K’ in non-member function
+  627 | clear_marker.header.stamp = [01;31m[Kthis[m[K->get_clock()->now();
+      |                             [01;31m[K^~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:633:1:[m[K [01;31m[Kerror: [m[K‘[01m[Kfield_marker_pub_[m[K’ was not declared in this scope
+  633 | [01;31m[Kfield_marker_pub_[m[K->publish(marker_array);
+      | [01;31m[K^~~~~~~~~~~~~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K At global scope:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:640:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ does not name a type
+  640 | [01;31m[Krclcpp[m[K::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:641:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ does not name a type
+  641 | [01;31m[Krclcpp[m[K::Client<create_fundamentals::srv::DiffDrive>::SharedPtr client_;
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:646:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ does not name a type
+  646 | [01;31m[Krclcpp[m[K::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_pub_;
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:647:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ does not name a type
+  647 | [01;31m[Krclcpp[m[K::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr field_marker_pub_;
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:648:1:[m[K [01;31m[Kerror: [m[Kexpected declaration before ‘[01m[K}[m[K’ token
+  648 | [01;31m[K}[m[K;
+      | [01;31m[K^[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:[m[K In function ‘[01m[Kint main(int, char**)[m[K’:
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:654:1:[m[K [01;31m[Kerror: [m[K‘[01m[Krclcpp[m[K’ has not been declared
+  654 | [01;31m[Krclcpp[m[K::init(argc, argv);
+      | [01;31m[K^~~~~~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:659:5:[m[K [01;31m[Kerror: [m[Kinvalid use of incomplete type ‘[01m[Kusing element_type = class MeasureTurnMeasureNode[m[K’ {aka ‘[01m[Kclass MeasureTurnMeasureNode[m[K’}
+  659 | node[01;31m[K->[m[Krun();
+      |     [01;31m[K^~[m[K
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:20:7:[m[K [01;36m[Knote: [m[Kforward declaration of ‘[01m[Kusing element_type = class MeasureTurnMeasureNode[m[K’ {aka ‘[01m[Kclass MeasureTurnMeasureNode[m[K’}
+   20 | class [01;36m[KMeasureTurnMeasureNode[m[K : public rclcpp::Node
+      |       [01;36m[K^~~~~~~~~~~~~~~~~~~~~~[m[K
+In file included from [01m[K/usr/include/c++/11/unordered_map:42[m[K,
+                 from [01m[K/usr/include/c++/11/functional:61[m[K,
+                 from [01m[K/usr/include/c++/11/pstl/glue_algorithm_defs.h:13[m[K,
+                 from [01m[K/usr/include/c++/11/algorithm:74[m[K,
+                 from [01m[K/opt/ros/humble/include/sensor_msgs/sensor_msgs/msg/detail/laser_scan__struct.hpp:8[m[K,
+                 from [01m[K/opt/ros/humble/include/sensor_msgs/sensor_msgs/msg/laser_scan.hpp:7[m[K,
+                 from [01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:1[m[K:
+/usr/include/c++/11/ext/aligned_buffer.h: In instantiation of ‘[01m[Kstruct __gnu_cxx::__aligned_buffer<MeasureTurnMeasureNode>[m[K’:
+[01m[K/usr/include/c++/11/bits/shared_ptr_base.h:506:35:[m[K   required from ‘[01m[Kclass std::_Sp_counted_ptr_inplace<MeasureTurnMeasureNode, std::allocator<MeasureTurnMeasureNode>, __gnu_cxx::_S_atomic>::_Impl[m[K’
+[01m[K/usr/include/c++/11/bits/shared_ptr_base.h:567:13:[m[K   required from ‘[01m[Kclass std::_Sp_counted_ptr_inplace<MeasureTurnMeasureNode, std::allocator<MeasureTurnMeasureNode>, __gnu_cxx::_S_atomic>[m[K’
+[01m[K/usr/include/c++/11/bits/shared_ptr_base.h:647:43:[m[K   required from ‘[01m[Kstd::__shared_count<_Lp>::__shared_count(_Tp*&, std::_Sp_alloc_shared_tag<_Alloc>, _Args&& ...) [with _Tp = MeasureTurnMeasureNode; _Alloc = std::allocator<MeasureTurnMeasureNode>; _Args = {}; __gnu_cxx::_Lock_policy _Lp = __gnu_cxx::_S_atomic][m[K’
+[01m[K/usr/include/c++/11/bits/shared_ptr_base.h:1342:14:[m[K   required from ‘[01m[Kstd::__shared_ptr<_Tp, _Lp>::__shared_ptr(std::_Sp_alloc_shared_tag<_Tp>, _Args&& ...) [with _Alloc = std::allocator<MeasureTurnMeasureNode>; _Args = {}; _Tp = MeasureTurnMeasureNode; __gnu_cxx::_Lock_policy _Lp = __gnu_cxx::_S_atomic][m[K’
+[01m[K/usr/include/c++/11/bits/shared_ptr.h:409:59:[m[K   required from ‘[01m[Kstd::shared_ptr<_Tp>::shared_ptr(std::_Sp_alloc_shared_tag<_Tp>, _Args&& ...) [with _Alloc = std::allocator<MeasureTurnMeasureNode>; _Args = {}; _Tp = MeasureTurnMeasureNode][m[K’
+[01m[K/usr/include/c++/11/bits/shared_ptr.h:862:14:[m[K   required from ‘[01m[Kstd::shared_ptr<_Tp> std::allocate_shared(const _Alloc&, _Args&& ...) [with _Tp = MeasureTurnMeasureNode; _Alloc = std::allocator<MeasureTurnMeasureNode>; _Args = {}][m[K’
+[01m[K/usr/include/c++/11/bits/shared_ptr.h:878:39:[m[K   required from ‘[01m[Kstd::shared_ptr<_Tp> std::make_shared(_Args&& ...) [with _Tp = MeasureTurnMeasureNode; _Args = {}][m[K’
+[01m[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:657:41:[m[K   required from here
+[01m[K/usr/include/c++/11/ext/aligned_buffer.h:91:28:[m[K [01;31m[Kerror: [m[Kinvalid application of ‘[01m[Ksizeof[m[K’ to incomplete type ‘[01m[KMeasureTurnMeasureNode[m[K’
+   91 |     : std::aligned_storage<[01;31m[Ksizeof(_Tp)[m[K, __alignof__(_Tp)>
+      |                            [01;31m[K^~~~~~~~~~~[m[K
+[01m[K/usr/include/c++/11/ext/aligned_buffer.h:91:28:[m[K [01;31m[Kerror: [m[Kinvalid application of ‘[01m[Ksizeof[m[K’ to incomplete type ‘[01m[KMeasureTurnMeasureNode[m[K’
+gmake[2]: *** [CMakeFiles/my_example.dir/build.make:76: CMakeFiles/my_example.dir/src/my_example.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:179: CMakeFiles/my_example.dir/all] Error 2
+gmake[1]: *** Waiting for unfinished jobs....
+[ 77%] [32m[1mLinking CXX executable get_encoder_values[0m
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 77%] Built target get_encoder_values
+[ 81%] [32m[1mLinking CXX executable polar[0m
+[ 86%] [32m[1mLinking CXX executable backup[0m
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 86%] Built target polar
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[ 86%] Built target backup
+gmake: *** [Makefile:146: all] Error 2

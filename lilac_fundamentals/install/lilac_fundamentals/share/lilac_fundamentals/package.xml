@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>lilac_fundamentals</name>
+  <version>1.0.0</version>
+  <description>lilac_fundamentals is a package that students develop during the course.</description>
+  <maintainer email="furkan.davulcu@tu-berlin.de">Furkan Davulcu</maintainer>
+  <license>BSD</license>
+  <author>Rico Jonschkowski</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclpy</depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>create_fundamentals</depend>
+  <depend>visualization_msgs</depend>
+  <depend>geometry_msgs</depend>
+
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

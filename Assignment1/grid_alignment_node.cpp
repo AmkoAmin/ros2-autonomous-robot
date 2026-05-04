@@ -6,6 +6,7 @@
 #include "visualization_msgs/msg/marker_array.hpp"
 #include "lilac_fundamentals/wall_detection/node_detection.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <limits>
@@ -63,15 +64,37 @@ public:
 					}
 				}
 
-				const auto clipped_points = clipPointsToBestWall(all_points_, *best, 0.04);
+				// ── 1. Clipping ──
+				const auto clipped_points = clipPointsToBestWall(all_points_, *best, 0.06);
 				if (clipped_points.size() >= 20 && clipped_points.size() < all_points_.size()) {
 					RCLCPP_INFO(
 						get_logger(),
-						"[Phase 1] clipping points to best wall: %zu -> %zu",
+						"[Phase 1] 1st clipping: %zu -> %zu points",
 						all_points_.size(),
 						clipped_points.size());
 					all_points_ = clipped_points;
 					result = wall_detection::detectFieldFromPoints(all_points_);
+
+					// ── 2. Clipping (iterativ) ──
+					if (result.success && !result.selected_clusters.empty()) {
+						best = &result.selected_clusters[0];
+						for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
+							if (result.selected_clusters[i].score > best->score) {
+								best = &result.selected_clusters[i];
+							}
+						}
+						
+						const auto clipped_again = clipPointsToBestWall(all_points_, *best, 0.06);
+						if (clipped_again.size() >= 20 && clipped_again.size() < all_points_.size()) {
+							RCLCPP_INFO(
+								get_logger(),
+								"[Phase 1] 2nd clipping: %zu -> %zu points",
+								all_points_.size(),
+								clipped_again.size());
+							all_points_ = clipped_again;
+							result = wall_detection::detectFieldFromPoints(all_points_);
+						}
+					}
 				}
 			}
 			
@@ -93,7 +116,36 @@ public:
 			return;
 		}
 
-		// Use the frame_id from the last scan we used for detection
+		// ── End-point clipping and new line fitting ──────────────────────
+		RCLCPP_INFO(get_logger(), "[Phase 1.5] clipping end-points and fitting new line...");
+		
+		const wall_detection::Cluster * best = &result.selected_clusters[0];
+		for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
+			if (result.selected_clusters[i].score > best->score) {
+				best = &result.selected_clusters[i];
+			}
+		}
+
+		// Clip end-points (remove first/last 10%)
+		const auto clipped_ends = clipPointsAtEnds(all_points_, 
+			degreesToRadians(best->theta_deg), 0.10);
+		
+		if (clipped_ends.size() >= 10) {
+			// Fit a new line to the clipped points
+			fitted_cluster_ = fitLineToPoints(clipped_ends);
+			
+			RCLCPP_INFO(
+				get_logger(),
+				"[Phase 1.5] new fitted line: theta=%.1f deg, rho=%.3f m",
+				fitted_cluster_.theta_deg,
+				fitted_cluster_.rho);
+		} else {
+			// Fallback to original cluster if too few points remain
+			fitted_cluster_ = *best;
+			RCLCPP_INFO(get_logger(), "[Phase 1.5] too few points after clipping, using original cluster");
+		}
+
+		// Use the scan's frame for visualization
 		frame_id = last_scan_.header.frame_id;
 
 		// Snap detected field corners to the nearest actual scan points when
@@ -124,27 +176,19 @@ public:
 
 		RCLCPP_INFO(get_logger(), "[Phase 1] detected %zu wall(s)", result.selected_clusters.size());
 
-		// ── Phase 2: align to the single best wall ────────────────────────
-		RCLCPP_INFO(get_logger(), "[Phase 2] aligning to best-score wall...");
-
-		const wall_detection::Cluster * best = &result.selected_clusters[0];
-		for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
-			if (result.selected_clusters[i].score > best->score) {
-				best = &result.selected_clusters[i];
-			}
-		}
+		// ── Phase 2: align to the cleaned wall (after end-point removal) ──────
+		RCLCPP_INFO(get_logger(), "[Phase 2] aligning to cleaned wall...");
 
 		RCLCPP_INFO(
 			get_logger(),
-			"[Phase 2] best wall: theta=%.1f deg, rho=%.3f m, score=%d",
-			best->theta_deg,
-			best->rho,
-			best->score);
+			"[Phase 2] using fitted wall: theta=%.1f deg, rho=%.3f m",
+			fitted_cluster_.theta_deg,
+			fitted_cluster_.rho);
 
-		alignToWall(best->theta_deg * M_PI / 180.0);
+		alignToWall(fitted_cluster_.theta_deg * M_PI / 180.0);
 
 		// ── Phase 3: drive to 40cm from wall ──────────────────────────────
-		RCLCPP_INFO(get_logger(), "[Phase 3] adjusting distance to wall...");
+		RCLCPP_INFO(get_logger(), "[Phase 3] adjusting distance to wall (using fitted line)...");
 
 		static constexpr double sensor_offset = 0.12;
 		static constexpr double target_dist   = 0.40 - sensor_offset;
@@ -203,6 +247,75 @@ public:
 		// RCLCPP_INFO(get_logger(), "grid alignment complete");
 
 		RCLCPP_INFO(get_logger(), "Phase 3 complete — robot aligned and at target distance");
+
+		// ── Phase 3.5: Turn 90° and prepare for modulo_test ──────────────────
+		RCLCPP_INFO(get_logger(), "[Phase 3.5] turning 90 degrees to find side wall...");
+		turnDegrees(90.0);
+		
+		RCLCPP_INFO(get_logger(), "[Phase 3.5] 90° turn complete, starting Phase 4/5 (modulo centering)");
+
+		// ── Phase 4: Drive forward until side wall found ────────────────────
+		RCLCPP_INFO(get_logger(), "[Phase 4] scanning with forward motion...");
+
+		static constexpr double cell_size = 0.8;
+		static constexpr double drive_step = 0.50;
+		static constexpr double wall_threshold = 1.5;
+		static constexpr double max_drive = 5.0;
+
+		double driven = 0.0;
+		double measurement = getWallDistance();
+
+		RCLCPP_INFO(get_logger(), "[Phase 4] initial measurement: %.3f m", measurement);
+
+		while ((!std::isfinite(measurement) || measurement > wall_threshold) && driven < max_drive) {
+			RCLCPP_INFO(get_logger(), "[Phase 4] driving step %.2f m (driven so far %.2f m)", drive_step, driven);
+			driveStraight50();
+			driven += drive_step;
+			measurement = getWallDistance();
+			RCLCPP_INFO(get_logger(), "[Phase 4] driven=%.2f m, measurement=%.3f m", driven, measurement);
+		}
+
+		if (!std::isfinite(measurement) || measurement > wall_threshold) {
+			RCLCPP_WARN(get_logger(), "[Phase 4] no wall found within %.1f m — aborting Phase 5", max_drive);
+		} else {
+			RCLCPP_INFO(get_logger(), "[Phase 4] wall detected at %.3f m after driving %.2f m", measurement, driven);
+
+			// ── Phase 5: Back up and center in 0.8m cell ──────────────────────────
+			RCLCPP_INFO(get_logger(), "[Phase 5] driving back full driven distance %.3f m", driven);
+			
+			double remaining = driven;
+			while (remaining >= 0.5 - 1e-9) {
+				driveBack50();
+				remaining -= 0.5;
+			}
+			if (remaining > 1e-6) {
+				driveDistance(-remaining);
+			}
+
+			const double corrected_measurement = measurement + sensor_offset;
+			double modulo_value = std::fmod(driven + corrected_measurement, cell_size);
+			if (modulo_value < 0.0) {
+				modulo_value += cell_size;
+			}
+
+			RCLCPP_INFO(
+				get_logger(),
+				"[Phase 5] corrected_measurement=%.3f modulo=%.3f",
+				corrected_measurement,
+				modulo_value);
+
+			const double desired_move = modulo_value - 0.4;
+			if (std::abs(desired_move) > 1e-6) {
+				RCLCPP_INFO(get_logger(), "[Phase 5] centering, desired_move=%.3f m", desired_move);
+				driveDistance(desired_move);
+			} else {
+				RCLCPP_INFO(get_logger(), "[Phase 5] already centered");
+			}
+
+			RCLCPP_INFO(get_logger(), "[Phase 5] done — robot centered in 0.8m cell");
+		}
+
+		RCLCPP_INFO(get_logger(), "Grid alignment complete — all phases done!");
 
 		while (rclcpp::ok()) {
 			publishVisualization(all_points_, result.selected_clusters, frame_id);
@@ -292,23 +405,165 @@ private:
 	std::vector<wall_detection::Point2D> clipPointsToBestWall(
 		const std::vector<wall_detection::Point2D> & points,
 		const wall_detection::Cluster & cluster,
-		const double max_dist) const
+		const double max_dist,
+		const double longitudinal_margin = 0.05) const
 	{
 		std::vector<wall_detection::Point2D> clipped;
 		if (points.empty()) return clipped;
+
+		// Sanity check: cluster must have enough supporting points (>= 50)
+		// otherwise it's likely a spurious/orthogonal wall detection
+		if (cluster.points.size() < 50) {
+			RCLCPP_WARN(
+				get_logger(),
+				"clipPointsToBestWall: cluster too small (%zu < 50), skipping clipping",
+				cluster.points.size());
+			return points;  // return all points if cluster is too small
+		}
 
 		const double theta = degreesToRadians(cluster.theta_deg);
 		const double cos_theta = std::cos(theta);
 		const double sin_theta = std::sin(theta);
 
-		for (const auto & p : points) {
-			const double signed_dist = std::fabs(p.x * cos_theta + p.y * sin_theta - cluster.rho);
-			if (signed_dist <= max_dist) {
-				clipped.push_back(p);
-			}
+		// Tangent direction along the wall (unit-ish): (-sin, cos)
+		const double tx = -sin_theta;
+		const double ty =  cos_theta;
+
+		// Determine longitudinal (along-wall) extent from cluster supporting points
+		double min_along = std::numeric_limits<double>::infinity();
+		double max_along = -std::numeric_limits<double>::infinity();
+		for (const auto & cp : cluster.points) {
+			const double along = cp.x * tx + cp.y * ty;
+			if (along < min_along) min_along = along;
+			if (along > max_along) max_along = along;
 		}
 
+		std::size_t kept = 0;
+		std::size_t total = 0;
+		for (const auto & p : points) {
+			++total;
+			// perpendicular distance to the line
+			const double perp = std::fabs(p.x * cos_theta + p.y * sin_theta - cluster.rho);
+			if (perp > max_dist) continue;
+
+			// longitudinal projection along the wall
+			const double along = p.x * tx + p.y * ty;
+			if (along < (min_along - longitudinal_margin) || along > (max_along + longitudinal_margin)) continue;
+
+			clipped.push_back(p);
+			++kept;
+		}
+
+		RCLCPP_INFO(
+			get_logger(),
+			"clipPointsToBestWall: total=%zu kept=%zu perp<=%.3f long_margin=%.3f cluster_size=%zu",
+			total, kept, max_dist, longitudinal_margin, cluster.points.size());
+
 		return clipped;
+	}
+
+	std::vector<wall_detection::Point2D> clipPointsAtEnds(
+		const std::vector<wall_detection::Point2D> & points,
+		const double theta_rad,
+		const double clip_fraction = 0.10) const
+	{
+		if (points.empty()) return points;
+
+		// Tangent direction along the wall
+		const double tx = -std::sin(theta_rad);
+		const double ty =  std::cos(theta_rad);
+
+		// Sort points by their position along the wall
+		auto sorted_points = points;
+		std::sort(sorted_points.begin(), sorted_points.end(),
+			[tx, ty](const wall_detection::Point2D & a, const wall_detection::Point2D & b) {
+				const double along_a = a.x * tx + a.y * ty;
+				const double along_b = b.x * tx + b.y * ty;
+				return along_a < along_b;
+			});
+
+		// Remove first and last clip_fraction of points
+		const std::size_t remove_count = std::max(std::size_t(1), 
+			static_cast<std::size_t>(sorted_points.size() * clip_fraction));
+
+		std::vector<wall_detection::Point2D> clipped(
+			sorted_points.begin() + remove_count,
+			sorted_points.end() - remove_count);
+
+		RCLCPP_INFO(
+			get_logger(),
+			"clipPointsAtEnds: removed %zu points from each end (%.1f%%), remaining %zu",
+			remove_count, clip_fraction * 100.0, clipped.size());
+
+		return clipped;
+	}
+
+	wall_detection::Cluster fitLineToPoints(
+		const std::vector<wall_detection::Point2D> & points) const
+	{
+		wall_detection::Cluster fitted;
+		fitted.theta_deg = 0.0;
+		fitted.rho = 0.0;
+		fitted.score = 0.0;
+
+		if (points.size() < 2) {
+			return fitted;
+		}
+
+		// Compute centroid
+		double cx = 0.0, cy = 0.0;
+		for (const auto & p : points) {
+			cx += p.x;
+			cy += p.y;
+		}
+		cx /= points.size();
+		cy /= points.size();
+
+		// Compute covariance matrix elements for PCA
+		double sxx = 0.0, syy = 0.0, sxy = 0.0;
+		for (const auto & p : points) {
+			const double dx = p.x - cx;
+			const double dy = p.y - cy;
+			sxx += dx * dx;
+			syy += dy * dy;
+			sxy += dx * dy;
+		}
+
+		// Find eigenvector for largest eigenvalue (principal direction)
+		const double trace = sxx + syy;
+		const double det = sxx * syy - sxy * sxy;
+		const double lambda_max = trace / 2.0 + std::sqrt(trace * trace / 4.0 - det);
+
+		double vx = sxy;
+		double vy = lambda_max - sxx;
+		if (std::abs(vx) < 1e-9 && std::abs(vy) < 1e-9) {
+			vx = 1.0;
+			vy = 0.0;
+		}
+		const double norm = std::sqrt(vx * vx + vy * vy);
+		vx /= norm;
+		vy /= norm;
+
+		// Line equation: (vy)*x + (-vx)*y = d
+		// Normal direction is (vy, -vx), pointing away from origin
+		const double a = vy;
+		const double b = -vx;
+		const double d = a * cx + b * cy;
+
+		// Convert to Hough form: rho = d / sqrt(a^2 + b^2), theta = atan2(b, a)
+		const double rho_val = d;  // already normalized if a^2 + b^2 = 1
+		const double theta_rad = std::atan2(b, a);
+
+		fitted.theta_deg = theta_rad * 180.0 / M_PI;
+		fitted.rho = rho_val;
+		fitted.score = static_cast<double>(points.size());  // use point count as score
+
+		RCLCPP_INFO(
+			get_logger(),
+			"fitLineToPoints: fitted line theta=%.1f deg, rho=%.3f, points=%zu",
+			fitted.theta_deg, fitted.rho, points.size());
+
+		return fitted;
 	}
 
 	void scanAndAppend(const double angle_offset_rad)
@@ -364,6 +619,40 @@ private:
 		current_position_.y += distance * std::sin(current_position_.rot);
 
 		rclcpp::sleep_for(std::chrono::milliseconds(500));
+	}
+
+	// Precise 50cm forward using time-based helper
+	void driveStraight50()
+	{
+		static constexpr double radius_error_correction = 0.002;
+		const double driving_speed = driving_speed_;
+		const double driving_timeF = 1.0 / (driving_speed * (wheel_radius_ - radius_error_correction));
+		const double half_time = driving_timeF / 2.0;
+		RCLCPP_INFO(get_logger(), "driveStraight50: driving +0.50 m (time %.3f s)", half_time);
+		drive(driving_speed, driving_speed);
+		rclcpp::sleep_for(std::chrono::milliseconds(static_cast<int>(half_time * 1000.0)));
+		drive(0.0, 0.0);
+		rclcpp::sleep_for(std::chrono::milliseconds(500));
+		
+		current_position_.x += 0.5 * std::cos(current_position_.rot);
+		current_position_.y += 0.5 * std::sin(current_position_.rot);
+	}
+
+	// Precise 50cm backward using time-based helper
+	void driveBack50()
+	{
+		static constexpr double backward_speed_factor = 1.2;
+		const double driving_speed = driving_speed_;
+		const double driving_timeB = 1.0 / (driving_speed * wheel_radius_);
+		const double half_time = driving_timeB / 2.0;
+		RCLCPP_INFO(get_logger(), "driveBack50: driving -0.50 m (time %.3f s)", half_time);
+		drive(-driving_speed, -driving_speed);
+		rclcpp::sleep_for(std::chrono::milliseconds(static_cast<int>(half_time * 1000.0)));
+		drive(0.0, 0.0);
+		rclcpp::sleep_for(std::chrono::milliseconds(500));
+		
+		current_position_.x -= 0.5 * std::cos(current_position_.rot);
+		current_position_.y -= 0.5 * std::sin(current_position_.rot);
 	}
 
 	void alignToWall(const double wall_normal_rad)
@@ -580,24 +869,9 @@ private:
 		visualization_msgs::msg::MarkerArray & marker_array,
 		const std::string & frame_id)
 	{
-		// Draw only the single best cluster as a red line.
-		if (clusters.empty()) return;
-
-		// Find the highest score.
-		int best_idx = -1;
-		int best_score = std::numeric_limits<int>::min();
-
-		for (std::size_t i = 0; i < clusters.size(); ++i) {
-			const int s = clusters[i].score;
-			if (s > best_score) {
-				best_score = s;
-				best_idx = static_cast<int>(i);
-			}
-		}
-
-		const auto & c = clusters[best_idx];
-		const double theta_rad = c.theta_deg * M_PI / 180.0;
-		const double rho       = c.rho;
+		// Draw the fitted (cleaned) wall as a red line (after end-point removal)
+		const double theta_rad = fitted_cluster_.theta_deg * M_PI / 180.0;
+		const double rho       = fitted_cluster_.rho;
 		const double x0 = rho * std::cos(theta_rad);
 		const double y0 = rho * std::sin(theta_rad);
 		const double dx = -std::sin(theta_rad);
@@ -616,7 +890,7 @@ private:
 		marker.action             = visualization_msgs::msg::Marker::ADD;
 		marker.pose.orientation.w = 1.0;
 		marker.scale.x = 0.03;
-		marker.color.r = 1.0f;
+		marker.color.r = 1.0f;  // RED for cleaned/fitted line
 		marker.color.g = 0.0f;
 		marker.color.b = 0.0f;
 		marker.color.a = 1.0f;
@@ -659,96 +933,67 @@ private:
 		clear_marker.action          = visualization_msgs::msg::Marker::DELETEALL;
 		marker_array.markers.push_back(clear_marker);
 
-		visualization_msgs::msg::Marker corner_marker;
-		corner_marker.header.frame_id    = frame_id;
-		corner_marker.header.stamp       = this->get_clock()->now();
-		corner_marker.ns                 = "field";
-		corner_marker.id                 = 200;
-		corner_marker.type               = visualization_msgs::msg::Marker::POINTS;
-		corner_marker.action             = visualization_msgs::msg::Marker::ADD;
-		corner_marker.pose.orientation.w = 1.0;
-		corner_marker.scale.x = 0.08;
-		corner_marker.scale.y = 0.08;
-		corner_marker.color.r = 1.0f;
-		corner_marker.color.g = 1.0f;
-		corner_marker.color.b = 0.0f;
-		corner_marker.color.a = 1.0f;
-		for (std::size_t i = 0; i < field.corners.size(); ++i) {
-			geometry_msgs::msg::Point p;
-			p.x = field.corners[i].x;
-			p.y = field.corners[i].y;
-			p.z = 0.0;
-			corner_marker.points.push_back(p);
-		}
-		marker_array.markers.push_back(corner_marker);
-
-		visualization_msgs::msg::Marker present_wall_marker;
-		present_wall_marker.header.frame_id    = frame_id;
-		present_wall_marker.header.stamp       = this->get_clock()->now();
-		present_wall_marker.ns                 = "field";
-		present_wall_marker.id                 = 201;
-		present_wall_marker.type               = visualization_msgs::msg::Marker::LINE_LIST;
-		present_wall_marker.action             = visualization_msgs::msg::Marker::ADD;
-		present_wall_marker.pose.orientation.w = 1.0;
-		present_wall_marker.scale.x = 0.04;
-		present_wall_marker.color.r = 1.0f;
-		present_wall_marker.color.g = 1.0f;
-		present_wall_marker.color.b = 0.0f;
-		present_wall_marker.color.a = 1.0f;
-
-		visualization_msgs::msg::Marker missing_wall_marker;
-		missing_wall_marker.header.frame_id    = frame_id;
-		missing_wall_marker.header.stamp       = this->get_clock()->now();
-		missing_wall_marker.ns                 = "field";
-		missing_wall_marker.id                 = 202;
-		missing_wall_marker.type               = visualization_msgs::msg::Marker::LINE_LIST;
-		missing_wall_marker.action             = visualization_msgs::msg::Marker::ADD;
-		missing_wall_marker.pose.orientation.w = 1.0;
-		missing_wall_marker.scale.x = 0.04;
-		missing_wall_marker.color.r = 0.0f;
-		missing_wall_marker.color.g = 1.0f;
-		missing_wall_marker.color.b = 0.0f;
-		missing_wall_marker.color.a = 1.0f;
-
-		for (std::size_t i = 0; i < field.walls.size(); ++i) {
-			const std::size_t next = (i + 1) % field.corners.size();
-			geometry_msgs::msg::Point start, end;
-			start.x = field.corners[i].x; start.y = field.corners[i].y; start.z = 0.0;
-			end.x   = field.corners[next].x; end.y = field.corners[next].y; end.z = 0.0;
-			if (field.walls[i]) {
-				present_wall_marker.points.push_back(start);
-				present_wall_marker.points.push_back(end);
-			} else {
-				missing_wall_marker.points.push_back(start);
-				missing_wall_marker.points.push_back(end);
+		// Only visualize if we have valid field data
+		if (field.corners.size() >= 2) {
+			visualization_msgs::msg::Marker corner_marker;
+			corner_marker.header.frame_id    = frame_id;
+			corner_marker.header.stamp       = this->get_clock()->now();
+			corner_marker.ns                 = "field_corners";
+			corner_marker.id                 = 200;
+			corner_marker.type               = visualization_msgs::msg::Marker::POINTS;
+			corner_marker.action             = visualization_msgs::msg::Marker::ADD;
+			corner_marker.pose.orientation.w = 1.0;
+			corner_marker.scale.x = 0.08;
+			corner_marker.scale.y = 0.08;
+			corner_marker.color.r = 1.0f;
+			corner_marker.color.g = 1.0f;
+			corner_marker.color.b = 0.0f;
+			corner_marker.color.a = 1.0f;
+			
+			for (const auto & corner : field.corners) {
+				geometry_msgs::msg::Point p;
+				p.x = corner.x;
+				p.y = corner.y;
+				p.z = 0.0;
+				corner_marker.points.push_back(p);
 			}
+			marker_array.markers.push_back(corner_marker);
+
+			visualization_msgs::msg::Marker wall_marker;
+			wall_marker.header.frame_id    = frame_id;
+			wall_marker.header.stamp       = this->get_clock()->now();
+			wall_marker.ns                 = "field_walls";
+			wall_marker.id                 = 201;
+			wall_marker.type               = visualization_msgs::msg::Marker::LINE_STRIP;
+			wall_marker.action             = visualization_msgs::msg::Marker::ADD;
+			wall_marker.pose.orientation.w = 1.0;
+			wall_marker.scale.x = 0.03;
+			wall_marker.color.r = 1.0f;
+			wall_marker.color.g = 1.0f;
+			wall_marker.color.b = 0.0f;
+			wall_marker.color.a = 0.5f;
+
+			for (const auto & corner : field.corners) {
+				geometry_msgs::msg::Point p;
+				p.x = corner.x;
+				p.y = corner.y;
+				p.z = 0.0;
+				wall_marker.points.push_back(p);
+			}
+			// Close the polygon
+			if (!field.corners.empty()) {
+				geometry_msgs::msg::Point p;
+				p.x = field.corners[0].x;
+				p.y = field.corners[0].y;
+				p.z = 0.0;
+				wall_marker.points.push_back(p);
+			}
+			marker_array.markers.push_back(wall_marker);
 		}
-		marker_array.markers.push_back(present_wall_marker);
-		marker_array.markers.push_back(missing_wall_marker);
 
 		if (hasBothAxes(field) && clusters.size() >= 2) {
 			addCornerAlignmentMarkers(field, clusters, marker_array, frame_id);
 		}
-
-		visualization_msgs::msg::Marker center_marker;
-		center_marker.header.frame_id    = frame_id;
-		center_marker.header.stamp       = this->get_clock()->now();
-		center_marker.ns                 = "field";
-		center_marker.id                 = 203;
-		center_marker.type               = visualization_msgs::msg::Marker::SPHERE;
-		center_marker.action             = visualization_msgs::msg::Marker::ADD;
-		center_marker.pose.position.x    = field.center.x;
-		center_marker.pose.position.y    = field.center.y;
-		center_marker.pose.position.z    = 0.0;
-		center_marker.pose.orientation.w = 1.0;
-		center_marker.scale.x = 0.12;
-		center_marker.scale.y = 0.12;
-		center_marker.scale.z = 0.12;
-		center_marker.color.r = 1.0f;
-		center_marker.color.g = 0.5f;
-		center_marker.color.b = 0.0f;
-		center_marker.color.a = 1.0f;
-		marker_array.markers.push_back(center_marker);
 
 		field_marker_pub_->publish(marker_array);
 	}
@@ -852,6 +1097,7 @@ private:
 
 	Position current_position_ = {0.0, 0.0, 0.0};
 	std::vector<wall_detection::Point2D> all_points_;
+	wall_detection::Cluster fitted_cluster_;  // Fitted line after end-point clipping
 	sensor_msgs::msg::LaserScan last_scan_;
 	bool has_scan_ = false;
 

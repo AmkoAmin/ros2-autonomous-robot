@@ -31,7 +31,7 @@ public:
         static constexpr double sensor_offset = 0.12;
         static constexpr double cell_size = 0.8;
         static constexpr double target_sensor_dist = 0.4 - sensor_offset; // 0.28 m
-        static constexpr double drive_step = 0.20;
+        static constexpr double drive_step = 0.50;
         static constexpr double wall_threshold = 1.5;
         static constexpr double max_drive = 5.0;
 
@@ -47,7 +47,7 @@ public:
         // Phase 4: drive in steps until wall found or max_drive reached
         while ((!std::isfinite(measurement) || measurement > wall_threshold) && driven < max_drive) {
             RCLCPP_INFO(get_logger(), "Phase4: driving step %.2f m (driven so far %.2f m)", drive_step, driven);
-            driveDistance(drive_step);
+            driveStraight50();
             driven += drive_step;
             measurement = getWallDistance();
             RCLCPP_INFO(get_logger(), "Phase4: driven=%.2f m, measurement=%.3f m", driven, measurement);
@@ -62,33 +62,34 @@ public:
 
         // Phase 5: first go back by the full driven distance, then center in the cell.
         RCLCPP_INFO(get_logger(), "Phase5: driving back full driven distance %.3f m", driven);
-        driveDistance(-driven);
+        // drive back in 0.5 m chunks using the precise helper; handle remainder
+        double remaining = driven;
+        while (remaining >= 0.5 - 1e-9) {
+            driveBack50();
+            remaining -= 0.5;
+        }
+        if (remaining > 1e-6) {
+            driveDistance(-remaining);
+        }
 
-        // Robot center is sensor_offset BEHIND the sensor, so it's further from wall.
         const double corrected_measurement = measurement + sensor_offset;
         double modulo_value = std::fmod(driven + corrected_measurement, cell_size);
         if (modulo_value < 0.0) {
             modulo_value += cell_size;
         }
-        const double center_offset = modulo_value - 0.4;
 
         RCLCPP_INFO(
             get_logger(),
-            "Phase5: corrected_measurement=%.3f modulo=%.3f center_offset=%.3f",
+            "Phase5: corrected_measurement=%.3f modulo=%.3f",
             corrected_measurement,
-            modulo_value,
-            center_offset);
+            modulo_value);
 
-        if (center_offset < 0.0) {
-            const double back_distance = 0.4 - modulo_value;
-            RCLCPP_INFO(get_logger(), "Phase5: modulo < 0.4, driving back %.3f m", back_distance);
-            driveDistance(-back_distance);
-        } else if (center_offset > 0.0) {
-            const double forward_distance = modulo_value - 0.4;
-            RCLCPP_INFO(get_logger(), "Phase5: modulo > 0.4, driving forward %.3f m", forward_distance);
-            driveDistance(forward_distance);
+        const double desired_move = modulo_value - 0.4;
+        if (std::abs(desired_move) > 1e-6) {
+            RCLCPP_INFO(get_logger(), "Phase5: centering, desired_move=%.3f m", desired_move);
+            driveDistance(desired_move);
         } else {
-            RCLCPP_INFO(get_logger(), "Phase5: already centered after returning");
+            RCLCPP_INFO(get_logger(), "Phase5: already centered");
         }
 
         RCLCPP_INFO(get_logger(), "Phase5: done — centered (sensor target %.3f m)", target_sensor_dist);
@@ -101,6 +102,9 @@ private:
     static constexpr double driving_speed_ = 3.0;
     // Empirically observed: backward motion is ~20% faster than forward
     static constexpr double backward_speed_factor_ = 1.2;
+
+    // Small empirical correction used by precise 50cm helpers
+    static constexpr double radius_error_correction_ = 0.002;
 
     void scanCallback(const sensor_msgs::msg::LaserScan::SharedPtr msg)
     {
@@ -156,6 +160,32 @@ private:
         rclcpp::sleep_for(500ms);
     }
 
+    // Precise 50cm forward using time-based helper from 50cmbacknforand90turn.cpp
+    void driveStraight50()
+    {
+        const double driving_speed = driving_speed_;
+        const double driving_timeF = 1.0 / (driving_speed * (wheel_radius_ - radius_error_correction_));
+        const double half_time = driving_timeF / 2.0;
+        RCLCPP_INFO(get_logger(), "driveStraight50: driving +0.50 m (time %.3f s)", half_time);
+        drive(driving_speed, driving_speed);
+        rclcpp::sleep_for(std::chrono::milliseconds(static_cast<int>(half_time * 1000.0)));
+        drive(0.0, 0.0);
+        rclcpp::sleep_for(500ms);
+    }
+
+    // Precise 50cm back using time-based helper
+    void driveBack50()
+    {
+        const double driving_speed = driving_speed_;
+        const double driving_timeB = 1.0 / (driving_speed * wheel_radius_);
+        const double half_time = driving_timeB / 2.0;
+        RCLCPP_INFO(get_logger(), "driveBack50: driving -0.50 m (time %.3f s)", half_time);
+        drive(-driving_speed, -driving_speed);
+        rclcpp::sleep_for(std::chrono::milliseconds(static_cast<int>(half_time * 1000.0)));
+        drive(0.0, 0.0);
+        rclcpp::sleep_for(500ms);
+    }
+
     void drive(const double left, const double right)
     {
         auto req = std::make_shared<create_fundamentals::srv::DiffDrive::Request>();
@@ -203,7 +233,7 @@ int main(int argc, char ** argv)
         };
 
         for (const auto &c : cases) {
-            const double corrected_measurement = c.measurement - sensor_offset;
+            const double corrected_measurement = c.measurement + sensor_offset;
             double modulo_value = std::fmod(c.driven + corrected_measurement, cell_size);
             if (modulo_value < 0.0) modulo_value += cell_size;
             const double center_offset = modulo_value - 0.4;

@@ -1,0 +1,23 @@
+gmake[2]: Warning: File '../../src/wall_detection/point_hough_table.cpp' has modification time 21229137 s in the future
+gmake[2]: Warning: File '../../src/wanderer.cpp' has modification time 21161967 s in the future
+gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13521472 s in the future
+gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13521472 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13521459 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13521413 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File '../../src/grid_alignment_node.cpp' has modification time 21583343 s in the future
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13521410 s in the future
+/usr/bin/ld: /usr/lib/gcc/aarch64-linux-gnu/11/../../../aarch64-linux-gnu/Scrt1.o: in function `_start':
+(.text+0x1c): undefined reference to `main'
+/usr/bin/ld: (.text+0x20): undefined reference to `main'
+collect2: error: ld returned 1 exit status
+gmake[2]: *** [CMakeFiles/polar.dir/build.make:192: polar] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:231: CMakeFiles/polar.dir/all] Error 2
+gmake[1]: *** Waiting for unfinished jobs....
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+gmake: *** [Makefile:146: all] Error 2

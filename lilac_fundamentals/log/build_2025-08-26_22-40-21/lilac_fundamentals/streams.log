@@ -1,0 +1,115 @@
+[0.054s] Invoking command in '/home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --build /home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals -- -j4 -l4
+[0.184s] -- Found ament_cmake: 1.3.13 (/opt/ros/humble/share/ament_cmake/cmake)
+[0.836s] -- Found rclcpp: 16.0.18 (/opt/ros/humble/share/rclcpp/cmake)
+[1.033s] -- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+[1.045s] -- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)
+[1.073s] -- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+[1.119s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[1.177s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[1.327s] -- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+[1.334s] -- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+[2.390s] -- Using RMW implementation 'rmw_fastrtps_cpp' as default
+[2.608s] -- Found rclpy: 3.3.20 (/opt/ros/humble/share/rclpy/cmake)
+[2.609s] -- Found sensor_msgs: 4.9.1 (/opt/ros/humble/share/sensor_msgs/cmake)
+[2.738s] -- Found create_fundamentals: 1.0.0 (/home/lilac/lilac_ws/install/create_fundamentals/share/create_fundamentals/cmake)
+[2.809s] -- Found visualization_msgs: 4.9.1 (/opt/ros/humble/share/visualization_msgs/cmake)
+[3.266s] -- Configuring done
+[3.502s] -- Generating done
+[3.580s] -- Build files have been written to: /home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals
+[3.709s] [35m[1mConsolidate compiler generated dependencies of target wall_detection_core[0m
+[3.733s] [35m[1mConsolidate compiler generated dependencies of target wanderer[0m
+[3.734s] [35m[1mConsolidate compiler generated dependencies of target square[0m
+[3.734s] [35m[1mConsolidate compiler generated dependencies of target square_with_encoders[0m
+[3.755s] gmake[2]: Warning: File '../../src/wall_detection/point_hough_table.cpp' has modification time 21220893 s in the future
+[3.787s] gmake[2]: Warning: File '../../src/wanderer.cpp' has modification time 21153723 s in the future
+[3.789s] gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13513229 s in the future
+[3.791s] gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13513229 s in the future
+[3.799s] [  4%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/point_hough_table.cpp.o[0m
+[3.850s] [  9%] [32mBuilding CXX object CMakeFiles/square.dir/src/square.cpp.o[0m
+[3.852s] [ 13%] [32mBuilding CXX object CMakeFiles/square_with_encoders.dir/src/square_with_encoders.cpp.o[0m
+[3.862s] [ 18%] [32mBuilding CXX object CMakeFiles/wanderer.dir/src/wanderer.cpp.o[0m
+[5.189s] [ 22%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/point_hough_table_io.cpp.o[0m
+[7.189s] [ 27%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/clusterings.cpp.o[0m
+[11.213s] [ 31%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/wall_extraction.cpp.o[0m
+[14.824s] [ 36%] [32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/node_detection.cpp.o[0m
+[16.952s] [ 40%] [32m[1mLinking CXX static library libwall_detection_core.a[0m
+[17.179s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[17.231s] [ 40%] Built target wall_detection_core
+[17.302s] [35m[1mConsolidate compiler generated dependencies of target get_encoder_values[0m
+[17.361s] gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13513215 s in the future
+[17.433s] [ 45%] [32mBuilding CXX object CMakeFiles/get_encoder_values.dir/src/get_encoder_values.cpp.o[0m
+[59.632s] [ 50%] [32m[1mLinking CXX executable square_with_encoders[0m
+[59.660s] [ 54%] [32m[1mLinking CXX executable wanderer[0m
+[59.713s] [ 59%] [32m[1mLinking CXX executable square[0m
+[63.290s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[63.344s] [ 59%] Built target square_with_encoders
+[63.409s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[63.417s] [35m[1mConsolidate compiler generated dependencies of target my_example[0m
+[63.459s] [ 59%] Built target square
+[63.475s] gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13513169 s in the future
+[63.477s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[63.524s] [ 59%] Built target wanderer
+[63.532s] [35m[1mConsolidate compiler generated dependencies of target polar[0m
+[63.540s] [ 63%] [32mBuilding CXX object CMakeFiles/my_example.dir/src/my_example.cpp.o[0m
+[63.585s] [35m[1mConsolidate compiler generated dependencies of target backup[0m
+[63.595s] gmake[2]: Warning: File '../../src/polar.cpp' has modification time 21583853 s in the future
+[63.646s] gmake[2]: Warning: File '../../src/polar.cpp' has modification time 21583853 s in the future
+[63.655s] [ 68%] [32mBuilding CXX object CMakeFiles/polar.dir/src/polar.cpp.o[0m
+[63.716s] [ 72%] [32mBuilding CXX object CMakeFiles/backup.dir/src/polar.cpp.o[0m
+[79.732s] [ 77%] [32m[1mLinking CXX executable get_encoder_values[0m
+[82.628s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[82.675s] [ 77%] Built target get_encoder_values
+[82.739s] [35m[1mConsolidate compiler generated dependencies of target grid[0m
+[82.797s] gmake[2]: Warning: File '../../src/grid_alignment_node.cpp' has modification time 21584300 s in the future
+[82.867s] [ 81%] [32mBuilding CXX object CMakeFiles/grid.dir/src/grid_alignment_node.cpp.o[0m
+[123.462s] [ 86%] [32m[1mLinking CXX executable my_example[0m
+[124.246s] [ 90%] [32m[1mLinking CXX executable polar[0m
+[127.180s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[127.225s] [ 90%] Built target my_example
+[127.980s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[128.035s] [ 90%] Built target polar
+[128.479s] [ 95%] [32m[1mLinking CXX executable backup[0m
+[131.327s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[131.366s] [ 95%] Built target backup
+[142.939s] [100%] [32m[1mLinking CXX executable grid[0m
+[145.618s] gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.
+[145.659s] [100%] Built target grid
+[145.708s] Invoked command in '/home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --build /home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals -- -j4 -l4
+[145.752s] Invoking command in '/home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --install /home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals
+[145.784s] -- Install configuration: ""
+[145.785s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/libwall_detection_core.a
+[145.795s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/my_example
+[145.837s] -- Set runtime path of "/home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/my_example" to ""
+[145.838s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/polar
+[145.879s] -- Set runtime path of "/home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/polar" to ""
+[145.881s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/backup
+[145.922s] -- Set runtime path of "/home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/backup" to ""
+[145.923s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/grid
+[145.965s] -- Set runtime path of "/home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/grid" to ""
+[145.966s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/wanderer
+[146.002s] -- Set runtime path of "/home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/wanderer" to ""
+[146.003s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/square
+[146.040s] -- Set runtime path of "/home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/square" to ""
+[146.041s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/square_with_encoders
+[146.077s] -- Set runtime path of "/home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/square_with_encoders" to ""
+[146.079s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/get_encoder_values
+[146.115s] -- Set runtime path of "/home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/get_encoder_values" to ""
+[146.115s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/example_laser.py
+[146.116s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/example_moving.py
+[146.116s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/lib/lilac_fundamentals/example_song.py
+[146.116s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/ament_index/resource_index/package_run_dependencies/lilac_fundamentals
+[146.117s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/ament_index/resource_index/parent_prefix_path/lilac_fundamentals
+[146.117s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/environment/ament_prefix_path.sh
+[146.118s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/environment/ament_prefix_path.dsv
+[146.119s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/environment/path.sh
+[146.120s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/environment/path.dsv
+[146.121s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/local_setup.bash
+[146.122s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/local_setup.sh
+[146.122s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/local_setup.zsh
+[146.123s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/local_setup.dsv
+[146.125s] -- Installing: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/package.dsv
+[146.126s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/ament_index/resource_index/packages/lilac_fundamentals
+[146.127s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/cmake/lilac_fundamentalsConfig.cmake
+[146.127s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/cmake/lilac_fundamentalsConfig-version.cmake
+[146.128s] -- Up-to-date: /home/lilac/lilac_ws/src/lilac_fundamentals/install/lilac_fundamentals/share/lilac_fundamentals/package.xml
+[146.135s] Invoked command in '/home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/humble /usr/bin/cmake --install /home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals

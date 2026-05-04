@@ -1,0 +1,1544 @@
+[0.000000] (-) TimerEvent: {}
+[0.001755] (lilac_fundamentals) JobQueued: {'identifier': 'lilac_fundamentals', 'dependencies': OrderedDict()}
+[0.002316] (lilac_fundamentals) JobStarted: {'identifier': 'lilac_fundamentals'}
+[0.044149] (lilac_fundamentals) JobProgress: {'identifier': 'lilac_fundamentals', 'progress': 'cmake'}
+[0.047451] (lilac_fundamentals) JobProgress: {'identifier': 'lilac_fundamentals', 'progress': 'build'}
+[0.051248] (lilac_fundamentals) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals', '--', '-j4', '-l4'], 'cwd': '/home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals', 'env': OrderedDict([('LESSOPEN', '| /usr/bin/lesspipe %s'), ('USER', 'lilac'), ('SSH_CLIENT', '192.168.0.40 55038 22'), ('XDG_SESSION_TYPE', 'tty'), ('SHLVL', '1'), ('LD_LIBRARY_PATH', '/home/lilac/lilac_ws/install/create_fundamentals/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('MOTD_SHOWN', 'pam'), ('HOME', '/home/lilac'), ('OLDPWD', '/home/lilac/lilac_ws/src'), ('SSH_TTY', '/dev/pts/2'), ('ROS_PYTHON_VERSION', '3'), ('DBUS_SESSION_BUS_ADDRESS', 'unix:path=/run/user/1004/bus'), ('COLCON_PREFIX_PATH', '/home/lilac/lilac_ws/install'), ('ROS_DISTRO', 'humble'), ('LOGNAME', 'lilac'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('XDG_SESSION_CLASS', 'user'), ('TERM', 'xterm-256color'), ('XDG_SESSION_ID', '6'), ('ROS_LOCALHOST_ONLY', '0'), ('PATH', '/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin'), ('XDG_RUNTIME_DIR', '/run/user/1004'), ('LANG', 'en_US.UTF-8'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('ROS_DOMAIN_ID', '77'), ('AMENT_PREFIX_PATH', '/home/lilac/lilac_ws/install/lilac_fundamentals:/home/lilac/lilac_ws/install/create_fundamentals:/opt/ros/humble'), ('SHELL', '/bin/bash'), ('LESSCLOSE', '/usr/bin/lesspipe %s %s'), ('PWD', '/home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals'), ('LC_ALL', 'en_US.UTF-8'), ('SSH_CONNECTION', '192.168.0.40 55038 192.168.0.14 22'), ('XDG_DATA_DIRS', '/usr/local/share:/usr/share:/var/lib/snapd/desktop'), ('PYTHONPATH', '/home/lilac/lilac_ws/install/create_fundamentals/local/lib/python3.10/dist-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('COLCON', '1'), ('CMAKE_PREFIX_PATH', '/home/lilac/lilac_ws/install/lilac_fundamentals:/home/lilac/lilac_ws/install/create_fundamentals:/opt/ros/humble')]), 'shell': False}
+[0.098567] (-) TimerEvent: {}
+[0.185502] (lilac_fundamentals) StdoutLine: {'line': b'-- Found ament_cmake: 1.3.13 (/opt/ros/humble/share/ament_cmake/cmake)\n'}
+[0.198749] (-) TimerEvent: {}
+[0.299500] (-) TimerEvent: {}
+[0.400217] (-) TimerEvent: {}
+[0.500933] (-) TimerEvent: {}
+[0.601686] (-) TimerEvent: {}
+[0.702384] (-) TimerEvent: {}
+[0.803107] (-) TimerEvent: {}
+[0.828261] (lilac_fundamentals) StdoutLine: {'line': b'-- Found rclcpp: 16.0.18 (/opt/ros/humble/share/rclcpp/cmake)\n'}
+[0.903289] (-) TimerEvent: {}
+[1.004024] (-) TimerEvent: {}
+[1.023183] (lilac_fundamentals) StdoutLine: {'line': b'-- Found rosidl_generator_c: 3.1.8 (/opt/ros/humble/share/rosidl_generator_c/cmake)\n'}
+[1.035920] (lilac_fundamentals) StdoutLine: {'line': b'-- Found rosidl_adapter: 3.1.8 (/opt/ros/humble/share/rosidl_adapter/cmake)\n'}
+[1.064311] (lilac_fundamentals) StdoutLine: {'line': b'-- Found rosidl_generator_cpp: 3.1.8 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)\n'}
+[1.104214] (-) TimerEvent: {}
+[1.109710] (lilac_fundamentals) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[1.168223] (lilac_fundamentals) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[1.204396] (-) TimerEvent: {}
+[1.305128] (-) TimerEvent: {}
+[1.318974] (lilac_fundamentals) StdoutLine: {'line': b'-- Found rmw_implementation_cmake: 6.1.2 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)\n'}
+[1.326228] (lilac_fundamentals) StdoutLine: {'line': b'-- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)\n'}
+[1.405310] (-) TimerEvent: {}
+[1.506016] (-) TimerEvent: {}
+[1.606736] (-) TimerEvent: {}
+[1.707502] (-) TimerEvent: {}
+[1.808210] (-) TimerEvent: {}
+[1.908919] (-) TimerEvent: {}
+[2.009618] (-) TimerEvent: {}
+[2.110367] (-) TimerEvent: {}
+[2.211147] (-) TimerEvent: {}
+[2.311845] (-) TimerEvent: {}
+[2.361733] (lilac_fundamentals) StdoutLine: {'line': b"-- Using RMW implementation 'rmw_fastrtps_cpp' as default\n"}
+[2.412028] (-) TimerEvent: {}
+[2.512841] (-) TimerEvent: {}
+[2.579997] (lilac_fundamentals) StdoutLine: {'line': b'-- Found rclpy: 3.3.20 (/opt/ros/humble/share/rclpy/cmake)\n'}
+[2.580898] (lilac_fundamentals) StdoutLine: {'line': b'-- Found sensor_msgs: 4.9.1 (/opt/ros/humble/share/sensor_msgs/cmake)\n'}
+[2.613034] (-) TimerEvent: {}
+[2.709763] (lilac_fundamentals) StdoutLine: {'line': b'-- Found create_fundamentals: 1.0.0 (/home/lilac/lilac_ws/install/create_fundamentals/share/create_fundamentals/cmake)\n'}
+[2.727278] (-) TimerEvent: {}
+[2.781142] (lilac_fundamentals) StdoutLine: {'line': b'-- Found visualization_msgs: 4.9.1 (/opt/ros/humble/share/visualization_msgs/cmake)\n'}
+[2.827505] (-) TimerEvent: {}
+[2.928389] (-) TimerEvent: {}
+[3.029225] (-) TimerEvent: {}
+[3.129884] (-) TimerEvent: {}
+[3.230604] (-) TimerEvent: {}
+[3.236996] (lilac_fundamentals) StdoutLine: {'line': b'-- Configuring done\n'}
+[3.330788] (-) TimerEvent: {}
+[3.431493] (-) TimerEvent: {}
+[3.474256] (lilac_fundamentals) StdoutLine: {'line': b'-- Generating done\n'}
+[3.531724] (-) TimerEvent: {}
+[3.552263] (lilac_fundamentals) StdoutLine: {'line': b'-- Build files have been written to: /home/lilac/lilac_ws/src/lilac_fundamentals/build/lilac_fundamentals\n'}
+[3.631953] (-) TimerEvent: {}
+[3.678587] (lilac_fundamentals) StdoutLine: {'line': b'\x1b[35m\x1b[1mConsolidate compiler generated dependencies of target wall_detection_core\x1b[0m\n'}
+[3.680895] (lilac_fundamentals) StdoutLine: {'line': b'\x1b[35m\x1b[1mConsolidate compiler generated dependencies of target wanderer\x1b[0m\n'}
+[3.681695] (lilac_fundamentals) StdoutLine: {'line': b'\x1b[35m\x1b[1mConsolidate compiler generated dependencies of target square\x1b[0m\n'}
+[3.688171] (lilac_fundamentals) StdoutLine: {'line': b'\x1b[35m\x1b[1mConsolidate compiler generated dependencies of target square_with_encoders\x1b[0m\n'}
+[3.720270] (lilac_fundamentals) StderrLine: {'line': b"gmake[2]: Warning: File '../../src/wall_detection/point_hough_table.cpp' has modification time 21219178 s in the future\n"}
+[3.732151] (-) TimerEvent: {}
+[3.733690] (lilac_fundamentals) StderrLine: {'line': b"gmake[2]: Warning: File '../../src/wanderer.cpp' has modification time 21152008 s in the future\n"}
+[3.735446] (lilac_fundamentals) StderrLine: {'line': b"gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13511514 s in the future\n"}
+[3.749174] (lilac_fundamentals) StderrLine: {'line': b"gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13511514 s in the future\n"}
+[3.762020] (lilac_fundamentals) StdoutLine: {'line': b'[  4%] \x1b[32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/point_hough_table.cpp.o\x1b[0m\n'}
+[3.792332] (lilac_fundamentals) StdoutLine: {'line': b'[ 13%] \x1b[32mBuilding CXX object CMakeFiles/wanderer.dir/src/wanderer.cpp.o\x1b[0m\n'}
+[3.793493] (lilac_fundamentals) StdoutLine: {'line': b'[ 13%] \x1b[32mBuilding CXX object CMakeFiles/square.dir/src/square.cpp.o\x1b[0m\n'}
+[3.816505] (lilac_fundamentals) StdoutLine: {'line': b'[ 18%] \x1b[32mBuilding CXX object CMakeFiles/square_with_encoders.dir/src/square_with_encoders.cpp.o\x1b[0m\n'}
+[3.832472] (-) TimerEvent: {}
+[3.934225] (-) TimerEvent: {}
+[4.035033] (-) TimerEvent: {}
+[4.135823] (-) TimerEvent: {}
+[4.236715] (-) TimerEvent: {}
+[4.337572] (-) TimerEvent: {}
+[4.438408] (-) TimerEvent: {}
+[4.539272] (-) TimerEvent: {}
+[4.640197] (-) TimerEvent: {}
+[4.740956] (-) TimerEvent: {}
+[4.842118] (-) TimerEvent: {}
+[4.943894] (-) TimerEvent: {}
+[5.044819] (-) TimerEvent: {}
+[5.141453] (lilac_fundamentals) StdoutLine: {'line': b'[ 22%] \x1b[32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/point_hough_table_io.cpp.o\x1b[0m\n'}
+[5.145235] (-) TimerEvent: {}
+[5.246550] (-) TimerEvent: {}
+[5.347964] (-) TimerEvent: {}
+[5.449652] (-) TimerEvent: {}
+[5.551369] (-) TimerEvent: {}
+[5.653364] (-) TimerEvent: {}
+[5.754884] (-) TimerEvent: {}
+[5.856354] (-) TimerEvent: {}
+[5.957316] (-) TimerEvent: {}
+[6.058353] (-) TimerEvent: {}
+[6.159789] (-) TimerEvent: {}
+[6.261121] (-) TimerEvent: {}
+[6.362261] (-) TimerEvent: {}
+[6.463563] (-) TimerEvent: {}
+[6.564651] (-) TimerEvent: {}
+[6.666106] (-) TimerEvent: {}
+[6.767529] (-) TimerEvent: {}
+[6.868972] (-) TimerEvent: {}
+[6.970514] (-) TimerEvent: {}
+[7.020891] (lilac_fundamentals) StdoutLine: {'line': b'[ 27%] \x1b[32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/clusterings.cpp.o\x1b[0m\n'}
+[7.070840] (-) TimerEvent: {}
+[7.173052] (-) TimerEvent: {}
+[7.274909] (-) TimerEvent: {}
+[7.376628] (-) TimerEvent: {}
+[7.478654] (-) TimerEvent: {}
+[7.580547] (-) TimerEvent: {}
+[7.682565] (-) TimerEvent: {}
+[7.784686] (-) TimerEvent: {}
+[7.886736] (-) TimerEvent: {}
+[7.990969] (-) TimerEvent: {}
+[8.093339] (-) TimerEvent: {}
+[8.195362] (-) TimerEvent: {}
+[8.297259] (-) TimerEvent: {}
+[8.399076] (-) TimerEvent: {}
+[8.501327] (-) TimerEvent: {}
+[8.603625] (-) TimerEvent: {}
+[8.705415] (-) TimerEvent: {}
+[8.807338] (-) TimerEvent: {}
+[8.909380] (-) TimerEvent: {}
+[9.011416] (-) TimerEvent: {}
+[9.112541] (-) TimerEvent: {}
+[9.213837] (-) TimerEvent: {}
+[9.315039] (-) TimerEvent: {}
+[9.416153] (-) TimerEvent: {}
+[9.517255] (-) TimerEvent: {}
+[9.618438] (-) TimerEvent: {}
+[9.719761] (-) TimerEvent: {}
+[9.821348] (-) TimerEvent: {}
+[9.922637] (-) TimerEvent: {}
+[10.024343] (-) TimerEvent: {}
+[10.125670] (-) TimerEvent: {}
+[10.226841] (-) TimerEvent: {}
+[10.328322] (-) TimerEvent: {}
+[10.429550] (-) TimerEvent: {}
+[10.531101] (-) TimerEvent: {}
+[10.632563] (-) TimerEvent: {}
+[10.733748] (-) TimerEvent: {}
+[10.835460] (-) TimerEvent: {}
+[10.937207] (-) TimerEvent: {}
+[10.980422] (lilac_fundamentals) StdoutLine: {'line': b'[ 31%] \x1b[32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/wall_extraction.cpp.o\x1b[0m\n'}
+[11.037472] (-) TimerEvent: {}
+[11.139132] (-) TimerEvent: {}
+[11.240860] (-) TimerEvent: {}
+[11.342607] (-) TimerEvent: {}
+[11.444784] (-) TimerEvent: {}
+[11.546566] (-) TimerEvent: {}
+[11.648646] (-) TimerEvent: {}
+[11.750532] (-) TimerEvent: {}
+[11.852324] (-) TimerEvent: {}
+[11.954296] (-) TimerEvent: {}
+[12.056073] (-) TimerEvent: {}
+[12.157887] (-) TimerEvent: {}
+[12.259741] (-) TimerEvent: {}
+[12.361606] (-) TimerEvent: {}
+[12.463821] (-) TimerEvent: {}
+[12.567679] (-) TimerEvent: {}
+[12.669713] (-) TimerEvent: {}
+[12.771528] (-) TimerEvent: {}
+[12.873605] (-) TimerEvent: {}
+[12.975392] (-) TimerEvent: {}
+[13.077445] (-) TimerEvent: {}
+[13.179329] (-) TimerEvent: {}
+[13.281156] (-) TimerEvent: {}
+[13.383002] (-) TimerEvent: {}
+[13.485013] (-) TimerEvent: {}
+[13.586984] (-) TimerEvent: {}
+[13.688960] (-) TimerEvent: {}
+[13.790923] (-) TimerEvent: {}
+[13.892779] (-) TimerEvent: {}
+[13.994607] (-) TimerEvent: {}
+[14.096692] (-) TimerEvent: {}
+[14.198958] (-) TimerEvent: {}
+[14.300811] (-) TimerEvent: {}
+[14.402462] (-) TimerEvent: {}
+[14.443633] (lilac_fundamentals) StdoutLine: {'line': b'[ 36%] \x1b[32mBuilding CXX object CMakeFiles/wall_detection_core.dir/src/wall_detection/node_detection.cpp.o\x1b[0m\n'}
+[14.502741] (-) TimerEvent: {}
+[14.604588] (-) TimerEvent: {}
+[14.706316] (-) TimerEvent: {}
+[14.808231] (-) TimerEvent: {}
+[14.910061] (-) TimerEvent: {}
+[15.011997] (-) TimerEvent: {}
+[15.113990] (-) TimerEvent: {}
+[15.215069] (-) TimerEvent: {}
+[15.316221] (-) TimerEvent: {}
+[15.417445] (-) TimerEvent: {}
+[15.518603] (-) TimerEvent: {}
+[15.619787] (-) TimerEvent: {}
+[15.720953] (-) TimerEvent: {}
+[15.822228] (-) TimerEvent: {}
+[15.923909] (-) TimerEvent: {}
+[16.025068] (-) TimerEvent: {}
+[16.126342] (-) TimerEvent: {}
+[16.227584] (-) TimerEvent: {}
+[16.328979] (-) TimerEvent: {}
+[16.430730] (-) TimerEvent: {}
+[16.473782] (lilac_fundamentals) StdoutLine: {'line': b'[ 40%] \x1b[32m\x1b[1mLinking CXX static library libwall_detection_core.a\x1b[0m\n'}
+[16.531038] (-) TimerEvent: {}
+[16.632787] (-) TimerEvent: {}
+[16.693674] (lilac_fundamentals) StderrLine: {'line': b'gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.\n'}
+[16.733084] (-) TimerEvent: {}
+[16.750094] (lilac_fundamentals) StdoutLine: {'line': b'[ 40%] Built target wall_detection_core\n'}
+[16.816274] (lilac_fundamentals) StdoutLine: {'line': b'\x1b[35m\x1b[1mConsolidate compiler generated dependencies of target get_encoder_values\x1b[0m\n'}
+[16.833280] (-) TimerEvent: {}
+[16.872495] (lilac_fundamentals) StderrLine: {'line': b"gmake[2]: Warning: File '/usr/include/stdc-predef.h' has modification time 13511500 s in the future\n"}
+[16.933587] (-) TimerEvent: {}
+[16.952639] (lilac_fundamentals) StdoutLine: {'line': b'[ 45%] \x1b[32mBuilding CXX object CMakeFiles/get_encoder_values.dir/src/get_encoder_values.cpp.o\x1b[0m\n'}
+[17.033833] (-) TimerEvent: {}
+[17.135493] (-) TimerEvent: {}
+[17.237162] (-) TimerEvent: {}
+[17.340383] (-) TimerEvent: {}
+[17.442106] (-) TimerEvent: {}
+[17.543805] (-) TimerEvent: {}
+[17.645445] (-) TimerEvent: {}
+[17.746495] (-) TimerEvent: {}
+[17.847568] (-) TimerEvent: {}
+[17.948813] (-) TimerEvent: {}
+[18.062826] (-) TimerEvent: {}
+[18.164026] (-) TimerEvent: {}
+[18.265426] (-) TimerEvent: {}
+[18.366525] (-) TimerEvent: {}
+[18.467621] (-) TimerEvent: {}
+[18.568626] (-) TimerEvent: {}
+[18.669627] (-) TimerEvent: {}
+[18.770630] (-) TimerEvent: {}
+[18.871891] (-) TimerEvent: {}
+[18.973002] (-) TimerEvent: {}
+[19.073925] (-) TimerEvent: {}
+[19.174854] (-) TimerEvent: {}
+[19.275930] (-) TimerEvent: {}
+[19.376962] (-) TimerEvent: {}
+[19.478067] (-) TimerEvent: {}
+[19.579293] (-) TimerEvent: {}
+[19.680600] (-) TimerEvent: {}
+[19.781739] (-) TimerEvent: {}
+[19.882868] (-) TimerEvent: {}
+[19.984030] (-) TimerEvent: {}
+[20.085279] (-) TimerEvent: {}
+[20.186416] (-) TimerEvent: {}
+[20.287581] (-) TimerEvent: {}
+[20.388677] (-) TimerEvent: {}
+[20.489789] (-) TimerEvent: {}
+[20.591013] (-) TimerEvent: {}
+[20.692134] (-) TimerEvent: {}
+[20.793480] (-) TimerEvent: {}
+[20.894631] (-) TimerEvent: {}
+[20.995720] (-) TimerEvent: {}
+[21.096967] (-) TimerEvent: {}
+[21.198232] (-) TimerEvent: {}
+[21.300187] (-) TimerEvent: {}
+[21.402172] (-) TimerEvent: {}
+[21.504027] (-) TimerEvent: {}
+[21.606042] (-) TimerEvent: {}
+[21.707158] (-) TimerEvent: {}
+[21.808332] (-) TimerEvent: {}
+[21.909549] (-) TimerEvent: {}
+[22.010786] (-) TimerEvent: {}
+[22.111875] (-) TimerEvent: {}
+[22.213217] (-) TimerEvent: {}
+[22.315244] (-) TimerEvent: {}
+[22.416351] (-) TimerEvent: {}
+[22.517706] (-) TimerEvent: {}
+[22.618818] (-) TimerEvent: {}
+[22.719975] (-) TimerEvent: {}
+[22.821242] (-) TimerEvent: {}
+[22.922324] (-) TimerEvent: {}
+[23.023400] (-) TimerEvent: {}
+[23.142383] (-) TimerEvent: {}
+[23.243577] (-) TimerEvent: {}
+[23.344792] (-) TimerEvent: {}
+[23.445907] (-) TimerEvent: {}
+[23.547013] (-) TimerEvent: {}
+[23.648202] (-) TimerEvent: {}
+[23.749384] (-) TimerEvent: {}
+[23.850411] (-) TimerEvent: {}
+[23.951515] (-) TimerEvent: {}
+[24.052600] (-) TimerEvent: {}
+[24.153648] (-) TimerEvent: {}
+[24.254708] (-) TimerEvent: {}
+[24.355813] (-) TimerEvent: {}
+[24.456888] (-) TimerEvent: {}
+[24.557919] (-) TimerEvent: {}
+[24.658995] (-) TimerEvent: {}
+[24.760210] (-) TimerEvent: {}
+[24.861412] (-) TimerEvent: {}
+[24.962464] (-) TimerEvent: {}
+[25.063581] (-) TimerEvent: {}
+[25.164664] (-) TimerEvent: {}
+[25.265856] (-) TimerEvent: {}
+[25.366984] (-) TimerEvent: {}
+[25.468081] (-) TimerEvent: {}
+[25.569217] (-) TimerEvent: {}
+[25.670583] (-) TimerEvent: {}
+[25.771671] (-) TimerEvent: {}
+[25.872715] (-) TimerEvent: {}
+[25.973764] (-) TimerEvent: {}
+[26.074786] (-) TimerEvent: {}
+[26.176015] (-) TimerEvent: {}
+[26.277096] (-) TimerEvent: {}
+[26.378279] (-) TimerEvent: {}
+[26.479636] (-) TimerEvent: {}
+[26.581080] (-) TimerEvent: {}
+[26.682439] (-) TimerEvent: {}
+[26.783778] (-) TimerEvent: {}
+[26.884872] (-) TimerEvent: {}
+[26.986005] (-) TimerEvent: {}
+[27.089306] (-) TimerEvent: {}
+[27.190438] (-) TimerEvent: {}
+[27.291641] (-) TimerEvent: {}
+[27.392827] (-) TimerEvent: {}
+[27.493989] (-) TimerEvent: {}
+[27.595189] (-) TimerEvent: {}
+[27.697731] (-) TimerEvent: {}
+[27.800031] (-) TimerEvent: {}
+[27.901163] (-) TimerEvent: {}
+[28.002415] (-) TimerEvent: {}
+[28.104537] (-) TimerEvent: {}
+[28.214027] (-) TimerEvent: {}
+[28.316912] (-) TimerEvent: {}
+[28.419399] (-) TimerEvent: {}
+[28.521950] (-) TimerEvent: {}
+[28.624528] (-) TimerEvent: {}
+[28.727187] (-) TimerEvent: {}
+[28.829739] (-) TimerEvent: {}
+[28.932469] (-) TimerEvent: {}
+[29.035261] (-) TimerEvent: {}
+[29.138128] (-) TimerEvent: {}
+[29.241038] (-) TimerEvent: {}
+[29.343990] (-) TimerEvent: {}
+[29.446914] (-) TimerEvent: {}
+[29.548311] (-) TimerEvent: {}
+[29.650001] (-) TimerEvent: {}
+[29.751457] (-) TimerEvent: {}
+[29.852860] (-) TimerEvent: {}
+[29.954208] (-) TimerEvent: {}
+[30.055581] (-) TimerEvent: {}
+[30.156605] (-) TimerEvent: {}
+[30.257734] (-) TimerEvent: {}
+[30.358861] (-) TimerEvent: {}
+[30.459981] (-) TimerEvent: {}
+[30.561071] (-) TimerEvent: {}
+[30.662150] (-) TimerEvent: {}
+[30.763227] (-) TimerEvent: {}
+[30.864306] (-) TimerEvent: {}
+[30.965323] (-) TimerEvent: {}
+[31.068477] (-) TimerEvent: {}
+[31.170475] (-) TimerEvent: {}
+[31.272525] (-) TimerEvent: {}
+[31.374567] (-) TimerEvent: {}
+[31.477438] (-) TimerEvent: {}
+[31.579721] (-) TimerEvent: {}
+[31.682093] (-) TimerEvent: {}
+[31.784356] (-) TimerEvent: {}
+[31.886678] (-) TimerEvent: {}
+[31.987765] (-) TimerEvent: {}
+[32.088962] (-) TimerEvent: {}
+[32.190098] (-) TimerEvent: {}
+[32.291678] (-) TimerEvent: {}
+[32.392870] (-) TimerEvent: {}
+[32.494017] (-) TimerEvent: {}
+[32.595281] (-) TimerEvent: {}
+[32.696493] (-) TimerEvent: {}
+[32.797699] (-) TimerEvent: {}
+[32.898958] (-) TimerEvent: {}
+[33.000683] (-) TimerEvent: {}
+[33.102196] (-) TimerEvent: {}
+[33.203280] (-) TimerEvent: {}
+[33.312758] (-) TimerEvent: {}
+[33.413687] (-) TimerEvent: {}
+[33.514636] (-) TimerEvent: {}
+[33.615663] (-) TimerEvent: {}
+[33.716701] (-) TimerEvent: {}
+[33.817877] (-) TimerEvent: {}
+[33.918971] (-) TimerEvent: {}
+[34.020199] (-) TimerEvent: {}
+[34.121656] (-) TimerEvent: {}
+[34.223304] (-) TimerEvent: {}
+[34.324409] (-) TimerEvent: {}
+[34.425746] (-) TimerEvent: {}
+[34.526761] (-) TimerEvent: {}
+[34.627979] (-) TimerEvent: {}
+[34.729865] (-) TimerEvent: {}
+[34.831279] (-) TimerEvent: {}
+[34.932704] (-) TimerEvent: {}
+[35.034007] (-) TimerEvent: {}
+[35.135335] (-) TimerEvent: {}
+[35.236535] (-) TimerEvent: {}
+[35.337816] (-) TimerEvent: {}
+[35.439414] (-) TimerEvent: {}
+[35.541391] (-) TimerEvent: {}
+[35.645527] (-) TimerEvent: {}
+[35.748319] (-) TimerEvent: {}
+[35.852096] (-) TimerEvent: {}
+[35.956361] (-) TimerEvent: {}
+[36.060217] (-) TimerEvent: {}
+[36.163777] (-) TimerEvent: {}
+[36.265776] (-) TimerEvent: {}
+[36.367912] (-) TimerEvent: {}
+[36.470404] (-) TimerEvent: {}
+[36.572292] (-) TimerEvent: {}
+[36.674065] (-) TimerEvent: {}
+[36.776013] (-) TimerEvent: {}
+[36.877542] (-) TimerEvent: {}
+[36.978870] (-) TimerEvent: {}
+[37.080045] (-) TimerEvent: {}
+[37.181300] (-) TimerEvent: {}
+[37.282629] (-) TimerEvent: {}
+[37.383883] (-) TimerEvent: {}
+[37.485002] (-) TimerEvent: {}
+[37.586425] (-) TimerEvent: {}
+[37.687584] (-) TimerEvent: {}
+[37.788860] (-) TimerEvent: {}
+[37.890078] (-) TimerEvent: {}
+[37.991343] (-) TimerEvent: {}
+[38.092424] (-) TimerEvent: {}
+[38.193760] (-) TimerEvent: {}
+[38.294987] (-) TimerEvent: {}
+[38.396022] (-) TimerEvent: {}
+[38.497096] (-) TimerEvent: {}
+[38.598310] (-) TimerEvent: {}
+[38.699506] (-) TimerEvent: {}
+[38.800816] (-) TimerEvent: {}
+[38.901876] (-) TimerEvent: {}
+[39.002999] (-) TimerEvent: {}
+[39.104065] (-) TimerEvent: {}
+[39.205245] (-) TimerEvent: {}
+[39.306399] (-) TimerEvent: {}
+[39.407613] (-) TimerEvent: {}
+[39.508963] (-) TimerEvent: {}
+[39.610174] (-) TimerEvent: {}
+[39.711426] (-) TimerEvent: {}
+[39.812687] (-) TimerEvent: {}
+[39.913957] (-) TimerEvent: {}
+[40.015163] (-) TimerEvent: {}
+[40.116392] (-) TimerEvent: {}
+[40.217540] (-) TimerEvent: {}
+[40.318741] (-) TimerEvent: {}
+[40.419790] (-) TimerEvent: {}
+[40.520945] (-) TimerEvent: {}
+[40.621999] (-) TimerEvent: {}
+[40.723077] (-) TimerEvent: {}
+[40.824114] (-) TimerEvent: {}
+[40.925153] (-) TimerEvent: {}
+[41.026322] (-) TimerEvent: {}
+[41.127565] (-) TimerEvent: {}
+[41.228809] (-) TimerEvent: {}
+[41.330992] (-) TimerEvent: {}
+[41.433048] (-) TimerEvent: {}
+[41.535071] (-) TimerEvent: {}
+[41.637015] (-) TimerEvent: {}
+[41.739108] (-) TimerEvent: {}
+[41.841069] (-) TimerEvent: {}
+[41.943013] (-) TimerEvent: {}
+[42.044966] (-) TimerEvent: {}
+[42.147170] (-) TimerEvent: {}
+[42.249469] (-) TimerEvent: {}
+[42.351890] (-) TimerEvent: {}
+[42.454554] (-) TimerEvent: {}
+[42.557128] (-) TimerEvent: {}
+[42.659567] (-) TimerEvent: {}
+[42.761859] (-) TimerEvent: {}
+[42.864104] (-) TimerEvent: {}
+[42.966482] (-) TimerEvent: {}
+[43.068809] (-) TimerEvent: {}
+[43.169951] (-) TimerEvent: {}
+[43.271006] (-) TimerEvent: {}
+[43.372291] (-) TimerEvent: {}
+[43.474462] (-) TimerEvent: {}
+[43.576422] (-) TimerEvent: {}
+[43.678459] (-) TimerEvent: {}
+[43.780604] (-) TimerEvent: {}
+[43.882761] (-) TimerEvent: {}
+[43.985271] (-) TimerEvent: {}
+[44.087584] (-) TimerEvent: {}
+[44.189941] (-) TimerEvent: {}
+[44.291055] (-) TimerEvent: {}
+[44.392229] (-) TimerEvent: {}
+[44.493550] (-) TimerEvent: {}
+[44.596923] (-) TimerEvent: {}
+[44.699325] (-) TimerEvent: {}
+[44.800524] (-) TimerEvent: {}
+[44.901777] (-) TimerEvent: {}
+[45.003886] (-) TimerEvent: {}
+[45.106325] (-) TimerEvent: {}
+[45.208366] (-) TimerEvent: {}
+[45.310704] (-) TimerEvent: {}
+[45.413138] (-) TimerEvent: {}
+[45.515464] (-) TimerEvent: {}
+[45.618255] (-) TimerEvent: {}
+[45.720423] (-) TimerEvent: {}
+[45.822894] (-) TimerEvent: {}
+[45.925265] (-) TimerEvent: {}
+[46.027671] (-) TimerEvent: {}
+[46.130116] (-) TimerEvent: {}
+[46.232531] (-) TimerEvent: {}
+[46.333653] (-) TimerEvent: {}
+[46.434737] (-) TimerEvent: {}
+[46.535866] (-) TimerEvent: {}
+[46.637008] (-) TimerEvent: {}
+[46.738528] (-) TimerEvent: {}
+[46.839765] (-) TimerEvent: {}
+[46.940959] (-) TimerEvent: {}
+[47.042045] (-) TimerEvent: {}
+[47.143259] (-) TimerEvent: {}
+[47.245628] (-) TimerEvent: {}
+[47.346805] (-) TimerEvent: {}
+[47.448171] (-) TimerEvent: {}
+[47.549386] (-) TimerEvent: {}
+[47.650602] (-) TimerEvent: {}
+[47.751755] (-) TimerEvent: {}
+[47.852997] (-) TimerEvent: {}
+[47.954179] (-) TimerEvent: {}
+[48.055464] (-) TimerEvent: {}
+[48.156630] (-) TimerEvent: {}
+[48.257904] (-) TimerEvent: {}
+[48.358995] (-) TimerEvent: {}
+[48.460139] (-) TimerEvent: {}
+[48.561355] (-) TimerEvent: {}
+[48.663236] (-) TimerEvent: {}
+[48.764322] (-) TimerEvent: {}
+[48.865448] (-) TimerEvent: {}
+[48.966412] (-) TimerEvent: {}
+[49.067594] (-) TimerEvent: {}
+[49.168851] (-) TimerEvent: {}
+[49.270297] (-) TimerEvent: {}
+[49.371986] (-) TimerEvent: {}
+[49.473189] (-) TimerEvent: {}
+[49.574418] (-) TimerEvent: {}
+[49.675532] (-) TimerEvent: {}
+[49.776871] (-) TimerEvent: {}
+[49.878142] (-) TimerEvent: {}
+[49.979287] (-) TimerEvent: {}
+[50.080634] (-) TimerEvent: {}
+[50.181929] (-) TimerEvent: {}
+[50.283151] (-) TimerEvent: {}
+[50.384373] (-) TimerEvent: {}
+[50.485612] (-) TimerEvent: {}
+[50.586831] (-) TimerEvent: {}
+[50.688254] (-) TimerEvent: {}
+[50.789382] (-) TimerEvent: {}
+[50.890601] (-) TimerEvent: {}
+[50.991827] (-) TimerEvent: {}
+[51.092985] (-) TimerEvent: {}
+[51.194078] (-) TimerEvent: {}
+[51.295083] (-) TimerEvent: {}
+[51.396185] (-) TimerEvent: {}
+[51.497286] (-) TimerEvent: {}
+[51.598405] (-) TimerEvent: {}
+[51.699629] (-) TimerEvent: {}
+[51.800755] (-) TimerEvent: {}
+[51.901874] (-) TimerEvent: {}
+[52.002947] (-) TimerEvent: {}
+[52.104191] (-) TimerEvent: {}
+[52.205286] (-) TimerEvent: {}
+[52.306349] (-) TimerEvent: {}
+[52.407524] (-) TimerEvent: {}
+[52.508586] (-) TimerEvent: {}
+[52.609759] (-) TimerEvent: {}
+[52.710822] (-) TimerEvent: {}
+[52.811882] (-) TimerEvent: {}
+[52.913004] (-) TimerEvent: {}
+[53.014128] (-) TimerEvent: {}
+[53.115347] (-) TimerEvent: {}
+[53.216407] (-) TimerEvent: {}
+[53.317778] (-) TimerEvent: {}
+[53.419546] (-) TimerEvent: {}
+[53.520628] (-) TimerEvent: {}
+[53.621749] (-) TimerEvent: {}
+[53.722636] (-) TimerEvent: {}
+[53.823614] (-) TimerEvent: {}
+[53.924473] (-) TimerEvent: {}
+[54.025798] (-) TimerEvent: {}
+[54.126940] (-) TimerEvent: {}
+[54.228861] (-) TimerEvent: {}
+[54.330997] (-) TimerEvent: {}
+[54.432478] (-) TimerEvent: {}
+[54.533321] (-) TimerEvent: {}
+[54.634078] (-) TimerEvent: {}
+[54.734859] (-) TimerEvent: {}
+[54.835648] (-) TimerEvent: {}
+[54.936446] (-) TimerEvent: {}
+[55.037242] (-) TimerEvent: {}
+[55.138009] (-) TimerEvent: {}
+[55.238758] (-) TimerEvent: {}
+[55.339473] (-) TimerEvent: {}
+[55.440228] (-) TimerEvent: {}
+[55.541039] (-) TimerEvent: {}
+[55.641782] (-) TimerEvent: {}
+[55.742549] (-) TimerEvent: {}
+[55.843285] (-) TimerEvent: {}
+[55.944038] (-) TimerEvent: {}
+[56.044819] (-) TimerEvent: {}
+[56.145575] (-) TimerEvent: {}
+[56.246326] (-) TimerEvent: {}
+[56.347088] (-) TimerEvent: {}
+[56.447893] (-) TimerEvent: {}
+[56.548785] (-) TimerEvent: {}
+[56.649915] (-) TimerEvent: {}
+[56.750772] (-) TimerEvent: {}
+[56.851625] (-) TimerEvent: {}
+[56.952489] (-) TimerEvent: {}
+[57.053335] (-) TimerEvent: {}
+[57.154170] (-) TimerEvent: {}
+[57.255086] (-) TimerEvent: {}
+[57.355987] (-) TimerEvent: {}
+[57.456855] (-) TimerEvent: {}
+[57.557682] (-) TimerEvent: {}
+[57.658573] (-) TimerEvent: {}
+[57.759362] (-) TimerEvent: {}
+[57.860347] (-) TimerEvent: {}
+[57.962015] (-) TimerEvent: {}
+[58.063337] (-) TimerEvent: {}
+[58.164423] (-) TimerEvent: {}
+[58.265469] (-) TimerEvent: {}
+[58.573124] (-) TimerEvent: {}
+[58.674224] (-) TimerEvent: {}
+[58.775326] (-) TimerEvent: {}
+[58.876329] (-) TimerEvent: {}
+[58.977377] (-) TimerEvent: {}
+[59.078413] (-) TimerEvent: {}
+[59.179504] (-) TimerEvent: {}
+[59.280523] (-) TimerEvent: {}
+[59.381808] (-) TimerEvent: {}
+[59.483723] (-) TimerEvent: {}
+[59.585478] (-) TimerEvent: {}
+[59.686678] (-) TimerEvent: {}
+[59.787751] (-) TimerEvent: {}
+[59.888965] (-) TimerEvent: {}
+[59.990325] (-) TimerEvent: {}
+[60.092385] (-) TimerEvent: {}
+[60.194076] (-) TimerEvent: {}
+[60.295137] (-) TimerEvent: {}
+[60.396273] (-) TimerEvent: {}
+[60.452367] (lilac_fundamentals) StdoutLine: {'line': b'[ 50%] \x1b[32m\x1b[1mLinking CXX executable wanderer\x1b[0m\n'}
+[60.496506] (-) TimerEvent: {}
+[60.597552] (-) TimerEvent: {}
+[60.698998] (-) TimerEvent: {}
+[60.801107] (-) TimerEvent: {}
+[60.904437] (-) TimerEvent: {}
+[61.007668] (-) TimerEvent: {}
+[61.109583] (-) TimerEvent: {}
+[61.212289] (-) TimerEvent: {}
+[61.315225] (-) TimerEvent: {}
+[61.417488] (-) TimerEvent: {}
+[61.519437] (-) TimerEvent: {}
+[61.620984] (-) TimerEvent: {}
+[61.722409] (-) TimerEvent: {}
+[61.824923] (-) TimerEvent: {}
+[61.927436] (-) TimerEvent: {}
+[62.030035] (-) TimerEvent: {}
+[62.131812] (-) TimerEvent: {}
+[62.233967] (-) TimerEvent: {}
+[62.335301] (-) TimerEvent: {}
+[62.437066] (-) TimerEvent: {}
+[62.438450] (lilac_fundamentals) StdoutLine: {'line': b'[ 54%] \x1b[32m\x1b[1mLinking CXX executable square\x1b[0m\n'}
+[62.537340] (-) TimerEvent: {}
+[62.628403] (lilac_fundamentals) StdoutLine: {'line': b'[ 59%] \x1b[32m\x1b[1mLinking CXX executable square_with_encoders\x1b[0m\n'}
+[62.637759] (-) TimerEvent: {}
+[62.739211] (-) TimerEvent: {}
+[62.840375] (-) TimerEvent: {}
+[62.942270] (-) TimerEvent: {}
+[63.044652] (-) TimerEvent: {}
+[63.147204] (-) TimerEvent: {}
+[63.250019] (-) TimerEvent: {}
+[63.354643] (-) TimerEvent: {}
+[63.456391] (-) TimerEvent: {}
+[63.558442] (-) TimerEvent: {}
+[63.660927] (-) TimerEvent: {}
+[63.762549] (-) TimerEvent: {}
+[63.864188] (-) TimerEvent: {}
+[63.966522] (-) TimerEvent: {}
+[64.068566] (-) TimerEvent: {}
+[64.083844] (lilac_fundamentals) StderrLine: {'line': b'gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.\n'}
+[64.169062] (-) TimerEvent: {}
+[64.173024] (lilac_fundamentals) StdoutLine: {'line': b'[ 59%] Built target wanderer\n'}
+[64.269320] (-) TimerEvent: {}
+[64.276405] (lilac_fundamentals) StdoutLine: {'line': b'\x1b[35m\x1b[1mConsolidate compiler generated dependencies of target my_example\x1b[0m\n'}
+[64.350090] (lilac_fundamentals) StderrLine: {'line': b"gmake[2]: Warning: File '../../src/my_example.cpp' has modification time 21584325 s in the future\n"}
+[64.369667] (-) TimerEvent: {}
+[64.451024] (lilac_fundamentals) StdoutLine: {'line': b'[ 63%] \x1b[32mBuilding CXX object CMakeFiles/my_example.dir/src/my_example.cpp.o\x1b[0m\n'}
+[64.470062] (-) TimerEvent: {}
+[64.571677] (-) TimerEvent: {}
+[64.673042] (-) TimerEvent: {}
+[64.774107] (-) TimerEvent: {}
+[64.875663] (-) TimerEvent: {}
+[64.977687] (-) TimerEvent: {}
+[65.079561] (-) TimerEvent: {}
+[65.180541] (-) TimerEvent: {}
+[65.281713] (-) TimerEvent: {}
+[65.382961] (-) TimerEvent: {}
+[65.484188] (-) TimerEvent: {}
+[65.586608] (-) TimerEvent: {}
+[65.688656] (lilac_fundamentals) StderrLine: {'line': b'gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.\n'}
+[65.689830] (-) TimerEvent: {}
+[65.732508] (lilac_fundamentals) StdoutLine: {'line': b'[ 63%] Built target square\n'}
+[65.790320] (-) TimerEvent: {}
+[65.797222] (lilac_fundamentals) StdoutLine: {'line': b'\x1b[35m\x1b[1mConsolidate compiler generated dependencies of target polar\x1b[0m\n'}
+[65.856136] (lilac_fundamentals) StderrLine: {'line': b"gmake[2]: Warning: File '../../src/polar.cpp' has modification time 21583307 s in the future\n"}
+[65.890568] (-) TimerEvent: {}
+[65.927546] (lilac_fundamentals) StderrLine: {'line': b'gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.\n'}
+[65.935204] (lilac_fundamentals) StdoutLine: {'line': b'[ 68%] \x1b[32mBuilding CXX object CMakeFiles/polar.dir/src/polar.cpp.o\x1b[0m\n'}
+[65.978125] (lilac_fundamentals) StdoutLine: {'line': b'[ 68%] Built target square_with_encoders\n'}
+[65.990851] (-) TimerEvent: {}
+[66.043676] (lilac_fundamentals) StdoutLine: {'line': b'\x1b[35m\x1b[1mConsolidate compiler generated dependencies of target backup\x1b[0m\n'}
+[66.091163] (-) TimerEvent: {}
+[66.101002] (lilac_fundamentals) StderrLine: {'line': b"gmake[2]: Warning: File '../../src/polar.cpp' has modification time 21583307 s in the future\n"}
+[66.165114] (lilac_fundamentals) StdoutLine: {'line': b'[ 72%] \x1b[32mBuilding CXX object CMakeFiles/backup.dir/src/polar.cpp.o\x1b[0m\n'}
+[66.191464] (-) TimerEvent: {}
+[66.293103] (-) TimerEvent: {}
+[66.394637] (-) TimerEvent: {}
+[66.496097] (-) TimerEvent: {}
+[66.597615] (-) TimerEvent: {}
+[66.699031] (-) TimerEvent: {}
+[66.799935] (-) TimerEvent: {}
+[66.900893] (-) TimerEvent: {}
+[67.001883] (-) TimerEvent: {}
+[67.102866] (-) TimerEvent: {}
+[67.203765] (-) TimerEvent: {}
+[67.304816] (-) TimerEvent: {}
+[67.405905] (-) TimerEvent: {}
+[67.506894] (-) TimerEvent: {}
+[67.607887] (-) TimerEvent: {}
+[67.708946] (-) TimerEvent: {}
+[67.809818] (-) TimerEvent: {}
+[67.910769] (-) TimerEvent: {}
+[68.012063] (-) TimerEvent: {}
+[68.113145] (-) TimerEvent: {}
+[68.214162] (-) TimerEvent: {}
+[68.315351] (-) TimerEvent: {}
+[68.416941] (-) TimerEvent: {}
+[68.518616] (-) TimerEvent: {}
+[68.620383] (-) TimerEvent: {}
+[68.722269] (-) TimerEvent: {}
+[68.823599] (-) TimerEvent: {}
+[68.924958] (-) TimerEvent: {}
+[69.026492] (-) TimerEvent: {}
+[69.127779] (-) TimerEvent: {}
+[69.229065] (-) TimerEvent: {}
+[69.330190] (-) TimerEvent: {}
+[69.431450] (-) TimerEvent: {}
+[69.518908] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:20:39:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[69.520306] (lilac_fundamentals) StderrLine: {'line': b'   20 | class MeasureTurnMeasureNode : public \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::Node\n'}
+[69.521794] (lilac_fundamentals) StderrLine: {'line': b'      |                                       \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[69.523069] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:20:47:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kexpected \xe2\x80\x98\x1b[01m\x1b[K{\x1b[m\x1b[K\xe2\x80\x99 before \xe2\x80\x98\x1b[01m\x1b[KNode\x1b[m\x1b[K\xe2\x80\x99\n'}
+[69.523911] (lilac_fundamentals) StderrLine: {'line': b'   20 | class MeasureTurnMeasureNode : public rclcpp::\x1b[01;31m\x1b[KNode\x1b[m\x1b[K\n'}
+[69.524869] (lilac_fundamentals) StderrLine: {'line': b'      |                                               \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[69.525856] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:22:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kexpected primary-expression before \xe2\x80\x98\x1b[01m\x1b[Kpublic\x1b[m\x1b[K\xe2\x80\x99\n'}
+[69.526786] (lilac_fundamentals) StderrLine: {'line': b'   22 | \x1b[01;31m\x1b[Kpublic\x1b[m\x1b[K:\n'}
+[69.527628] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[69.528582] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:22:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kexpected \xe2\x80\x98\x1b[01m\x1b[K}\x1b[m\x1b[K\xe2\x80\x99 before \xe2\x80\x98\x1b[01m\x1b[Kpublic\x1b[m\x1b[K\xe2\x80\x99\n'}
+[69.529511] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:21:1:\x1b[m\x1b[K \x1b[01;36m\x1b[Knote: \x1b[m\x1b[Kto match this \xe2\x80\x98\x1b[01m\x1b[K{\x1b[m\x1b[K\xe2\x80\x99\n'}
+[69.530307] (lilac_fundamentals) StderrLine: {'line': b'   21 | \x1b[01;36m\x1b[K{\x1b[m\x1b[K\n'}
+[69.531216] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;36m\x1b[K^\x1b[m\x1b[K\n'}
+[69.532140] (-) TimerEvent: {}
+[69.545133] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid run()\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[69.546358] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:52:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KwaitForService\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.547644] (lilac_fundamentals) StderrLine: {'line': b'   52 | \x1b[01;31m\x1b[KwaitForService\x1b[m\x1b[K();\n'}
+[69.548668] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.558959] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:54:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kall_points_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.561203] (lilac_fundamentals) StderrLine: {'line': b'   54 | \x1b[01;31m\x1b[Kall_points_\x1b[m\x1b[K.clear();\n'}
+[69.562281] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.563015] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:56:13:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[69.563833] (lilac_fundamentals) StderrLine: {'line': b'   56 | RCLCPP_INFO(\x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_logger(), "waiting for first scan");\n'}
+[69.564689] (lilac_fundamentals) StderrLine: {'line': b'      |             \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[69.580581] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:56:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KRCLCPP_INFO\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.582256] (lilac_fundamentals) StderrLine: {'line': b'   56 | \x1b[01;31m\x1b[KRCLCPP_INFO\x1b[m\x1b[K(this->get_logger(), "waiting for first scan");\n'}
+[69.583380] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.598765] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:57:48:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KwaitForScan\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.600550] (lilac_fundamentals) StderrLine: {'line': b'   57 | const sensor_msgs::msg::LaserScan first_scan = \x1b[01;31m\x1b[KwaitForScan\x1b[m\x1b[K();\n'}
+[69.601640] (lilac_fundamentals) StderrLine: {'line': b'      |                                                \x1b[01;31m\x1b[K^~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.615643] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:59:19:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KScanPoint\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.617459] (lilac_fundamentals) StderrLine: {'line': b'   59 | const std::vector<\x1b[01;31m\x1b[KScanPoint\x1b[m\x1b[K> first_scan_points =\n'}
+[69.618595] (lilac_fundamentals) StderrLine: {'line': b'      |                   \x1b[01;31m\x1b[K^~~~~~~~~\x1b[m\x1b[K\n'}
+[69.619453] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:59:28:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Ktemplate argument 1 is invalid\n'}
+[69.620322] (lilac_fundamentals) StderrLine: {'line': b'   59 | const std::vector<ScanPoint\x1b[01;31m\x1b[K>\x1b[m\x1b[K first_scan_points =\n'}
+[69.621508] (lilac_fundamentals) StderrLine: {'line': b'      |                            \x1b[01;31m\x1b[K^\x1b[m\x1b[K\n'}
+[69.622873] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:59:28:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Ktemplate argument 2 is invalid\n'}
+[69.632511] (-) TimerEvent: {}
+[69.638490] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:60:9:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KconvertScanToScanPoints\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.640239] (lilac_fundamentals) StderrLine: {'line': b'   60 | cutScan(\x1b[01;31m\x1b[KconvertScanToScanPoints\x1b[m\x1b[K(first_scan));\n'}
+[69.641345] (lilac_fundamentals) StderrLine: {'line': b'      |         \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.655046] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:60:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KcutScan\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.656478] (lilac_fundamentals) StderrLine: {'line': b'   60 | \x1b[01;31m\x1b[KcutScan\x1b[m\x1b[K(convertScanToScanPoints(first_scan));\n'}
+[69.657677] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~\x1b[m\x1b[K\n'}
+[69.675827] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:64:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kcurrent_position_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.677446] (lilac_fundamentals) StderrLine: {'line': b'   64 | \x1b[01;31m\x1b[Kcurrent_position_\x1b[m\x1b[K);\n'}
+[69.678478] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.695451] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:62:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KappendGlobalPoints\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.697324] (lilac_fundamentals) StderrLine: {'line': b'   62 | \x1b[01;31m\x1b[KappendGlobalPoints\x1b[m\x1b[K(\n'}
+[69.698255] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.712899] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:66:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KturnDegrees\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.714282] (lilac_fundamentals) StderrLine: {'line': b'   66 | \x1b[01;31m\x1b[KturnDegrees\x1b[m\x1b[K(180.0);\n'}
+[69.715501] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.716277] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:68:13:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[69.717534] (lilac_fundamentals) StderrLine: {'line': b'   68 | RCLCPP_INFO(\x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_logger(), "waiting for second scan");\n'}
+[69.719120] (lilac_fundamentals) StderrLine: {'line': b'      |             \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[69.720780] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:71:28:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Ktemplate argument 2 is invalid\n'}
+[69.721717] (lilac_fundamentals) StderrLine: {'line': b'   71 | const std::vector<ScanPoint\x1b[01;31m\x1b[K>\x1b[m\x1b[K second_scan_points =\n'}
+[69.722581] (lilac_fundamentals) StderrLine: {'line': b'      |                            \x1b[01;31m\x1b[K^\x1b[m\x1b[K\n'}
+[69.723422] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:83:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[69.724309] (lilac_fundamentals) StderrLine: {'line': b'   83 | \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_logger(),\n'}
+[69.725251] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[69.726207] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:87:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[69.727096] (lilac_fundamentals) StderrLine: {'line': b'   87 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::shutdown();\n'}
+[69.727942] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[69.728888] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:92:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[69.729866] (lilac_fundamentals) StderrLine: {'line': b'   92 | \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_logger(),\n'}
+[69.730570] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[69.731428] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:98:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[69.732404] (lilac_fundamentals) StderrLine: {'line': b'   98 | \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_logger(),\n'}
+[69.753974] (-) TimerEvent: {}
+[69.754869] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[69.755850] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:101:8:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[69.756902] (lilac_fundamentals) StderrLine: {'line': b'  101 | while (\x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::ok()) {\n'}
+[69.757842] (lilac_fundamentals) StderrLine: {'line': b'      |        \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[69.758884] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:102:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KpublishVisualization\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.759964] (lilac_fundamentals) StderrLine: {'line': b'  102 | \x1b[01;31m\x1b[KpublishVisualization\x1b[m\x1b[K(\n'}
+[69.760718] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.766943] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:107:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KpublishFieldVisualization\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.769267] (lilac_fundamentals) StderrLine: {'line': b'  107 | \x1b[01;31m\x1b[KpublishFieldVisualization\x1b[m\x1b[K(\n'}
+[69.770311] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.771251] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:111:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[69.772432] (lilac_fundamentals) StderrLine: {'line': b'  111 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::spin_some(shared_from_this());\n'}
+[69.773710] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[69.788266] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:111:19:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kshared_from_this\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.790169] (lilac_fundamentals) StderrLine: {'line': b'  111 | rclcpp::spin_some(\x1b[01;31m\x1b[Kshared_from_this\x1b[m\x1b[K());\n'}
+[69.791096] (lilac_fundamentals) StderrLine: {'line': b'      |                   \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.792115] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:112:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[69.793722] (lilac_fundamentals) StderrLine: {'line': b'  112 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::sleep_for(std::chrono::milliseconds(500));\n'}
+[69.795515] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[69.797597] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K At global scope:\n'}
+[69.798510] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:116:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kexpected unqualified-id before \xe2\x80\x98\x1b[01m\x1b[Kprivate\x1b[m\x1b[K\xe2\x80\x99\n'}
+[69.799388] (lilac_fundamentals) StderrLine: {'line': b'  116 | \x1b[01;31m\x1b[Kprivate\x1b[m\x1b[K:\n'}
+[69.800309] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~\x1b[m\x1b[K\n'}
+[69.801171] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:136:21:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Knon-member function \xe2\x80\x98\x1b[01m\x1b[KScanPoint createScanPoint(double, double)\x1b[m\x1b[K\xe2\x80\x99 cannot have cv-qualifier\n'}
+[69.802107] (lilac_fundamentals) StderrLine: {'line': b'  136 | const double range) \x1b[01;31m\x1b[Kconst\x1b[m\x1b[K\n'}
+[69.802883] (lilac_fundamentals) StderrLine: {'line': b'      |                     \x1b[01;31m\x1b[K^~~~~\x1b[m\x1b[K\n'}
+[69.803638] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:146:43:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Knon-member function \xe2\x80\x98\x1b[01m\x1b[Kstd::vector<ScanPoint> convertScanToScanPoints(const LaserScan&)\x1b[m\x1b[K\xe2\x80\x99 cannot have cv-qualifier\n'}
+[69.804492] (lilac_fundamentals) StderrLine: {'line': b'  146 | const sensor_msgs::msg::LaserScan & scan) \x1b[01;31m\x1b[Kconst\x1b[m\x1b[K\n'}
+[69.805398] (lilac_fundamentals) StderrLine: {'line': b'      |                                           \x1b[01;31m\x1b[K^~~~~\x1b[m\x1b[K\n'}
+[69.833273] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kstd::vector<ScanPoint> convertScanToScanPoints(const LaserScan&)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[69.834713] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:168:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KnormalizeAngle\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.835558] (lilac_fundamentals) StderrLine: {'line': b'  168 | \x1b[01;31m\x1b[KnormalizeAngle\x1b[m\x1b[K(angle),\n'}
+[69.836500] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.838083] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K At global scope:\n'}
+[69.838906] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:176:45:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Knon-member function \xe2\x80\x98\x1b[01m\x1b[Kstd::vector<ScanPoint> cutScan(const std::vector<ScanPoint>&)\x1b[m\x1b[K\xe2\x80\x99 cannot have cv-qualifier\n'}
+[69.839766] (lilac_fundamentals) StderrLine: {'line': b'  176 | const std::vector<ScanPoint> & scan_points) \x1b[01;31m\x1b[Kconst\x1b[m\x1b[K\n'}
+[69.840682] (lilac_fundamentals) StderrLine: {'line': b'      |                                             \x1b[01;31m\x1b[K^~~~~\x1b[m\x1b[K\n'}
+[69.854301] (-) TimerEvent: {}
+[69.860253] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid appendGlobalPoints(const std::vector<ScanPoint>&, const Position&)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[69.862294] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:209:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KconvertScanPointsToPoint2D\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope; did you mean \xe2\x80\x98\x1b[01m\x1b[KconvertScanToScanPoints\x1b[m\x1b[K\xe2\x80\x99?\n'}
+[69.863256] (lilac_fundamentals) StderrLine: {'line': b'  209 | \x1b[01;31m\x1b[KconvertScanPointsToPoint2D\x1b[m\x1b[K(\n'}
+[69.864232] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.865235] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[32m\x1b[KconvertScanToScanPoints\x1b[m\x1b[K\n'}
+[69.878826] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:215:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kall_points_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.880238] (lilac_fundamentals) StderrLine: {'line': b'  215 | \x1b[01;31m\x1b[Kall_points_\x1b[m\x1b[K.push_back(points[i]);\n'}
+[69.881686] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.882490] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K At global scope:\n'}
+[69.883442] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:221:28:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Knon-member function \xe2\x80\x98\x1b[01m\x1b[Kstd::vector<wall_detection::Point2D> convertScanPointsToPoint2D(const std::vector<ScanPoint>&, const Position&)\x1b[m\x1b[K\xe2\x80\x99 cannot have cv-qualifier\n'}
+[69.884310] (lilac_fundamentals) StderrLine: {'line': b'  221 | const Position & position) \x1b[01;31m\x1b[Kconst\x1b[m\x1b[K\n'}
+[69.885299] (lilac_fundamentals) StderrLine: {'line': b'      |                            \x1b[01;31m\x1b[K^~~~~\x1b[m\x1b[K\n'}
+[69.888841] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:243:23:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Knon-member function \xe2\x80\x98\x1b[01m\x1b[Kdouble degreesToRadians(double)\x1b[m\x1b[K\xe2\x80\x99 cannot have cv-qualifier\n'}
+[69.890399] (lilac_fundamentals) StderrLine: {'line': b'  243 | const double degrees) \x1b[01;31m\x1b[Kconst\x1b[m\x1b[K\n'}
+[69.891482] (lilac_fundamentals) StderrLine: {'line': b'      |                       \x1b[01;31m\x1b[K^~~~~\x1b[m\x1b[K\n'}
+[69.892585] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:249:15:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Knon-member function \xe2\x80\x98\x1b[01m\x1b[Kdouble normalizeAngle(double)\x1b[m\x1b[K\xe2\x80\x99 cannot have cv-qualifier\n'}
+[69.893660] (lilac_fundamentals) StderrLine: {'line': b'  249 | double angle) \x1b[01;31m\x1b[Kconst\x1b[m\x1b[K\n'}
+[69.894555] (lilac_fundamentals) StderrLine: {'line': b'      |               \x1b[01;31m\x1b[K^~~~~\x1b[m\x1b[K\n'}
+[69.908021] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid turnDegrees(double)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[69.909932] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:273:24:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kwheel_radius_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope; did you mean \xe2\x80\x98\x1b[01m\x1b[Kwheel_base_\x1b[m\x1b[K\xe2\x80\x99?\n'}
+[69.911229] (lilac_fundamentals) StderrLine: {'line': b'  273 | ((turn_speed_ * 2.0) * \x1b[01;31m\x1b[Kwheel_radius_\x1b[m\x1b[K);\n'}
+[69.912063] (lilac_fundamentals) StderrLine: {'line': b'      |                        \x1b[01;31m\x1b[K^~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.912937] (lilac_fundamentals) StderrLine: {'line': b'      |                        \x1b[32m\x1b[Kwheel_base_\x1b[m\x1b[K\n'}
+[69.914006] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:276:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[69.915366] (lilac_fundamentals) StderrLine: {'line': b'  276 | \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_logger(),\n'}
+[69.916318] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[69.926829] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:275:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KRCLCPP_INFO\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.928255] (lilac_fundamentals) StderrLine: {'line': b'  275 | \x1b[01;31m\x1b[KRCLCPP_INFO\x1b[m\x1b[K(\n'}
+[69.929194] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.941871] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:281:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kdrive\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope; did you mean \xe2\x80\x98\x1b[01m\x1b[Kdiv\x1b[m\x1b[K\xe2\x80\x99?\n'}
+[69.943466] (lilac_fundamentals) StderrLine: {'line': b'  281 | \x1b[01;31m\x1b[Kdrive\x1b[m\x1b[K(-turn_speed_, turn_speed_);\n'}
+[69.944371] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~\x1b[m\x1b[K\n'}
+[69.945315] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[32m\x1b[Kdiv\x1b[m\x1b[K\n'}
+[69.954552] (-) TimerEvent: {}
+[69.958361] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:283:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kdrive\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope; did you mean \xe2\x80\x98\x1b[01m\x1b[Kdiv\x1b[m\x1b[K\xe2\x80\x99?\n'}
+[69.959858] (lilac_fundamentals) StderrLine: {'line': b'  283 | \x1b[01;31m\x1b[Kdrive\x1b[m\x1b[K(turn_speed_, -turn_speed_);\n'}
+[69.960690] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~\x1b[m\x1b[K\n'}
+[69.961467] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[32m\x1b[Kdiv\x1b[m\x1b[K\n'}
+[69.962120] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:286:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[69.963016] (lilac_fundamentals) StderrLine: {'line': b'  286 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::sleep_for(\n'}
+[69.964091] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[69.974954] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:290:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kdrive\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope; did you mean \xe2\x80\x98\x1b[01m\x1b[Kdiv\x1b[m\x1b[K\xe2\x80\x99?\n'}
+[69.976332] (lilac_fundamentals) StderrLine: {'line': b'  290 | \x1b[01;31m\x1b[Kdrive\x1b[m\x1b[K(0.0, 0.0);\n'}
+[69.977304] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~\x1b[m\x1b[K\n'}
+[69.978184] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[32m\x1b[Kdiv\x1b[m\x1b[K\n'}
+[69.993817] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:292:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kcurrent_position_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[69.995281] (lilac_fundamentals) StderrLine: {'line': b'  292 | \x1b[01;31m\x1b[Kcurrent_position_\x1b[m\x1b[K.rot =\n'}
+[69.996623] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[69.997523] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:295:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[69.998545] (lilac_fundamentals) StderrLine: {'line': b'  295 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::sleep_for(std::chrono::milliseconds(500));\n'}
+[69.999420] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[70.000197] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:298:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.000966] (lilac_fundamentals) StderrLine: {'line': b'  298 | \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_logger(),\n'}
+[70.001785] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.028073] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid scanCallback(sensor_msgs::msg::LaserScan_<std::allocator<void> >::SharedPtr)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.029559] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:308:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Klast_scan_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.030481] (lilac_fundamentals) StderrLine: {'line': b'  308 | \x1b[01;31m\x1b[Klast_scan_\x1b[m\x1b[K = *msg;\n'}
+[70.031423] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~\x1b[m\x1b[K\n'}
+[70.045936] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:309:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Khas_scan_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.047339] (lilac_fundamentals) StderrLine: {'line': b'  309 | \x1b[01;31m\x1b[Khas_scan_\x1b[m\x1b[K = true;\n'}
+[70.048220] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~\x1b[m\x1b[K\n'}
+[70.054843] (-) TimerEvent: {}
+[70.062163] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Ksensor_msgs::msg::LaserScan waitForScan()\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.063705] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:314:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Khas_scan_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.065197] (lilac_fundamentals) StderrLine: {'line': b'  314 | \x1b[01;31m\x1b[Khas_scan_\x1b[m\x1b[K = false;\n'}
+[70.066336] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~\x1b[m\x1b[K\n'}
+[70.067213] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:316:8:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[70.068100] (lilac_fundamentals) StderrLine: {'line': b'  316 | while (\x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::ok() && !has_scan_) {\n'}
+[70.069036] (lilac_fundamentals) StderrLine: {'line': b'      |        \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[70.070036] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:317:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[70.071305] (lilac_fundamentals) StderrLine: {'line': b'  317 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::spin_some(shared_from_this());\n'}
+[70.072343] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[70.083164] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:317:19:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kshared_from_this\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.084672] (lilac_fundamentals) StderrLine: {'line': b'  317 | rclcpp::spin_some(\x1b[01;31m\x1b[Kshared_from_this\x1b[m\x1b[K());\n'}
+[70.085826] (lilac_fundamentals) StderrLine: {'line': b'      |                   \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[70.086688] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:318:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[70.087497] (lilac_fundamentals) StderrLine: {'line': b'  318 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::sleep_for(std::chrono::milliseconds(50));\n'}
+[70.088656] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[70.101043] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:321:8:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Klast_scan_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.102513] (lilac_fundamentals) StderrLine: {'line': b'  321 | return \x1b[01;31m\x1b[Klast_scan_\x1b[m\x1b[K;\n'}
+[70.103403] (lilac_fundamentals) StderrLine: {'line': b'      |        \x1b[01;31m\x1b[K^~~~~~~~~~\x1b[m\x1b[K\n'}
+[70.119132] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid waitForService()\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.120724] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:326:9:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kclient_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.122694] (lilac_fundamentals) StderrLine: {'line': b'  326 | while (!\x1b[01;31m\x1b[Kclient_\x1b[m\x1b[K->wait_for_service(std::chrono::seconds(1))) {\n'}
+[70.123779] (lilac_fundamentals) StderrLine: {'line': b'      |         \x1b[01;31m\x1b[K^~~~~~~\x1b[m\x1b[K\n'}
+[70.124672] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:328:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.125654] (lilac_fundamentals) StderrLine: {'line': b'  328 | \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_logger(),\n'}
+[70.126571] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.139763] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:327:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KRCLCPP_INFO\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.141341] (lilac_fundamentals) StderrLine: {'line': b'  327 | \x1b[01;31m\x1b[KRCLCPP_INFO\x1b[m\x1b[K(\n'}
+[70.142618] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~\x1b[m\x1b[K\n'}
+[70.155138] (-) TimerEvent: {}
+[70.171865] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid drive(double, double)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.173260] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:343:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kclient_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.174985] (lilac_fundamentals) StderrLine: {'line': b'  343 | \x1b[01;31m\x1b[Kclient_\x1b[m\x1b[K->async_send_request(request);\n'}
+[70.176059] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~\x1b[m\x1b[K\n'}
+[70.177048] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K At global scope:\n'}
+[70.177948] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:348:45:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Knon-member function \xe2\x80\x98\x1b[01m\x1b[Kvoid printScanPoints(const string&, const std::vector<ScanPoint>&)\x1b[m\x1b[K\xe2\x80\x99 cannot have cv-qualifier\n'}
+[70.178917] (lilac_fundamentals) StderrLine: {'line': b'  348 | const std::vector<ScanPoint> & scan_points) \x1b[01;31m\x1b[Kconst\x1b[m\x1b[K\n'}
+[70.179740] (lilac_fundamentals) StderrLine: {'line': b'      |                                             \x1b[01;31m\x1b[K^~~~~\x1b[m\x1b[K\n'}
+[70.180812] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid printScanPoints(const string&, const std::vector<ScanPoint>&)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.181785] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:351:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.182838] (lilac_fundamentals) StderrLine: {'line': b'  351 | \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_logger(),\n'}
+[70.183798] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.191368] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:350:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[KRCLCPP_INFO\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.201342] (lilac_fundamentals) StderrLine: {'line': b'  350 | \x1b[01;31m\x1b[KRCLCPP_INFO\x1b[m\x1b[K(\n'}
+[70.202185] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~\x1b[m\x1b[K\n'}
+[70.203574] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:358:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.204382] (lilac_fundamentals) StderrLine: {'line': b'  358 | \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_logger(),\n'}
+[70.205791] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.206651] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid addOriginMarker(visualization_msgs::msg::MarkerArray&, const string&)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.207454] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:374:23:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.208937] (lilac_fundamentals) StderrLine: {'line': b'  374 | marker.header.stamp = \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_clock()->now();\n'}
+[70.209988] (lilac_fundamentals) StderrLine: {'line': b'      |                       \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.218236] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid addPointMarker(const std::vector<wall_detection::Point2D>&, visualization_msgs::msg::MarkerArray&, const string&)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.219464] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:405:23:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.220360] (lilac_fundamentals) StderrLine: {'line': b'  405 | marker.header.stamp = \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_clock()->now();\n'}
+[70.221492] (lilac_fundamentals) StderrLine: {'line': b'      |                       \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.222319] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid addWallMarkers(const std::vector<wall_detection::Cluster>&, visualization_msgs::msg::MarkerArray&, const string&)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.223422] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:467:23:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.224438] (lilac_fundamentals) StderrLine: {'line': b'  467 | marker.header.stamp = \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_clock()->now();\n'}
+[70.225685] (lilac_fundamentals) StderrLine: {'line': b'      |                       \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.226995] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid addFieldMarkers(const wall_detection::Field&, visualization_msgs::msg::MarkerArray&, const string&)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.228332] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:495:30:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.242192] (lilac_fundamentals) StderrLine: {'line': b'  495 | corner_marker.header.stamp = \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_clock()->now();\n'}
+[70.243156] (lilac_fundamentals) StderrLine: {'line': b'      |                              \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.244126] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:522:36:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.245120] (lilac_fundamentals) StderrLine: {'line': b'  522 | present_wall_marker.header.stamp = \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_clock()->now();\n'}
+[70.246089] (lilac_fundamentals) StderrLine: {'line': b'      |                                    \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.247030] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:536:36:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.248111] (lilac_fundamentals) StderrLine: {'line': b'  536 | missing_wall_marker.header.stamp = \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_clock()->now();\n'}
+[70.249001] (lilac_fundamentals) StderrLine: {'line': b'      |                                    \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.249666] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:576:30:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.250257] (lilac_fundamentals) StderrLine: {'line': b'  576 | center_marker.header.stamp = \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_clock()->now();\n'}
+[70.250879] (lilac_fundamentals) StderrLine: {'line': b'      |                              \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.251493] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid publishVisualization(const std::vector<wall_detection::Point2D>&, const std::vector<wall_detection::Cluster>&, const string&)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.252105] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:608:29:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.265875] (-) TimerEvent: {}
+[70.266796] (lilac_fundamentals) StderrLine: {'line': b'  608 | clear_marker.header.stamp = \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_clock()->now();\n'}
+[70.267901] (lilac_fundamentals) StderrLine: {'line': b'      |                             \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.269379] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:616:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kmarker_pub_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.270305] (lilac_fundamentals) StderrLine: {'line': b'  616 | \x1b[01;31m\x1b[Kmarker_pub_\x1b[m\x1b[K->publish(marker_array);\n'}
+[70.271324] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~\x1b[m\x1b[K\n'}
+[70.272286] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kvoid publishFieldVisualization(const wall_detection::Field&, const string&)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.281406] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:627:29:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of \xe2\x80\x98\x1b[01m\x1b[Kthis\x1b[m\x1b[K\xe2\x80\x99 in non-member function\n'}
+[70.282527] (lilac_fundamentals) StderrLine: {'line': b'  627 | clear_marker.header.stamp = \x1b[01;31m\x1b[Kthis\x1b[m\x1b[K->get_clock()->now();\n'}
+[70.283492] (lilac_fundamentals) StderrLine: {'line': b'      |                             \x1b[01;31m\x1b[K^~~~\x1b[m\x1b[K\n'}
+[70.284536] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:633:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Kfield_marker_pub_\x1b[m\x1b[K\xe2\x80\x99 was not declared in this scope\n'}
+[70.285566] (lilac_fundamentals) StderrLine: {'line': b'  633 | \x1b[01;31m\x1b[Kfield_marker_pub_\x1b[m\x1b[K->publish(marker_array);\n'}
+[70.286680] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[70.287748] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K At global scope:\n'}
+[70.288527] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:640:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 does not name a type\n'}
+[70.289760] (lilac_fundamentals) StderrLine: {'line': b'  640 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;\n'}
+[70.290936] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[70.291764] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:641:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 does not name a type\n'}
+[70.305525] (lilac_fundamentals) StderrLine: {'line': b'  641 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::Client<create_fundamentals::srv::DiffDrive>::SharedPtr client_;\n'}
+[70.306414] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[70.307697] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:646:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 does not name a type\n'}
+[70.308812] (lilac_fundamentals) StderrLine: {'line': b'  646 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr marker_pub_;\n'}
+[70.309775] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[70.310604] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:647:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 does not name a type\n'}
+[70.311703] (lilac_fundamentals) StderrLine: {'line': b'  647 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr field_marker_pub_;\n'}
+[70.312594] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[70.313435] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:648:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kexpected declaration before \xe2\x80\x98\x1b[01m\x1b[K}\x1b[m\x1b[K\xe2\x80\x99 token\n'}
+[70.314257] (lilac_fundamentals) StderrLine: {'line': b'  648 | \x1b[01;31m\x1b[K}\x1b[m\x1b[K;\n'}
+[70.315036] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^\x1b[m\x1b[K\n'}
+[70.315964] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:\x1b[m\x1b[K In function \xe2\x80\x98\x1b[01m\x1b[Kint main(int, char**)\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[70.316706] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:654:1:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[K\xe2\x80\x98\x1b[01m\x1b[Krclcpp\x1b[m\x1b[K\xe2\x80\x99 has not been declared\n'}
+[70.329983] (lilac_fundamentals) StderrLine: {'line': b'  654 | \x1b[01;31m\x1b[Krclcpp\x1b[m\x1b[K::init(argc, argv);\n'}
+[70.331051] (lilac_fundamentals) StderrLine: {'line': b'      | \x1b[01;31m\x1b[K^~~~~~\x1b[m\x1b[K\n'}
+[70.332147] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:659:5:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid use of incomplete type \xe2\x80\x98\x1b[01m\x1b[Kusing element_type = class MeasureTurnMeasureNode\x1b[m\x1b[K\xe2\x80\x99 {aka \xe2\x80\x98\x1b[01m\x1b[Kclass MeasureTurnMeasureNode\x1b[m\x1b[K\xe2\x80\x99}\n'}
+[70.333254] (lilac_fundamentals) StderrLine: {'line': b'  659 | node\x1b[01;31m\x1b[K->\x1b[m\x1b[Krun();\n'}
+[70.334440] (lilac_fundamentals) StderrLine: {'line': b'      |     \x1b[01;31m\x1b[K^~\x1b[m\x1b[K\n'}
+[70.335428] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:20:7:\x1b[m\x1b[K \x1b[01;36m\x1b[Knote: \x1b[m\x1b[Kforward declaration of \xe2\x80\x98\x1b[01m\x1b[Kusing element_type = class MeasureTurnMeasureNode\x1b[m\x1b[K\xe2\x80\x99 {aka \xe2\x80\x98\x1b[01m\x1b[Kclass MeasureTurnMeasureNode\x1b[m\x1b[K\xe2\x80\x99}\n'}
+[70.336414] (lilac_fundamentals) StderrLine: {'line': b'   20 | class \x1b[01;36m\x1b[KMeasureTurnMeasureNode\x1b[m\x1b[K : public rclcpp::Node\n'}
+[70.337350] (lilac_fundamentals) StderrLine: {'line': b'      |       \x1b[01;36m\x1b[K^~~~~~~~~~~~~~~~~~~~~~\x1b[m\x1b[K\n'}
+[70.366158] (-) TimerEvent: {}
+[70.467338] (-) TimerEvent: {}
+[70.568380] (-) TimerEvent: {}
+[70.669395] (-) TimerEvent: {}
+[70.770418] (-) TimerEvent: {}
+[70.871493] (-) TimerEvent: {}
+[70.972444] (-) TimerEvent: {}
+[71.073561] (-) TimerEvent: {}
+[71.163557] (lilac_fundamentals) StderrLine: {'line': b'In file included from \x1b[01m\x1b[K/usr/include/c++/11/unordered_map:42\x1b[m\x1b[K,\n'}
+[71.165066] (lilac_fundamentals) StderrLine: {'line': b'                 from \x1b[01m\x1b[K/usr/include/c++/11/functional:61\x1b[m\x1b[K,\n'}
+[71.166477] (lilac_fundamentals) StderrLine: {'line': b'                 from \x1b[01m\x1b[K/usr/include/c++/11/pstl/glue_algorithm_defs.h:13\x1b[m\x1b[K,\n'}
+[71.167241] (lilac_fundamentals) StderrLine: {'line': b'                 from \x1b[01m\x1b[K/usr/include/c++/11/algorithm:74\x1b[m\x1b[K,\n'}
+[71.167961] (lilac_fundamentals) StderrLine: {'line': b'                 from \x1b[01m\x1b[K/opt/ros/humble/include/sensor_msgs/sensor_msgs/msg/detail/laser_scan__struct.hpp:8\x1b[m\x1b[K,\n'}
+[71.168819] (lilac_fundamentals) StderrLine: {'line': b'                 from \x1b[01m\x1b[K/opt/ros/humble/include/sensor_msgs/sensor_msgs/msg/laser_scan.hpp:7\x1b[m\x1b[K,\n'}
+[71.169633] (lilac_fundamentals) StderrLine: {'line': b'                 from \x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:1\x1b[m\x1b[K:\n'}
+[71.170364] (lilac_fundamentals) StderrLine: {'line': b'/usr/include/c++/11/ext/aligned_buffer.h: In instantiation of \xe2\x80\x98\x1b[01m\x1b[Kstruct __gnu_cxx::__aligned_buffer<MeasureTurnMeasureNode>\x1b[m\x1b[K\xe2\x80\x99:\n'}
+[71.171100] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/usr/include/c++/11/bits/shared_ptr_base.h:506:35:\x1b[m\x1b[K   required from \xe2\x80\x98\x1b[01m\x1b[Kclass std::_Sp_counted_ptr_inplace<MeasureTurnMeasureNode, std::allocator<MeasureTurnMeasureNode>, __gnu_cxx::_S_atomic>::_Impl\x1b[m\x1b[K\xe2\x80\x99\n'}
+[71.171952] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/usr/include/c++/11/bits/shared_ptr_base.h:567:13:\x1b[m\x1b[K   required from \xe2\x80\x98\x1b[01m\x1b[Kclass std::_Sp_counted_ptr_inplace<MeasureTurnMeasureNode, std::allocator<MeasureTurnMeasureNode>, __gnu_cxx::_S_atomic>\x1b[m\x1b[K\xe2\x80\x99\n'}
+[71.172697] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/usr/include/c++/11/bits/shared_ptr_base.h:647:43:\x1b[m\x1b[K   required from \xe2\x80\x98\x1b[01m\x1b[Kstd::__shared_count<_Lp>::__shared_count(_Tp*&, std::_Sp_alloc_shared_tag<_Alloc>, _Args&& ...) [with _Tp = MeasureTurnMeasureNode; _Alloc = std::allocator<MeasureTurnMeasureNode>; _Args = {}; __gnu_cxx::_Lock_policy _Lp = __gnu_cxx::_S_atomic]\x1b[m\x1b[K\xe2\x80\x99\n'}
+[71.173600] (-) TimerEvent: {}
+[71.174389] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/usr/include/c++/11/bits/shared_ptr_base.h:1342:14:\x1b[m\x1b[K   required from \xe2\x80\x98\x1b[01m\x1b[Kstd::__shared_ptr<_Tp, _Lp>::__shared_ptr(std::_Sp_alloc_shared_tag<_Tp>, _Args&& ...) [with _Alloc = std::allocator<MeasureTurnMeasureNode>; _Args = {}; _Tp = MeasureTurnMeasureNode; __gnu_cxx::_Lock_policy _Lp = __gnu_cxx::_S_atomic]\x1b[m\x1b[K\xe2\x80\x99\n'}
+[71.175346] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/usr/include/c++/11/bits/shared_ptr.h:409:59:\x1b[m\x1b[K   required from \xe2\x80\x98\x1b[01m\x1b[Kstd::shared_ptr<_Tp>::shared_ptr(std::_Sp_alloc_shared_tag<_Tp>, _Args&& ...) [with _Alloc = std::allocator<MeasureTurnMeasureNode>; _Args = {}; _Tp = MeasureTurnMeasureNode]\x1b[m\x1b[K\xe2\x80\x99\n'}
+[71.176321] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/usr/include/c++/11/bits/shared_ptr.h:862:14:\x1b[m\x1b[K   required from \xe2\x80\x98\x1b[01m\x1b[Kstd::shared_ptr<_Tp> std::allocate_shared(const _Alloc&, _Args&& ...) [with _Tp = MeasureTurnMeasureNode; _Alloc = std::allocator<MeasureTurnMeasureNode>; _Args = {}]\x1b[m\x1b[K\xe2\x80\x99\n'}
+[71.189634] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/usr/include/c++/11/bits/shared_ptr.h:878:39:\x1b[m\x1b[K   required from \xe2\x80\x98\x1b[01m\x1b[Kstd::shared_ptr<_Tp> std::make_shared(_Args&& ...) [with _Tp = MeasureTurnMeasureNode; _Args = {}]\x1b[m\x1b[K\xe2\x80\x99\n'}
+[71.190480] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/home/lilac/lilac_ws/src/lilac_fundamentals/src/my_example.cpp:657:41:\x1b[m\x1b[K   required from here\n'}
+[71.191157] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/usr/include/c++/11/ext/aligned_buffer.h:91:28:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid application of \xe2\x80\x98\x1b[01m\x1b[Ksizeof\x1b[m\x1b[K\xe2\x80\x99 to incomplete type \xe2\x80\x98\x1b[01m\x1b[KMeasureTurnMeasureNode\x1b[m\x1b[K\xe2\x80\x99\n'}
+[71.191853] (lilac_fundamentals) StderrLine: {'line': b'   91 |     : std::aligned_storage<\x1b[01;31m\x1b[Ksizeof(_Tp)\x1b[m\x1b[K, __alignof__(_Tp)>\n'}
+[71.192611] (lilac_fundamentals) StderrLine: {'line': b'      |                            \x1b[01;31m\x1b[K^~~~~~~~~~~\x1b[m\x1b[K\n'}
+[71.193424] (lilac_fundamentals) StderrLine: {'line': b'\x1b[01m\x1b[K/usr/include/c++/11/ext/aligned_buffer.h:91:28:\x1b[m\x1b[K \x1b[01;31m\x1b[Kerror: \x1b[m\x1b[Kinvalid application of \xe2\x80\x98\x1b[01m\x1b[Ksizeof\x1b[m\x1b[K\xe2\x80\x99 to incomplete type \xe2\x80\x98\x1b[01m\x1b[KMeasureTurnMeasureNode\x1b[m\x1b[K\xe2\x80\x99\n'}
+[71.273904] (-) TimerEvent: {}
+[71.374888] (-) TimerEvent: {}
+[71.455763] (lilac_fundamentals) StderrLine: {'line': b'gmake[2]: *** [CMakeFiles/my_example.dir/build.make:76: CMakeFiles/my_example.dir/src/my_example.cpp.o] Error 1\n'}
+[71.457438] (lilac_fundamentals) StderrLine: {'line': b'gmake[1]: *** [CMakeFiles/Makefile2:179: CMakeFiles/my_example.dir/all] Error 2\n'}
+[71.458947] (lilac_fundamentals) StderrLine: {'line': b'gmake[1]: *** Waiting for unfinished jobs....\n'}
+[71.475187] (-) TimerEvent: {}
+[71.577513] (-) TimerEvent: {}
+[71.679890] (-) TimerEvent: {}
+[71.780877] (-) TimerEvent: {}
+[71.883062] (-) TimerEvent: {}
+[71.983925] (-) TimerEvent: {}
+[72.084862] (-) TimerEvent: {}
+[72.185750] (-) TimerEvent: {}
+[72.287283] (-) TimerEvent: {}
+[72.388844] (-) TimerEvent: {}
+[72.490366] (-) TimerEvent: {}
+[72.592230] (-) TimerEvent: {}
+[72.693195] (-) TimerEvent: {}
+[72.794152] (-) TimerEvent: {}
+[72.895221] (-) TimerEvent: {}
+[72.996159] (-) TimerEvent: {}
+[73.097266] (-) TimerEvent: {}
+[73.199589] (-) TimerEvent: {}
+[73.301893] (-) TimerEvent: {}
+[73.402713] (-) TimerEvent: {}
+[73.503574] (-) TimerEvent: {}
+[73.604431] (-) TimerEvent: {}
+[73.705398] (-) TimerEvent: {}
+[73.807550] (-) TimerEvent: {}
+[73.909655] (-) TimerEvent: {}
+[74.011964] (-) TimerEvent: {}
+[74.114009] (-) TimerEvent: {}
+[74.216316] (-) TimerEvent: {}
+[74.318491] (-) TimerEvent: {}
+[74.420557] (-) TimerEvent: {}
+[74.521530] (-) TimerEvent: {}
+[74.623364] (-) TimerEvent: {}
+[74.724293] (-) TimerEvent: {}
+[74.825876] (-) TimerEvent: {}
+[74.926812] (-) TimerEvent: {}
+[75.027702] (-) TimerEvent: {}
+[75.128684] (-) TimerEvent: {}
+[75.229595] (-) TimerEvent: {}
+[75.330482] (-) TimerEvent: {}
+[75.431398] (-) TimerEvent: {}
+[75.532271] (-) TimerEvent: {}
+[75.633208] (-) TimerEvent: {}
+[75.734076] (-) TimerEvent: {}
+[75.834957] (-) TimerEvent: {}
+[75.935823] (-) TimerEvent: {}
+[76.036786] (-) TimerEvent: {}
+[76.137668] (-) TimerEvent: {}
+[76.238662] (-) TimerEvent: {}
+[76.339522] (-) TimerEvent: {}
+[76.441435] (-) TimerEvent: {}
+[76.543660] (-) TimerEvent: {}
+[76.647289] (-) TimerEvent: {}
+[76.750368] (-) TimerEvent: {}
+[76.851384] (-) TimerEvent: {}
+[76.952482] (-) TimerEvent: {}
+[77.054864] (-) TimerEvent: {}
+[77.157116] (-) TimerEvent: {}
+[77.259305] (-) TimerEvent: {}
+[77.361394] (-) TimerEvent: {}
+[77.462325] (-) TimerEvent: {}
+[77.551812] (lilac_fundamentals) StdoutLine: {'line': b'[ 77%] \x1b[32m\x1b[1mLinking CXX executable get_encoder_values\x1b[0m\n'}
+[77.562617] (-) TimerEvent: {}
+[77.664557] (-) TimerEvent: {}
+[77.767450] (-) TimerEvent: {}
+[77.869611] (-) TimerEvent: {}
+[77.971928] (-) TimerEvent: {}
+[78.074750] (-) TimerEvent: {}
+[78.177546] (-) TimerEvent: {}
+[78.281115] (-) TimerEvent: {}
+[78.384860] (-) TimerEvent: {}
+[78.487941] (-) TimerEvent: {}
+[78.591380] (-) TimerEvent: {}
+[78.694718] (-) TimerEvent: {}
+[78.797740] (-) TimerEvent: {}
+[78.900425] (-) TimerEvent: {}
+[79.003207] (-) TimerEvent: {}
+[79.105633] (-) TimerEvent: {}
+[79.207683] (-) TimerEvent: {}
+[79.309822] (-) TimerEvent: {}
+[79.415113] (-) TimerEvent: {}
+[79.517080] (-) TimerEvent: {}
+[79.619082] (-) TimerEvent: {}
+[79.721181] (-) TimerEvent: {}
+[79.824114] (-) TimerEvent: {}
+[79.928980] (-) TimerEvent: {}
+[80.031229] (-) TimerEvent: {}
+[80.134117] (-) TimerEvent: {}
+[80.161019] (lilac_fundamentals) StderrLine: {'line': b'gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.\n'}
+[80.210105] (lilac_fundamentals) StdoutLine: {'line': b'[ 77%] Built target get_encoder_values\n'}
+[80.234330] (-) TimerEvent: {}
+[80.335312] (-) TimerEvent: {}
+[80.436288] (-) TimerEvent: {}
+[80.537217] (-) TimerEvent: {}
+[80.638080] (-) TimerEvent: {}
+[80.738964] (-) TimerEvent: {}
+[80.839811] (-) TimerEvent: {}
+[80.940676] (-) TimerEvent: {}
+[81.041637] (-) TimerEvent: {}
+[81.142497] (-) TimerEvent: {}
+[81.243328] (-) TimerEvent: {}
+[81.344242] (-) TimerEvent: {}
+[81.445294] (-) TimerEvent: {}
+[81.546175] (-) TimerEvent: {}
+[81.647092] (-) TimerEvent: {}
+[81.747982] (-) TimerEvent: {}
+[81.848894] (-) TimerEvent: {}
+[81.949784] (-) TimerEvent: {}
+[82.050805] (-) TimerEvent: {}
+[82.151632] (-) TimerEvent: {}
+[82.252499] (-) TimerEvent: {}
+[82.353388] (-) TimerEvent: {}
+[82.454276] (-) TimerEvent: {}
+[82.555125] (-) TimerEvent: {}
+[82.655973] (-) TimerEvent: {}
+[82.756858] (-) TimerEvent: {}
+[82.857713] (-) TimerEvent: {}
+[82.958576] (-) TimerEvent: {}
+[83.059455] (-) TimerEvent: {}
+[83.160298] (-) TimerEvent: {}
+[83.261185] (-) TimerEvent: {}
+[83.362145] (-) TimerEvent: {}
+[83.462999] (-) TimerEvent: {}
+[83.563869] (-) TimerEvent: {}
+[83.664712] (-) TimerEvent: {}
+[83.765568] (-) TimerEvent: {}
+[83.866409] (-) TimerEvent: {}
+[83.967277] (-) TimerEvent: {}
+[84.068137] (-) TimerEvent: {}
+[84.168983] (-) TimerEvent: {}
+[84.269786] (-) TimerEvent: {}
+[84.370625] (-) TimerEvent: {}
+[84.471499] (-) TimerEvent: {}
+[84.572331] (-) TimerEvent: {}
+[84.673206] (-) TimerEvent: {}
+[84.774044] (-) TimerEvent: {}
+[84.874845] (-) TimerEvent: {}
+[84.975700] (-) TimerEvent: {}
+[85.076599] (-) TimerEvent: {}
+[85.177498] (-) TimerEvent: {}
+[85.278386] (-) TimerEvent: {}
+[85.379265] (-) TimerEvent: {}
+[85.480802] (-) TimerEvent: {}
+[85.581646] (-) TimerEvent: {}
+[85.682509] (-) TimerEvent: {}
+[85.783377] (-) TimerEvent: {}
+[85.884227] (-) TimerEvent: {}
+[85.985130] (-) TimerEvent: {}
+[86.086043] (-) TimerEvent: {}
+[86.187000] (-) TimerEvent: {}
+[86.287833] (-) TimerEvent: {}
+[86.388795] (-) TimerEvent: {}
+[86.489847] (-) TimerEvent: {}
+[86.590745] (-) TimerEvent: {}
+[86.691699] (-) TimerEvent: {}
+[86.792617] (-) TimerEvent: {}
+[86.893477] (-) TimerEvent: {}
+[86.994300] (-) TimerEvent: {}
+[87.095235] (-) TimerEvent: {}
+[87.196064] (-) TimerEvent: {}
+[87.296991] (-) TimerEvent: {}
+[87.397886] (-) TimerEvent: {}
+[87.498772] (-) TimerEvent: {}
+[87.599768] (-) TimerEvent: {}
+[87.700678] (-) TimerEvent: {}
+[87.801645] (-) TimerEvent: {}
+[87.902598] (-) TimerEvent: {}
+[88.003542] (-) TimerEvent: {}
+[88.104479] (-) TimerEvent: {}
+[88.205493] (-) TimerEvent: {}
+[88.306481] (-) TimerEvent: {}
+[88.407573] (-) TimerEvent: {}
+[88.508722] (-) TimerEvent: {}
+[88.609740] (-) TimerEvent: {}
+[88.710710] (-) TimerEvent: {}
+[88.811722] (-) TimerEvent: {}
+[88.912719] (-) TimerEvent: {}
+[89.013774] (-) TimerEvent: {}
+[89.114671] (-) TimerEvent: {}
+[89.215541] (-) TimerEvent: {}
+[89.316455] (-) TimerEvent: {}
+[89.417581] (-) TimerEvent: {}
+[89.518500] (-) TimerEvent: {}
+[89.619361] (-) TimerEvent: {}
+[89.720247] (-) TimerEvent: {}
+[89.821174] (-) TimerEvent: {}
+[89.922097] (-) TimerEvent: {}
+[90.023042] (-) TimerEvent: {}
+[90.123921] (-) TimerEvent: {}
+[90.224799] (-) TimerEvent: {}
+[90.325731] (-) TimerEvent: {}
+[90.426594] (-) TimerEvent: {}
+[90.527533] (-) TimerEvent: {}
+[90.628438] (-) TimerEvent: {}
+[90.729481] (-) TimerEvent: {}
+[90.830328] (-) TimerEvent: {}
+[90.931268] (-) TimerEvent: {}
+[91.032181] (-) TimerEvent: {}
+[91.133067] (-) TimerEvent: {}
+[91.233983] (-) TimerEvent: {}
+[91.335016] (-) TimerEvent: {}
+[91.436022] (-) TimerEvent: {}
+[91.536949] (-) TimerEvent: {}
+[91.637860] (-) TimerEvent: {}
+[91.738731] (-) TimerEvent: {}
+[91.839576] (-) TimerEvent: {}
+[91.940561] (-) TimerEvent: {}
+[92.041539] (-) TimerEvent: {}
+[92.142392] (-) TimerEvent: {}
+[92.243276] (-) TimerEvent: {}
+[92.344294] (-) TimerEvent: {}
+[92.445228] (-) TimerEvent: {}
+[92.546441] (-) TimerEvent: {}
+[92.647490] (-) TimerEvent: {}
+[92.748216] (-) TimerEvent: {}
+[92.849049] (-) TimerEvent: {}
+[92.949844] (-) TimerEvent: {}
+[93.050708] (-) TimerEvent: {}
+[93.151584] (-) TimerEvent: {}
+[93.252434] (-) TimerEvent: {}
+[93.353409] (-) TimerEvent: {}
+[93.454364] (-) TimerEvent: {}
+[93.555234] (-) TimerEvent: {}
+[93.656185] (-) TimerEvent: {}
+[94.381919] (-) TimerEvent: {}
+[94.482790] (-) TimerEvent: {}
+[94.583731] (-) TimerEvent: {}
+[94.684563] (-) TimerEvent: {}
+[94.785886] (-) TimerEvent: {}
+[94.887608] (-) TimerEvent: {}
+[94.988722] (-) TimerEvent: {}
+[95.090179] (-) TimerEvent: {}
+[95.192380] (-) TimerEvent: {}
+[95.293715] (-) TimerEvent: {}
+[95.395204] (-) TimerEvent: {}
+[95.496329] (-) TimerEvent: {}
+[95.597242] (-) TimerEvent: {}
+[95.698130] (-) TimerEvent: {}
+[95.798986] (-) TimerEvent: {}
+[95.899831] (-) TimerEvent: {}
+[96.000674] (-) TimerEvent: {}
+[96.101639] (-) TimerEvent: {}
+[96.202578] (-) TimerEvent: {}
+[96.303437] (-) TimerEvent: {}
+[96.404267] (-) TimerEvent: {}
+[96.505175] (-) TimerEvent: {}
+[96.606058] (-) TimerEvent: {}
+[96.706919] (-) TimerEvent: {}
+[96.807815] (-) TimerEvent: {}
+[96.908698] (-) TimerEvent: {}
+[97.009601] (-) TimerEvent: {}
+[97.110436] (-) TimerEvent: {}
+[97.211309] (-) TimerEvent: {}
+[97.312138] (-) TimerEvent: {}
+[97.412952] (-) TimerEvent: {}
+[97.513757] (-) TimerEvent: {}
+[97.614738] (-) TimerEvent: {}
+[97.716102] (-) TimerEvent: {}
+[97.816953] (-) TimerEvent: {}
+[97.917777] (-) TimerEvent: {}
+[98.018644] (-) TimerEvent: {}
+[98.119482] (-) TimerEvent: {}
+[98.220377] (-) TimerEvent: {}
+[98.321420] (-) TimerEvent: {}
+[98.422284] (-) TimerEvent: {}
+[98.523290] (-) TimerEvent: {}
+[98.624183] (-) TimerEvent: {}
+[98.725136] (-) TimerEvent: {}
+[98.825987] (-) TimerEvent: {}
+[98.926888] (-) TimerEvent: {}
+[99.027772] (-) TimerEvent: {}
+[99.128624] (-) TimerEvent: {}
+[99.229564] (-) TimerEvent: {}
+[99.330403] (-) TimerEvent: {}
+[99.431270] (-) TimerEvent: {}
+[99.532183] (-) TimerEvent: {}
+[99.633097] (-) TimerEvent: {}
+[99.733970] (-) TimerEvent: {}
+[99.834822] (-) TimerEvent: {}
+[99.935848] (-) TimerEvent: {}
+[100.036714] (-) TimerEvent: {}
+[100.137598] (-) TimerEvent: {}
+[100.238489] (-) TimerEvent: {}
+[100.339354] (-) TimerEvent: {}
+[100.440231] (-) TimerEvent: {}
+[100.541035] (-) TimerEvent: {}
+[100.641863] (-) TimerEvent: {}
+[100.742701] (-) TimerEvent: {}
+[100.843538] (-) TimerEvent: {}
+[100.944373] (-) TimerEvent: {}
+[101.045225] (-) TimerEvent: {}
+[101.146047] (-) TimerEvent: {}
+[101.246900] (-) TimerEvent: {}
+[101.347674] (-) TimerEvent: {}
+[101.448520] (-) TimerEvent: {}
+[101.549408] (-) TimerEvent: {}
+[101.650262] (-) TimerEvent: {}
+[101.751170] (-) TimerEvent: {}
+[101.852030] (-) TimerEvent: {}
+[101.952905] (-) TimerEvent: {}
+[102.053790] (-) TimerEvent: {}
+[102.154640] (-) TimerEvent: {}
+[102.255542] (-) TimerEvent: {}
+[102.356385] (-) TimerEvent: {}
+[102.457316] (-) TimerEvent: {}
+[102.558159] (-) TimerEvent: {}
+[102.658966] (-) TimerEvent: {}
+[102.759835] (-) TimerEvent: {}
+[102.860650] (-) TimerEvent: {}
+[102.961504] (-) TimerEvent: {}
+[103.062308] (-) TimerEvent: {}
+[103.163187] (-) TimerEvent: {}
+[103.264024] (-) TimerEvent: {}
+[103.364968] (-) TimerEvent: {}
+[103.465844] (-) TimerEvent: {}
+[103.566701] (-) TimerEvent: {}
+[103.667536] (-) TimerEvent: {}
+[103.768362] (-) TimerEvent: {}
+[103.869264] (-) TimerEvent: {}
+[103.970129] (-) TimerEvent: {}
+[104.071001] (-) TimerEvent: {}
+[104.171836] (-) TimerEvent: {}
+[104.272777] (-) TimerEvent: {}
+[104.373706] (-) TimerEvent: {}
+[104.474568] (-) TimerEvent: {}
+[104.575405] (-) TimerEvent: {}
+[104.676268] (-) TimerEvent: {}
+[104.777221] (-) TimerEvent: {}
+[104.878342] (-) TimerEvent: {}
+[104.979169] (-) TimerEvent: {}
+[105.080076] (-) TimerEvent: {}
+[105.180925] (-) TimerEvent: {}
+[105.281828] (-) TimerEvent: {}
+[105.382658] (-) TimerEvent: {}
+[105.483531] (-) TimerEvent: {}
+[105.584390] (-) TimerEvent: {}
+[105.685278] (-) TimerEvent: {}
+[105.786100] (-) TimerEvent: {}
+[105.886962] (-) TimerEvent: {}
+[105.987823] (-) TimerEvent: {}
+[106.088765] (-) TimerEvent: {}
+[106.189582] (-) TimerEvent: {}
+[106.290405] (-) TimerEvent: {}
+[106.391239] (-) TimerEvent: {}
+[106.492085] (-) TimerEvent: {}
+[106.592943] (-) TimerEvent: {}
+[106.693808] (-) TimerEvent: {}
+[106.794650] (-) TimerEvent: {}
+[106.895446] (-) TimerEvent: {}
+[106.996273] (-) TimerEvent: {}
+[107.097199] (-) TimerEvent: {}
+[107.198056] (-) TimerEvent: {}
+[107.298899] (-) TimerEvent: {}
+[107.399752] (-) TimerEvent: {}
+[107.500581] (-) TimerEvent: {}
+[107.601480] (-) TimerEvent: {}
+[107.702332] (-) TimerEvent: {}
+[107.803149] (-) TimerEvent: {}
+[107.904006] (-) TimerEvent: {}
+[108.004914] (-) TimerEvent: {}
+[108.105760] (-) TimerEvent: {}
+[108.206605] (-) TimerEvent: {}
+[108.307453] (-) TimerEvent: {}
+[108.408316] (-) TimerEvent: {}
+[108.509161] (-) TimerEvent: {}
+[108.609992] (-) TimerEvent: {}
+[108.710853] (-) TimerEvent: {}
+[108.811705] (-) TimerEvent: {}
+[108.912540] (-) TimerEvent: {}
+[109.013438] (-) TimerEvent: {}
+[109.114291] (-) TimerEvent: {}
+[109.215146] (-) TimerEvent: {}
+[109.316004] (-) TimerEvent: {}
+[109.416914] (-) TimerEvent: {}
+[109.517727] (-) TimerEvent: {}
+[109.618586] (-) TimerEvent: {}
+[109.719461] (-) TimerEvent: {}
+[109.820302] (-) TimerEvent: {}
+[109.921594] (-) TimerEvent: {}
+[110.022438] (-) TimerEvent: {}
+[110.123292] (-) TimerEvent: {}
+[110.224617] (-) TimerEvent: {}
+[110.325646] (-) TimerEvent: {}
+[110.426497] (-) TimerEvent: {}
+[110.527222] (-) TimerEvent: {}
+[110.627992] (-) TimerEvent: {}
+[110.728759] (-) TimerEvent: {}
+[110.829520] (-) TimerEvent: {}
+[110.930271] (-) TimerEvent: {}
+[111.031026] (-) TimerEvent: {}
+[111.131816] (-) TimerEvent: {}
+[111.232540] (-) TimerEvent: {}
+[111.333293] (-) TimerEvent: {}
+[111.434028] (-) TimerEvent: {}
+[111.534763] (-) TimerEvent: {}
+[111.635517] (-) TimerEvent: {}
+[111.736239] (-) TimerEvent: {}
+[111.837011] (-) TimerEvent: {}
+[111.937753] (-) TimerEvent: {}
+[112.038480] (-) TimerEvent: {}
+[112.139311] (-) TimerEvent: {}
+[112.240332] (-) TimerEvent: {}
+[112.341659] (-) TimerEvent: {}
+[112.443027] (-) TimerEvent: {}
+[112.544211] (-) TimerEvent: {}
+[112.645786] (-) TimerEvent: {}
+[112.747220] (-) TimerEvent: {}
+[112.848944] (-) TimerEvent: {}
+[112.950387] (-) TimerEvent: {}
+[113.052031] (-) TimerEvent: {}
+[113.154305] (-) TimerEvent: {}
+[113.258783] (-) TimerEvent: {}
+[113.361286] (-) TimerEvent: {}
+[113.462851] (-) TimerEvent: {}
+[113.564548] (-) TimerEvent: {}
+[113.666304] (-) TimerEvent: {}
+[113.768277] (-) TimerEvent: {}
+[113.870794] (-) TimerEvent: {}
+[113.972615] (-) TimerEvent: {}
+[114.074674] (-) TimerEvent: {}
+[114.103386] (lilac_fundamentals) StdoutLine: {'line': b'[ 81%] \x1b[32m\x1b[1mLinking CXX executable polar\x1b[0m\n'}
+[114.174877] (-) TimerEvent: {}
+[114.275923] (-) TimerEvent: {}
+[114.377124] (-) TimerEvent: {}
+[114.478214] (-) TimerEvent: {}
+[114.579239] (-) TimerEvent: {}
+[114.680218] (-) TimerEvent: {}
+[114.781346] (-) TimerEvent: {}
+[114.882326] (-) TimerEvent: {}
+[114.983563] (-) TimerEvent: {}
+[115.085144] (-) TimerEvent: {}
+[115.186842] (-) TimerEvent: {}
+[115.288217] (-) TimerEvent: {}
+[115.390387] (-) TimerEvent: {}
+[115.494247] (-) TimerEvent: {}
+[115.595679] (-) TimerEvent: {}
+[115.697000] (-) TimerEvent: {}
+[115.798027] (-) TimerEvent: {}
+[115.899130] (-) TimerEvent: {}
+[116.000123] (-) TimerEvent: {}
+[116.101169] (-) TimerEvent: {}
+[116.202136] (-) TimerEvent: {}
+[116.303906] (-) TimerEvent: {}
+[116.403385] (lilac_fundamentals) StdoutLine: {'line': b'[ 86%] \x1b[32m\x1b[1mLinking CXX executable backup\x1b[0m\n'}
+[116.404453] (-) TimerEvent: {}
+[116.505323] (-) TimerEvent: {}
+[116.606927] (-) TimerEvent: {}
+[116.708053] (-) TimerEvent: {}
+[116.809929] (-) TimerEvent: {}
+[116.911923] (-) TimerEvent: {}
+[117.014368] (-) TimerEvent: {}
+[117.114134] (lilac_fundamentals) StderrLine: {'line': b'gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.\n'}
+[117.115199] (-) TimerEvent: {}
+[117.162862] (lilac_fundamentals) StdoutLine: {'line': b'[ 86%] Built target polar\n'}
+[117.215628] (-) TimerEvent: {}
+[117.317070] (-) TimerEvent: {}
+[117.418236] (-) TimerEvent: {}
+[117.519171] (-) TimerEvent: {}
+[117.620071] (-) TimerEvent: {}
+[117.721095] (-) TimerEvent: {}
+[117.822176] (-) TimerEvent: {}
+[117.923017] (-) TimerEvent: {}
+[118.023813] (-) TimerEvent: {}
+[118.124466] (-) TimerEvent: {}
+[118.225173] (-) TimerEvent: {}
+[118.325826] (-) TimerEvent: {}
+[118.426617] (-) TimerEvent: {}
+[118.527647] (-) TimerEvent: {}
+[118.628329] (-) TimerEvent: {}
+[118.729045] (-) TimerEvent: {}
+[118.830059] (-) TimerEvent: {}
+[118.930852] (-) TimerEvent: {}
+[119.031535] (-) TimerEvent: {}
+[119.127081] (lilac_fundamentals) StderrLine: {'line': b'gmake[2]: warning:  Clock skew detected.  Your build may be incomplete.\n'}
+[119.131671] (-) TimerEvent: {}
+[119.165884] (lilac_fundamentals) StdoutLine: {'line': b'[ 86%] Built target backup\n'}
+[119.170167] (lilac_fundamentals) StderrLine: {'line': b'gmake: *** [Makefile:146: all] Error 2\n'}
+[119.177580] (lilac_fundamentals) CommandEnded: {'returncode': 2}
+[119.231865] (-) TimerEvent: {}
+[119.238207] (lilac_fundamentals) JobEnded: {'identifier': 'lilac_fundamentals', 'rc': 2}
+[119.249936] (-) EventReactorShutdown: {}

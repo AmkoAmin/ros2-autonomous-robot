@@ -1,0 +1,8 @@
+source;share/lilac_fundamentals/hook/cmake_prefix_path.ps1
+source;share/lilac_fundamentals/hook/cmake_prefix_path.dsv
+source;share/lilac_fundamentals/hook/cmake_prefix_path.sh
+source;share/lilac_fundamentals/local_setup.bash
+source;share/lilac_fundamentals/local_setup.dsv
+source;share/lilac_fundamentals/local_setup.ps1
+source;share/lilac_fundamentals/local_setup.sh
+source;share/lilac_fundamentals/local_setup.zsh

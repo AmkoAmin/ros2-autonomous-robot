@@ -1,0 +1,4 @@
+source;share/lilac_fundamentals/local_setup.bash
+source;share/lilac_fundamentals/local_setup.dsv
+source;share/lilac_fundamentals/local_setup.sh
+source;share/lilac_fundamentals/local_setup.zsh
