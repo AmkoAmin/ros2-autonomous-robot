@@ -78,43 +78,10 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 			alignToGrid(alpha_rad);
 
 			if (hasBothAxes(result.field)) {
-				if (result.field.corners.empty()) {
-					RCLCPP_WARN(
-						this->get_logger(),
-						"both axes detected but no corners — skipping centering");
-				} else {
-					// Find nearest corner to robot center.
-					double min_corner_dist = std::numeric_limits<double>::max();
-					wall_detection::Point2D nearest_corner;
-					std::size_t ci;
-					for (ci = 0; ci < result.field.corners.size(); ++ci) {
-						const double dx =
-							result.field.corners[ci].x - current_position_.x;
-						const double dy =
-							result.field.corners[ci].y - current_position_.y;
-						const double d = std::hypot(dx, dy);
-						if (d < min_corner_dist) {
-							min_corner_dist = d;
-							nearest_corner = result.field.corners[ci];
-						}
-					}
-
-					// Cell center is sqrt(0.8²+0.8²)/2 from the nearest corner
-					// in the direction of the robot.
-					const double dx = current_position_.x - nearest_corner.x;
-					const double dy = current_position_.y - nearest_corner.y;
-					const double dist = std::hypot(dx, dy);
-					const double cell_diag =
-						std::sqrt(0.8 * 0.8 + 0.8 * 0.8) / 2.0;
-
-					const double target_x =
-						nearest_corner.x + (dx / dist) * cell_diag;
-					const double target_y =
-						nearest_corner.y + (dy / dist) * cell_diag;
-
-					driveToPoint(target_x, target_y);
-					alignToGrid(alpha_rad);
-				}
+				driveToPoint(
+					result.field.center.x,
+					result.field.center.y);
+				alignToGrid(alpha_rad);
 			} else {
 				const bool has_y =
 					result.field.walls[0] || result.field.walls[2];
