@@ -54,7 +54,7 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 
 			all_points_.clear();
 
-			RCLCPP_INFO(this->get_logger(), "waiting for first scan");
+			RCLCPP_INFO(this->get_logger(), "waiting for scan");
 			const sensor_msgs::msg::LaserScan first_scan = waitForScan();
 
 			const std::vector<ScanPoint> first_scan_points =
@@ -64,19 +64,6 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 				first_scan_points,
 				current_position_,
 				degreesToRadians(0.0));
-
-			turnDegrees(180.0);
-
-			RCLCPP_INFO(this->get_logger(), "waiting for second scan");
-			const sensor_msgs::msg::LaserScan second_scan = waitForScan();
-
-			const std::vector<ScanPoint> second_scan_points =
-				cutScan(convertScanToScanPoints(second_scan));
-
-			appendGlobalPoints(
-				second_scan_points,
-				current_position_,
-				degreesToRadians(-30.0));
 
 			const wall_detection::FieldDetectionResult result =
 				wall_detection::detectFieldFromPoints(all_points_);
@@ -110,11 +97,11 @@ class MeasureTurnMeasureNode : public rclcpp::Node
 				publishVisualization(
 					all_points_,
 					result.selected_clusters,
-					second_scan.header.frame_id);
+					first_scan.header.frame_id);
 
 				publishFieldVisualization(
 					result.field,
-					second_scan.header.frame_id);
+					first_scan.header.frame_id);
 
 				rclcpp::spin_some(shared_from_this());
 				rclcpp::sleep_for(std::chrono::milliseconds(500));
