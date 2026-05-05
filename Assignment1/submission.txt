@@ -1,0 +1,35 @@
+
+1.4 - Perfect Square
+a) After driving one full square, no visible offset could be measured between the starting and final position. In this instance, the robot drove and turned at 3.0 radians/sec.
+b) After driving the square five times, the robot ended up approximately 8 cm behind the starting position. The alignment was also slightly off, though not precisely measurable.
+c) For the encoder-based solution, we experimented with several approaches, both imperative and object-oriented. Even with encoders alone, we encountered a number of issues. First, the encoder readings during turns were inconsistent: when turning by applying equal but opposite speeds to each wheel, the encoder values should ideally be equal in magnitude. However, the wheel spinning backwards consistently reported values that were off by a few radians, making it difficult to detect and correct wheel slip during turns. Second, the sensor callback introduced a noticeable delay between encoder updates, which frequently caused overshoots when checking whether the target value had been reached. This led to significant inconsistency between runs, even when executing the same program.
+d) Given that both the sensor-free and encoder-based approaches struggle with accuracy and consistency, navigating a maze reliably using either method alone seems infeasible and could lead to issues such as collisions with walls. Integrating laser data would likely be necessary, as it provides direct environmental feedback. Another concern is positional drift: if the robot's estimated position diverges from its actual position over time, it may become effectively lost in the maze, believing it has traveled a different distance than it actually has.
+
+1.5 - Aligning to the Grid
+b) For the grid alignment task, we implemented a multi-phase wall detection and alignment system based on the Hough transform.
+Phase 1 - Wall Detection with Rotation: Laser scan points are first converted into Cartesian coordinates, after which a Hough transform is applied to detect straight lines in the point cloud. Detected line candidates are then clustered by angle and distance similarity, with two-stage filtering applied (perpendicular distance ≤ 6 cm and longitudinal projection margin ≤ 5 cm) to remove spurious detections. If no wall is found in the current direction, the robot rotates 90° and retries, up to a maximum of four attempts.
+Phase 1.5 - Orthogonal Interference Elimination: To suppress false detections caused by orthogonal walls interfering with the primary wall, we apply an end-point clipping strategy. After identifying the best wall cluster, the first and last 10% of points where orthogonal interference is strongest are discarded. A Principal Component Analysis (PCA) algorithm then fits a clean line to the remaining points, yielding a more robust wall representation.
+Phase 2 - Wall Alignment: The robot rotates to align itself parallel to the fitted wall, snapping to the nearest 90° orientation.
+Phase 3 - Distance Adjustment: The robot measures its distance to the wall and drives forward or backward to reach a target distance of 0.28 m, corresponding to the center of a 0.8 m grid cell while accounting for a 0.12 m sensor offset.
+Phase 3.5 - Validation Loop and 90° Turn: A validation step checks whether a wall exists within 30 cm directly in front of the sensor. If no wall is detected, the robot rotates 90° and restarts from Phase 1. This loop runs for a maximum of four attempts to ensure the robot is oriented toward a real wall before proceeding.
+Phase 4 - Forward Motion to Side Wall: After the validation step and 90° turn, the robot advances in precise 0.5 m increments until it detects the perpendicular side wall or reaches a maximum travel distance of 5.0 m.
+Phase 5 - Cell Centering via Modulo Arithmetic: Once the side wall is detected, the robot reverses the full distance traveled in Phase 4. It then computes its position within the 0.8 m cell using: modulo_value = fmod(driven + corrected_measurement, 0.8) , and derives the required correction as desired_move = modulo_value – 0.4, driving that remaining distance to reach the cell center.
+Summary: The final solution combines Hough-based wall detection, PCA-based orthogonal interference elimination, a multi-attempt validation loop for robustness, and time-based motion control with encoder correction to achieve fully autonomous grid cell alignment.
+
+
+1.3 Wanderer
+1.4 Perfect Square
+1.5 Grid Alignment
+Finn Watermann
+5%
+10%
+50%
+Amin Skenderi
+75%
+10%
+40%
+Paula Muffert
+10%
+80%
+10%
+
