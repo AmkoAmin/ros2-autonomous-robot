@@ -2,7 +2,7 @@
 #include <cstdlib>
 #include "create_fundamentals/srv/diff_drive.hpp"
 #include "create_fundamentals/msg/sensor_packet.hpp"
-#include "lilac_fundamentlas/srv/execute_plan.hpp"
+#include "lilac_fundamentals/srv/execute_plan.hpp"
 
 // Wheel properties
 const double wheel_radius = 0.0326;
@@ -31,56 +31,57 @@ public:
     }
 
 private:
-    rclcpp::Cliennt<DiffDrive>::SharedPtr diff_drive_client_;
+    rclcpp::Client<DiffDrive>::SharedPtr diff_drive_client_;
     rclcpp::Service<ExecutePlan>::SharedPtr execute_plan_service_;
 
     void drive(double left, double right) {
         auto request = std::make_shared<DiffDrive::Request>();
         request->left  = left;
         request->right = right;
-        client->async_send_request(request);
+        diff_drive_client_->async_send_request(request);
     }
 
     void driveStraight() {
         RCLCPP_INFO(rclcpp::get_logger("square"), "Driving one meter...");
-        drive(client, driving_speed, driving_speed);
+        drive(driving_speed, driving_speed);
         rclcpp::sleep_for(std::chrono::milliseconds(static_cast<int>((driving_time) * 1000)));
-        drive(client, 0.0, 0.0);
+        drive(0.0, 0.0);
         rclcpp::sleep_for(std::chrono::milliseconds(500));
     }
 
     void turn(double direction, double amount) {
         RCLCPP_INFO(rclcpp::get_logger("square"), "Turning 90 degrees left...");
-        drive(client, (direction) * -turn_speed, (direction) * turn_speed);
+        drive((direction) * -turn_speed, (direction) * turn_speed);
         rclcpp::sleep_for(std::chrono::milliseconds(static_cast<int>(amount * turn_time * 1000)));
-        drive(client, 0.0, 0.0);
+        drive(0.0, 0.0);
         rclcpp::sleep_for(std::chrono::milliseconds(500));
     }
 
-    void execute_plan_callback(const std::shared_ptr<lilac_fundamentals::srv::ExecutePlan::Request> request, std::shared_ptr<lilac_fundamentals::srv::ExecutePlan::Response response) {
-        for (int action : request->plan) {
-            if (action == ExecutePlan::Request::RIGHT) {
-                RCLCPP_INFO(this->get_logger(), "Action: RIGHT");
-                turn(-1, 1);
-                driveStraight();
-                turn(1, 1);
-            } else if (action == ExecutePlan::Request::LEFT) {
-                RCLCPP_INFO(this->get_logger(), "Action: LEFT");
-                turn(1, 1);
-                driveStraight();
-                turn(-1, 1);
-            } else if (action == ExecutePlan::Request::DOWN) {
-                RCLCPP_INFO(this->get_logger(), "Action: DOWN");
-                turn(1, 2);
-                driveStraight();
-                turn(1, 2);
-            } else if (action == ExecutePlan::Request::UP) {
-                RCLCPP_INFO(this->get_logger(), "Action: UP");
-                driveStraight();
-            }
+    void turnsToDo(int target_direction) {
+        int turns_needed = (target_direction - current_direction_+ 4) % 4;
+
+        if (turns_needed == 1) {
+            turn(1, 1);
+        } else if (turns_needed == 2) {
+            turn(1, 2);
+        } else if (turns_needed == 3) {
+            turn(-1, 1);
         }
+
+        current_direction_ = target_direction;
+    }
+
+    void execute_plan_callback(const std::shared_ptr<lilac_fundamentals::srv::ExecutePlan::Request> request, std::shared_ptr<lilac_fundamentals::srv::ExecutePlan::Response> response) {
+        RCLCPP_INFO(this->get_logger(), "Starting plan, current_direction_ = %d", current_direction_);
+        for (int action : request->plan) {
+            RCLCPP_INFO(this->get_logger(), "Action: %d, turns needed: %d", action, (action - current_direction_ + 4) % 4);
+            turnsToDo(action);
+            driveStraight();
+        }
+        current_direction_ = 1;
         response->success = true;
     }
+    int current_direction_ = 1;
 };
 
 int main(int argc, char **argv) {
