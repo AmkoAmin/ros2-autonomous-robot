@@ -20,13 +20,15 @@ public:
         declare_parameter("wheel_base", 0.264);
         declare_parameter("radius_error_correction", 0.002);
 
-        declare_parameter("short_wheel_ratio", 0.5);
-        declare_parameter("short_time_speed_ratio", 27.0);
+        declare_parameter("turn_speed", 6.0);
+        declare_parameter("turn_time_factor", 0.968);
 
-        declare_parameter("straight_time_speed_ratio", 26.0);
-        declare_parameter("half_straight_time_speed_ratio", 13.0);
+        declare_parameter("short_wheel_ratio", 0.51);
+        declare_parameter("short_time_speed_ratio", 26.8);
 
-        declare_parameter("turn_speed", 3.0);
+        declare_parameter("straight_time_speed_ratio", 26.3);
+        declare_parameter("half_straight_time_speed_ratio", 13.15);
+
         declare_parameter("pause_after_plan", 0.2);
 
         client_ = create_client<DiffDrive>("diff_drive");
@@ -186,7 +188,7 @@ private:
 
     void turnInPlace180(double direction) {
         double turn_speed = getDouble("turn_speed");
-        double duration = turn180Time();
+        double duration = turn180Time() * getDouble("turn_time_factor");
 
         RCLCPP_INFO(
             get_logger(),
@@ -197,6 +199,37 @@ private:
         );
 
         drive(-direction * turn_speed, direction * turn_speed);
+        sleepSeconds(duration);
+    }
+
+    void turnInPlace90(int turn_direction) {
+        double turn_speed = getDouble("turn_speed");
+        double duration = (turn180Time() / 2.0) * getDouble("turn_time_factor");
+
+        double left_speed = 0.0;
+        double right_speed = 0.0;
+
+        if (turn_direction == 1) {
+            left_speed = -turn_speed;
+            right_speed = turn_speed;
+        } else if (turn_direction == 0) {
+            left_speed = turn_speed;
+            right_speed = -turn_speed;
+        } else {
+            RCLCPP_ERROR(get_logger(), "Invalid turn direction for 90 degree turn");
+            return;
+        }
+
+        RCLCPP_INFO(
+            get_logger(),
+            "Turn in place 90: left=%f right=%f duration=%f turn_direction=%d",
+            left_speed,
+            right_speed,
+            duration,
+            turn_direction
+        );
+
+        drive(left_speed, right_speed);
         sleepSeconds(duration);
     }
 
@@ -229,6 +262,31 @@ private:
             RCLCPP_INFO(get_logger(), "Finishing with straight half to reach center");
             driveStraightHalf(speed);
         }
+    }
+
+    void alignToFirstDirection(int first_direction) {
+        if (first_direction == current_direction_) {
+            RCLCPP_INFO(get_logger(), "Initial alignment: already correct");
+            return;
+        }
+
+        if (isUTurn(current_direction_, first_direction)) {
+            RCLCPP_INFO(get_logger(), "Initial alignment: 180 degree turn");
+            turnInPlace180(1.0);
+            current_direction_ = first_direction;
+            return;
+        }
+
+        int turn_direction = turnDirection(current_direction_, first_direction);
+
+        RCLCPP_INFO(
+            get_logger(),
+            "Initial alignment: 90 degree turn, turn_direction=%d",
+            turn_direction
+        );
+
+        turnInPlace90(turn_direction);
+        current_direction_ = first_direction;
     }
 
     void runPlan() {
@@ -265,7 +323,9 @@ private:
             return;
         }
 
-        RCLCPP_INFO(get_logger(), "Starting smooth trajectory with lookahead");
+        RCLCPP_INFO(get_logger(), "Starting smooth trajectory with initial alignment");
+
+        alignToFirstDirection(plan[0]);
 
         for (size_t i = 0; i < plan.size(); ++i) {
             int target_direction = plan[i];
