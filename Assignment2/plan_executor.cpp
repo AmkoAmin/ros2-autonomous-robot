@@ -75,20 +75,29 @@ private:
             if (isPathClear()) {
                 driveStraight();
                 state_ = State::IDLE;
+                RCLCPP_INFO(this->get_logger(), "Driving one cell!");
             } else {
                 plan_received_ = false;
-                pending_response_->success = false;
+                if (pending_response_) {
+                    pending_response_->success = false;
+                    
+                }
                 state_ = State::END;
+                RCLCPP_INFO(this->get_logger(), "Plan is blocked. Stopping!");
             }
         } else if (state_ == State::IDLE && plan_index_ < current_plan_.size()){
             turnsToDo(current_plan_[plan_index_]);
             plan_index_++;
             scan_received_ = false;
             state_ = State::WAITING_SCAN;
-        } else if (plan_index_ >= current_plan_.size() || state_ == State::IDLE){
+            RCLCPP_INFO(this->get_logger(), "Now its turning time!");
+        } else if (plan_index_ >= current_plan_.size() && state_ == State::IDLE){
             plan_received_ = false;
-            pending_response_->success = true;
+            if (pending_response_) {
+                pending_response_->success = true;
+            }
             state_ = State::END;
+            RCLCPP_INFO(this->get_logger(), "Finished Plan!");
         }
     }
 
@@ -98,13 +107,13 @@ private:
             response->success = false;
             return;
         }
-        RCLCPP_INFO(this->get_logger(), "Plan received with %zu actions", request->plan.size());
+        RCLCPP_INFO(this->get_logger(), "Plan received with %zu actions. Current response: %d", request->plan.size(), response->success);
         current_plan_ = request->plan;
         plan_received_ = true;
         pending_response_ = response;
         plan_index_ = 0;
         state_ = State::IDLE;
-        // response->success = true; 
+        // response->success = true; pending_response_
     }
 
     // void execute_plan_callback(const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
