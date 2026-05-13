@@ -25,6 +25,8 @@ const double turn_time = (wheel_base * (M_PI / 2)) / ((turn_speed * 2.0) * (whee
 using DiffDrive = create_fundamentals::srv::DiffDrive;
 using ExecutePlan = lilac_fundamentals::srv::ExecutePlan;
 
+enum class State { IDLE, WAITING_SCAN, END };
+
 class PlanExecutor: public rclcpp::Node {
 public:
     PlanExecutor() : Node("plan_executor"){
@@ -56,56 +58,82 @@ private:
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr laser_sub_;
     sensor_msgs::msg::LaserScan latest_scan_;
     bool scan_received_ = false;
+    State state_ = State::END;
 
-    // bool plan_received_ = false;
+    bool plan_received_ = false;
     // bool plan_success_ = true;
-    // std::vector<int32_t> current_plan_;
+    std::shared_ptr<ExecutePlan::Response> pending_response_;
+    std::vector<int32_t> current_plan_;
+    int plan_index_ = 0;
     int current_direction_ = 1;
 
     void laser_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg) {
         latest_scan_ = *msg;
         scan_received_ = true;
+
+        if (state_ == State::WAITING_SCAN) {
+            if (isPathClear()) {
+                driveStraight();
+                state_ = State::IDLE;
+            } else {
+                plan_received_ = false;
+                pending_response_->success = false;
+                state_ = State::END;
+            }
+        } else if (state_ == State::IDLE && plan_index_ < current_plan_.size()){
+            turnsToDo(current_plan_[plan_index_]);
+            plan_index_++;
+            scan_received_ = false;
+            state_ = State::WAITING_SCAN;
+        } else if (plan_index_ >= current_plan_.size() || state_ == State::IDLE){
+            plan_received_ = false;
+            pending_response_->success = true;
+            state_ = State::END;
+        }
+    }
+
+    void execute_plan_callback(const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
+        if (plan_received_) {
+            RCLCPP_WARN(this->get_logger(), "Already executing a plan, ignoring.");
+            response->success = false;
+            return;
+        }
+        RCLCPP_INFO(this->get_logger(), "Plan received with %zu actions", request->plan.size());
+        current_plan_ = request->plan;
+        plan_received_ = true;
+        pending_response_ = response;
+        plan_index_ = 0;
+        state_ = State::IDLE;
+        // response->success = true; 
     }
 
     // void execute_plan_callback(const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
-    //     if (plan_received_) {
-    //         RCLCPP_WARN(this->get_logger(), "Already executing a plan, ignoring.");
-    //         response->success = false;
-    //         return;
+    //     RCLCPP_INFO(this->get_logger(), "Starting plan, current_direction_ = %d", current_direction_);
+
+    //     for (int action : request->plan) {
+    //         RCLCPP_INFO(this->get_logger(), "Action: %d, turns needed: %d", action, (action - current_direction_ + 4) % 4);
+    //         turnsToDo(action);
+
+    //         scan_received_ = false;
+    //         while(!scan_received_ && rclcpp::ok()) {
+    //             rclcpp::spin_some(this->shared_from_this());
+    //             rclcpp::sleep_for(std::chrono::milliseconds(10));
+    //         }
+
+    //         if (isPathClear()) {
+    //             driveStraight();
+    //         } else {
+    //             RCLCPP_INFO(this->get_logger(), "Path is blocked, stopping plan.");
+    //             // plan_received_ = false;
+    //             response->success = false;
+    //             // current_direction_ = 1;
+    //             return;
+    //         }
     //     }
-    //     RCLCPP_INFO(this->get_logger(), "Plan received with %zu actions", request->plan.size());
-    //     current_plan_ = request->plan;
-    //     plan_received_ = true;
-    //     response->success = true; 
+    //     // current_direction_ = 1;
+    //     // plan_received_ = false;
+    //     response->success = true;
     // }
-
-    void execute_plan_callback(const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
-        RCLCPP_INFO(this->get_logger(), "Starting plan, current_direction_ = %d", current_direction_);
-
-        for (int action : request->plan) {
-            RCLCPP_INFO(this->get_logger(), "Action: %d, turns needed: %d", action, (action - current_direction_ + 4) % 4);
-            turnsToDo(action);
-
-            scan_received_ = false;
-            while(!scan_received_ && rclcpp::ok()) {
-                rclcpp::spin_some(this->shared_from_this());
-                rclcpp::sleep_for(std::chrono::milliseconds(10));
-            }
-
-            if (isPathClear()) {
-                driveStraight();
-            } else {
-                RCLCPP_INFO(this->get_logger(), "Path is blocked, stopping plan.");
-                // plan_received_ = false;
-                response->success = false;
-                // current_direction_ = 1;
-                return;
-            }
-        }
-        // current_direction_ = 1;
-        // plan_received_ = false;
-        response->success = true;
-    }
 
     bool isPathClear() {
         if (!scan_received_) {
