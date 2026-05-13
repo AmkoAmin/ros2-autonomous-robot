@@ -35,19 +35,76 @@ public:
         laser_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>("scan_filtered", 1, std::bind(&PlanExecutor::laser_callback, this, std::placeholders::_1));
     }
 
-    void run() {
-        while (rclcpp::ok()) {
-            rclcpp::spin_some(this->shared_from_this());
-        }
-    }
+    // void run() {
+    //     while(rclcpp::ok() && !diff_drive_client_->wait_for_service(std::chrono::seconds(1))) {
+    //         RCLCPP_INFO(this->get_logger(), "Waiting for diff_drive service...");
+    //     }
+
+    //     rclcpp::Rate rate(10);
+    //     while (rclcpp::ok()) {
+    //         rclcpp::spin_some(this->shared_from_this());
+    //         if (plan_receiced_) {
+    //             executePlan();
+    //         }
+    //         rate.sleep();
+    //     }
+    // }
 
 private:
     rclcpp::Client<DiffDrive>::SharedPtr diff_drive_client_;
     rclcpp::Service<ExecutePlan>::SharedPtr execute_plan_service_;
+    rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr laser_sub_;
+    sensor_msgs::msg::LaserScan latest_scan_;
+    bool scan_received_ = false;
+
+    // bool plan_received_ = false;
+    // bool plan_success_ = true;
+    // std::vector<int32_t> current_plan_;
+    int current_direction_ = 1;
 
     void laser_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg) {
         latest_scan_ = *msg;
         scan_received_ = true;
+    }
+
+    // void execute_plan_callback(const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
+    //     if (plan_received_) {
+    //         RCLCPP_WARN(this->get_logger(), "Already executing a plan, ignoring.");
+    //         response->success = false;
+    //         return;
+    //     }
+    //     RCLCPP_INFO(this->get_logger(), "Plan received with %zu actions", request->plan.size());
+    //     current_plan_ = request->plan;
+    //     plan_received_ = true;
+    //     response->success = true; 
+    // }
+
+    void execute_plan_callback(const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
+        RCLCPP_INFO(this->get_logger(), "Starting plan, current_direction_ = %d", current_direction_);
+
+        for (int action : request->plan) {
+            RCLCPP_INFO(this->get_logger(), "Action: %d, turns needed: %d", action, (action - current_direction_ + 4) % 4);
+            turnsToDo(action);
+
+            scan_received_ = false;
+            while(!scan_received_ && rclcpp::ok()) {
+                rclcpp::spin_some(this->shared_from_this());
+                rclcpp::sleep_for(std::chrono::milliseconds(10));
+            }
+
+            if (isPathClear()) {
+                driveStraight();
+            } else {
+                RCLCPP_INFO(this->get_logger(), "Path is blocked, stopping plan.");
+                // plan_received_ = false;
+                response->success = false;
+                // current_direction_ = 1;
+                return;
+            }
+        }
+        // current_direction_ = 1;
+        // plan_received_ = false;
+        response->success = true;
     }
 
     bool isPathClear() {
@@ -58,7 +115,7 @@ private:
 
         int total = static_cast<int>(latest_scan_.ranges.size());
         int center = static_cast<int>(std::round(-latest_scan_.angle_min / latest_scan_.angle_increment));
-        const float HALF_FOV = 45.0f * static_cast<float>(M_PI) / 180.0f;
+        const float HALF_FOV = 20.0f * static_cast<float>(M_PI) / 180.0f;
         int window = static_cast<int>(std::round(HALF_FOV / latest_scan_.angle_increment));
 
         float min_dist = std::numeric_limits<float>::infinity();
@@ -114,35 +171,13 @@ private:
 
         current_direction_ = target_direction;
     }
-
-    void execute_plan_callback(const std::shared_ptr<lilac_fundamentals::srv::ExecutePlan::Request> request, std::shared_ptr<lilac_fundamentals::srv::ExecutePlan::Response> response) {
-        RCLCPP_INFO(this->get_logger(), "Starting plan, current_direction_ = %d", current_direction_);
-        for (int action : request->plan) {
-            RCLCPP_INFO(this->get_logger(), "Action: %d, turns needed: %d", action, (action - current_direction_ + 4) % 4);
-            turnsToDo(action);
-            if(isPathClear()) {
-                driveStraight();
-            } else {
-                RCLCPP_INFO(this->get_logger(), "Path is blocked, stopping plan.");
-                response->success = false;
-                // current_direction_ = 1;
-                return;
-            }
-        }
-        current_direction_ = 1;
-        response->success = true;
-    }
-    int current_direction_ = 1;
-
-    rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr laser_sub_;
-    sensor_msgs::msg::LaserScan latest_scan_;
-    bool scan_received_ = false;
 };
 
 int main(int argc, char **argv) {
     rclcpp::init(argc, argv);
-    auto node = std::make_shared<PlanExecutor>();
-    node->run();
+    // auto node = std::make_shared<PlanExecutor>();
+    // node->run();
+    rclcpp::spin(std::make_shared<PlanExecutor>());
     rclcpp::shutdown();
     return 0;
 }
