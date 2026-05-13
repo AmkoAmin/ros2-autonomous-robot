@@ -175,86 +175,22 @@ public:
 
 		alignToWall(fitted_cluster_.theta_deg * M_PI / 180.0);
 
-		RCLCPP_INFO(get_logger(), "[Phase 3] adjusting distance to wall (using fitted line)...");
+		RCLCPP_INFO(get_logger(), "settling before first scan...");
+		rclcpp::sleep_for(std::chrono::milliseconds(1000));
+		waitForScan();  // discard one potentially stale scan
 
-		static constexpr double sensor_offset = 0.12;
-		static constexpr double target_dist   = 0.40 - sensor_offset;
-		static constexpr double max_wall_dist = 1.5;
+		RCLCPP_INFO(get_logger(), "[Phase 4/5 #1] modulo centering on first axis...");
+		runScanAndCenter(1);
 
-		const double wall_dist = getWallDistance();
-		if (!std::isfinite(wall_dist) || wall_dist > max_wall_dist) {
-			RCLCPP_WARN(get_logger(), "[Phase 3] no wall in front — skipping");
-		} else {
-			const double delta = wall_dist - target_dist;
-			RCLCPP_INFO(get_logger(), "[Phase 3] wall at %.3f m — driving %.3f m", wall_dist, delta);
-			driveDistance(delta);
-		}
-
-		RCLCPP_INFO(get_logger(), "Phase 3 complete — robot aligned and at target distance");
-
-		RCLCPP_INFO(get_logger(), "[Phase 3.5] turning 90 degrees to find side wall...");
+		RCLCPP_INFO(get_logger(), "turning 90 degrees for second axis");
 		turnDegrees(90.0);
 
-		RCLCPP_INFO(get_logger(), "[Phase 3.5] 90° turn complete, starting Phase 4/5 (modulo centering)");
+		RCLCPP_INFO(get_logger(), "settling before second scan...");
+		rclcpp::sleep_for(std::chrono::milliseconds(1000));
+		waitForScan();  // discard one potentially stale scan
 
-		RCLCPP_INFO(get_logger(), "[Phase 4] scanning with forward motion...");
-
-		static constexpr double cell_size = 0.8;
-		static constexpr double drive_step = 0.50;
-		static constexpr double wall_threshold = 1.5;
-		static constexpr double max_drive = 5.0;
-
-		double driven = 0.0;
-		double measurement = getWallDistance();
-
-		RCLCPP_INFO(get_logger(), "[Phase 4] initial measurement: %.3f m", measurement);
-
-		while ((!std::isfinite(measurement) || measurement > wall_threshold) && driven < max_drive) {
-			RCLCPP_INFO(get_logger(), "[Phase 4] driving step %.2f m (driven so far %.2f m)", drive_step, driven);
-			driveStraight50();
-			driven += drive_step;
-			measurement = getWallDistance();
-			RCLCPP_INFO(get_logger(), "[Phase 4] driven=%.2f m, measurement=%.3f m", driven, measurement);
-		}
-
-		if (!std::isfinite(measurement) || measurement > wall_threshold) {
-			RCLCPP_WARN(get_logger(), "[Phase 4] no wall found within %.1f m — aborting Phase 5", max_drive);
-		} else {
-			RCLCPP_INFO(get_logger(), "[Phase 4] wall detected at %.3f m after driving %.2f m", measurement, driven);
-
-			RCLCPP_INFO(get_logger(), "[Phase 5] driving back full driven distance %.3f m", driven);
-
-			double remaining = driven;
-			while (remaining >= 0.5 - 1e-9) {
-				driveBack50();
-				remaining -= 0.5;
-			}
-			if (remaining > 1e-6) {
-				driveDistance(-remaining);
-			}
-
-			const double corrected_measurement = measurement + sensor_offset;
-			double modulo_value = std::fmod(driven + corrected_measurement, cell_size);
-			if (modulo_value < 0.0) {
-				modulo_value += cell_size;
-			}
-
-			RCLCPP_INFO(
-				get_logger(),
-				"[Phase 5] corrected_measurement=%.3f modulo=%.3f",
-				corrected_measurement,
-				modulo_value);
-
-			const double desired_move = modulo_value - 0.4;
-			if (std::abs(desired_move) > 1e-6) {
-				RCLCPP_INFO(get_logger(), "[Phase 5] centering, desired_move=%.3f m", desired_move);
-				driveDistance(desired_move);
-			} else {
-				RCLCPP_INFO(get_logger(), "[Phase 5] already centered");
-			}
-
-			RCLCPP_INFO(get_logger(), "[Phase 5] done — robot centered in 0.8m cell");
-		}
+		RCLCPP_INFO(get_logger(), "[Phase 4/5 #2] modulo centering on second axis...");
+		runScanAndCenter(2);
 
 		RCLCPP_INFO(get_logger(), "Grid alignment complete — all phases done!");
 
@@ -520,26 +456,32 @@ private:
 	double getWallDistance()
 	{
 		const sensor_msgs::msg::LaserScan scan = waitForScan();
-		const double cone = degreesToRadians(15.0);
-		double min_dist = std::numeric_limits<double>::infinity();
-
-		for (std::size_t i = 0; i < scan.ranges.size(); ++i) {
-			const double angle =
-				static_cast<double>(scan.angle_min) +
-				static_cast<double>(i) * static_cast<double>(scan.angle_increment);
-
-			if (std::abs(normalizeAngle(angle)) > cone) continue;
-
-			const float r = scan.ranges[i];
-			// Artificially limit visible range to 1.0 m
-			if (!std::isfinite(r) || r <= scan.range_min || r >= scan.range_max) continue;
-			if (r > 1.0f) continue;
-
-			if (static_cast<double>(r) < min_dist) {
-				min_dist = static_cast<double>(r);
-			}
+		if (scan.ranges.empty()) {
+			return std::numeric_limits<double>::infinity();
 		}
-		return min_dist;
+
+		const std::size_t mid = scan.ranges.size() / 2;
+		const double mid_angle =
+			static_cast<double>(scan.angle_min) +
+			static_cast<double>(mid) * static_cast<double>(scan.angle_increment);
+		const float r = scan.ranges[mid];
+
+		RCLCPP_INFO(
+			get_logger(),
+			"getWallDistance: middle ray idx=%zu angle=%.2f deg range=%.3f m",
+			mid,
+			mid_angle * 180.0 / M_PI,
+			static_cast<double>(r));
+
+		if (!std::isfinite(r) || r <= scan.range_min || r >= scan.range_max) {
+			return std::numeric_limits<double>::infinity();
+		}
+		// Artificially limit visible range to 1.0 m (matches old behavior)
+		if (r > 1.0f) {
+			return std::numeric_limits<double>::infinity();
+		}
+
+		return static_cast<double>(r);
 	}
 
 	void driveDistance(const double distance)
@@ -646,6 +588,71 @@ private:
 			secondary_rad * 180.0 / M_PI);
 
 		alignToWall(primary_rad);
+	}
+
+	void runScanAndCenter(int iteration)
+	{
+		static constexpr double sensor_offset  = 0.12;
+		static constexpr double cell_size      = 0.8;
+		static constexpr double drive_step     = 0.50;
+		static constexpr double wall_threshold = 1.5;
+		static constexpr double max_drive      = 5.0;
+
+		RCLCPP_INFO(get_logger(), "[Phase 4 #%d] scanning with forward motion...", iteration);
+
+		double driven = 0.0;
+		double measurement = getWallDistance();
+
+		RCLCPP_INFO(get_logger(), "[Phase 4 #%d] initial measurement: %.3f m", iteration, measurement);
+
+		while ((!std::isfinite(measurement) || measurement > wall_threshold) && driven < max_drive) {
+			RCLCPP_INFO(get_logger(), "[Phase 4 #%d] driving step %.2f m (driven so far %.2f m)", iteration, drive_step, driven);
+			driveStraight50();
+			driven += drive_step;
+			measurement = getWallDistance();
+			RCLCPP_INFO(get_logger(), "[Phase 4 #%d] driven=%.2f m, measurement=%.3f m", iteration, driven, measurement);
+		}
+
+		if (!std::isfinite(measurement) || measurement > wall_threshold) {
+			RCLCPP_WARN(get_logger(), "[Phase 4 #%d] no wall found within %.1f m — aborting Phase 5", iteration, max_drive);
+			return;
+		}
+
+		RCLCPP_INFO(get_logger(), "[Phase 4 #%d] wall detected at %.3f m after driving %.2f m", iteration, measurement, driven);
+
+		RCLCPP_INFO(get_logger(), "[Phase 5 #%d] driving back full driven distance %.3f m", iteration, driven);
+
+		double remaining = driven;
+		while (remaining >= 0.5 - 1e-9) {
+			driveBack50();
+			remaining -= 0.5;
+		}
+		if (remaining > 1e-6) {
+			driveDistance(-remaining);
+		}
+
+		const double corrected_measurement = measurement + sensor_offset;
+		double modulo_value = std::fmod(driven + corrected_measurement, cell_size);
+		if (modulo_value < 0.0) {
+			modulo_value += cell_size;
+		}
+
+		RCLCPP_INFO(
+			get_logger(),
+			"[Phase 5 #%d] corrected_measurement=%.3f modulo=%.3f",
+			iteration,
+			corrected_measurement,
+			modulo_value);
+
+		const double desired_move = modulo_value - 0.4;
+		if (std::abs(desired_move) > 1e-6) {
+			RCLCPP_INFO(get_logger(), "[Phase 5 #%d] centering, desired_move=%.3f m", iteration, desired_move);
+			driveDistance(desired_move);
+		} else {
+			RCLCPP_INFO(get_logger(), "[Phase 5 #%d] already centered", iteration);
+		}
+
+		RCLCPP_INFO(get_logger(), "[Phase 5 #%d] done — robot centered in 0.8m cell", iteration);
 	}
 
 	std::pair<const wall_detection::Cluster *, const wall_detection::Cluster *> selectTopTwoClusters(
