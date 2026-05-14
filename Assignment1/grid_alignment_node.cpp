@@ -194,12 +194,9 @@ public:
 
 		RCLCPP_INFO(get_logger(), "Grid alignment complete — all phases done!");
 
-		while (rclcpp::ok()) {
-			publishVisualization(all_points_, result.selected_clusters, frame_id);
-			publishFieldVisualization(result.field, result.selected_clusters, frame_id);
-			rclcpp::spin_some(shared_from_this());
-			rclcpp::sleep_for(std::chrono::milliseconds(500));
-		}
+		publishVisualization(all_points_, result.selected_clusters, frame_id);
+		publishFieldVisualization(result.field, result.selected_clusters, frame_id);
+		rclcpp::spin_some(shared_from_this());
 	}
 
 private:
@@ -1060,5 +1057,6 @@ int main(int argc, char ** argv)
 	rclcpp::init(argc, argv);
 	auto node = std::make_shared<GridAlignmentNode>();
 	node->run();
+	rclcpp::shutdown();
 	return 0;
 }
