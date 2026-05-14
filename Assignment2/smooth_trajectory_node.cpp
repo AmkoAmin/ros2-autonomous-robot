@@ -1,20 +1,23 @@
 #include "rclcpp/rclcpp.hpp"
 #include "create_fundamentals/srv/diff_drive.hpp"
+#include "lilac_fundamentals/srv/execute_plan.hpp"
+#include "sensor_msgs/msg/laser_scan.hpp"
 
 #include <chrono>
 #include <cmath>
 #include <functional>
+#include <limits>
+#include <mutex>
 #include <string>
 #include <vector>
 
 using DiffDrive = create_fundamentals::srv::DiffDrive;
+using ExecutePlan = lilac_fundamentals::srv::ExecutePlan;
 
 class SmoothTrajectoryNode : public rclcpp::Node {
 public:
     SmoothTrajectoryNode() : Node("smooth_trajectory_node") {
         declare_parameter("speed", 12.0);
-        declare_parameter("initial_direction", 1);
-        declare_parameter("plan", std::vector<int64_t>{});
 
         declare_parameter("wheel_radius", 0.0326);
         declare_parameter("wheel_base", 0.264);
@@ -33,19 +36,68 @@ public:
 
         client_ = create_client<DiffDrive>("diff_drive");
 
-        timer_ = create_wall_timer(
-            std::chrono::milliseconds(500),
-            std::bind(&SmoothTrajectoryNode::runPlan, this)
+        service_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+        laser_group_ = create_callback_group(rclcpp::CallbackGroupType::Reentrant);
+
+        execute_plan_service_ = create_service<ExecutePlan>(
+            "execute_plan",
+            std::bind(&SmoothTrajectoryNode::executePlanCallback, this,
+                      std::placeholders::_1, std::placeholders::_2),
+            rmw_qos_profile_services_default,
+            service_group_
+        );
+
+        rclcpp::SubscriptionOptions laser_options;
+        laser_options.callback_group = laser_group_;
+        laser_sub_ = create_subscription<sensor_msgs::msg::LaserScan>(
+            "scan_filtered", 1,
+            std::bind(&SmoothTrajectoryNode::laserCallback, this, std::placeholders::_1),
+            laser_options
         );
     }
 
 private:
     rclcpp::Client<DiffDrive>::SharedPtr client_;
-    rclcpp::TimerBase::SharedPtr timer_;
+    rclcpp::Service<ExecutePlan>::SharedPtr execute_plan_service_;
+    rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr laser_sub_;
+    rclcpp::CallbackGroup::SharedPtr service_group_;
+    rclcpp::CallbackGroup::SharedPtr laser_group_;
 
-    bool started_ = false;
+    sensor_msgs::msg::LaserScan latest_scan_;
+    bool scan_received_ = false;
+    std::mutex mutex_;
+
     bool at_center_ = true;
     int current_direction_ = 1;
+
+    void laserCallback(const sensor_msgs::msg::LaserScan::SharedPtr msg) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        latest_scan_ = *msg;
+        scan_received_ = true;
+    }
+
+    bool isPathClear() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!scan_received_) {
+            return true;
+        }
+
+        int total = static_cast<int>(latest_scan_.ranges.size());
+        int center = static_cast<int>(std::round(-latest_scan_.angle_min / latest_scan_.angle_increment));
+        const float HALF_FOV = 15.0f * static_cast<float>(M_PI) / 180.0f;
+        int window = static_cast<int>(std::round(HALF_FOV / latest_scan_.angle_increment));
+
+        float min_dist = std::numeric_limits<float>::infinity();
+        for (int i = center - window; i <= center + window; ++i) {
+            if (i < 0 || i >= total) continue;
+            float r = latest_scan_.ranges[i];
+            if (std::isfinite(r) && r >= latest_scan_.range_min && r < min_dist) {
+                min_dist = r;
+            }
+        }
+
+        return min_dist > 0.15f;
+    }
 
     double getDouble(const std::string& name) {
         return get_parameter(name).as_double();
@@ -289,37 +341,34 @@ private:
         current_direction_ = first_direction;
     }
 
-    void runPlan() {
-        if (started_) {
-            return;
-        }
-
-        started_ = true;
-        timer_->cancel();
-
+    void executePlanCallback(
+        const std::shared_ptr<ExecutePlan::Request> request,
+        std::shared_ptr<ExecutePlan::Response> response)
+    {
         if (!client_->wait_for_service(std::chrono::seconds(2))) {
             RCLCPP_ERROR(get_logger(), "diff_drive service not available");
+            response->success = false;
             return;
         }
 
         double speed = getDouble("speed");
-        current_direction_ = getInt("initial_direction");
+        current_direction_ = 1;  // nach Grid-Alignment zeigt Roboter immer UP
         at_center_ = true;
 
-        auto raw_plan = get_parameter("plan").as_integer_array();
-
-        if (raw_plan.empty()) {
-            RCLCPP_ERROR(get_logger(), "Plan is empty");
-            return;
+        std::vector<int> plan;
+        for (int32_t action : request->plan) {
+            plan.push_back(static_cast<int>(action));
         }
 
-        std::vector<int> plan;
-        for (int64_t action : raw_plan) {
-            plan.push_back(static_cast<int>(action));
+        if (plan.empty()) {
+            RCLCPP_ERROR(get_logger(), "Plan is empty");
+            response->success = false;
+            return;
         }
 
         if (!validatePlan(plan)) {
             stop();
+            response->success = false;
             return;
         }
 
@@ -328,6 +377,13 @@ private:
         alignToFirstDirection(plan[0]);
 
         for (size_t i = 0; i < plan.size(); ++i) {
+            if (!isPathClear()) {
+                RCLCPP_WARN(get_logger(), "Obstacle detected, stopping plan.");
+                stop();
+                response->success = false;
+                return;
+            }
+
             int target_direction = plan[i];
             int next_direction = -1;
 
@@ -387,12 +443,16 @@ private:
         sleepSeconds(getDouble("pause_after_plan"));
 
         RCLCPP_INFO(get_logger(), "Smooth trajectory finished");
+        response->success = true;
     }
 };
 
 int main(int argc, char** argv) {
     rclcpp::init(argc, argv);
-    rclcpp::spin(std::make_shared<SmoothTrajectoryNode>());
+    auto node = std::make_shared<SmoothTrajectoryNode>();
+    rclcpp::executors::MultiThreadedExecutor executor;
+    executor.add_node(node);
+    executor.spin();
     rclcpp::shutdown();
     return 0;
 }
