@@ -110,7 +110,6 @@ public:
 
 		if (!wall_found) {
 			RCLCPP_WARN(get_logger(), "[Phase 1] no wall detected after 4 attempts");
-			rclcpp::shutdown();
 			return;
 		}
 
