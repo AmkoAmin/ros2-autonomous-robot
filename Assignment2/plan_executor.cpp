@@ -2,6 +2,8 @@
 #include <cstdlib>
 #include <limits>
 #include <cmath>
+#include <mutex>
+#include <string>
 #include "create_fundamentals/srv/diff_drive.hpp"
 #include "create_fundamentals/msg/sensor_packet.hpp"
 #include "sensor_msgs/msg/laser_scan.hpp"
@@ -25,16 +27,24 @@ const double turn_time = (wheel_base * (M_PI / 2)) / ((turn_speed * 2.0) * (whee
 using DiffDrive = create_fundamentals::srv::DiffDrive;
 using ExecutePlan = lilac_fundamentals::srv::ExecutePlan;
 
-enum class State { IDLE, WAITING_SCAN, END };
+enum class State { IDLE, WAITING_SCAN, DRIVING, END };
 
 class PlanExecutor: public rclcpp::Node {
 public:
     PlanExecutor() : Node("plan_executor"){
         diff_drive_client_ = this->create_client<DiffDrive>("diff_drive");
 
-        execute_plan_service_ = this->create_service<ExecutePlan>("execute_plan", std::bind(&PlanExecutor::execute_plan_callback, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+        service_group_ = this->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+        laser_group_ = this->create_callback_group(rclcpp::CallbackGroupType::Reentrant);
 
-        laser_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>("scan_filtered", 1, std::bind(&PlanExecutor::laser_callback, this, std::placeholders::_1));
+        execute_plan_service_ = this->create_service<ExecutePlan>("execute_plan", std::bind(&PlanExecutor::execute_plan_callback, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3), rmw_qos_profile_services_default, service_group_);
+        // execute_plan_service_ = this->create_service<ExecutePlan>("execute_plan", std::bind(&PlanExecutor::execute_plan_callback, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+
+        rclcpp::SubscriptionOptions laser_options;
+        laser_options.callback_group = laser_group_;
+        laser_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>("scan_filtered", 1, std::bind(&PlanExecutor::laser_callback, this, std::placeholders::_1), laser_options);
+        // laser_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>("scan_filtered", 1, std::bind(&PlanExecutor::laser_callback, this, std::placeholders::_1));
+
     }
 
     // void run() {
@@ -60,66 +70,144 @@ private:
     bool scan_received_ = false;
     State state_ = State::END;
 
+    rclcpp::CallbackGroup::SharedPtr service_group_;
+    rclcpp::CallbackGroup::SharedPtr laser_group_;
+    std::mutex mutex_;
+
     bool plan_received_ = false;
-    // bool plan_success_ = true;
-    std::shared_ptr<rmw_request_id_t> pending_response_header_;
-    std::shared_ptr<ExecutePlan::Response> pending_response_;
+    bool plan_success_ = false;
     std::vector<int32_t> current_plan_;
     int plan_index_ = 0;
     int current_direction_ = 1;
 
+    const char* to_string(State s) {
+        switch(s) {
+            case State::IDLE: return "IDLE";
+            case State::END: return "END";
+            case State::WAITING_SCAN: return "WAITING_SCAN";
+            case State::DRIVING: return "DRIVING";
+        }
+        return "";
+    }
+
     void laser_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg) {
+        RCLCPP_INFO(this->get_logger(), "Firing Laser Callback!");
         latest_scan_ = *msg;
         scan_received_ = true;
+        State localState;
+        State startState;
+        bool localReceived;
+        bool startReceived;
+        bool localSuccess;
+        bool startSuccess;
+        int localIndex;
+        int startIndex;
+        std::vector<int32_t> localPlan;
+        std::vector<int32_t> startPlan;
 
-        if (state_ == State::WAITING_SCAN) {
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            localState = state_;
+            startState = state_;
+            localReceived = plan_received_;
+            startReceived = plan_received_;
+            localSuccess = plan_success_;
+            startSuccess = plan_success_;
+            localIndex = plan_index_;
+            startIndex = plan_index_;
+            localPlan = current_plan_;
+            startPlan = current_plan_;
+            RCLCPP_INFO(this->get_logger(), "current state_: %s", to_string(state_));
+        }
+
+        if (localState == State::WAITING_SCAN) {
             if (isPathClear()) {
+                localState = State::DRIVING; // set immediately before driving
+                {
+                    std::lock_guard<std::mutex> lock(mutex_);
+                    state_ = State::DRIVING; // update shared state right away
+                }
                 driveStraight();
-                state_ = State::IDLE;
+                {
+                    std::lock_guard<std::mutex> lock(mutex_);
+                    state_ = State::IDLE;  // set directly here, no conditions needed
+                }
                 RCLCPP_INFO(this->get_logger(), "Driving one cell!");
             } else {
-                plan_received_ = false;
-                if (pending_response_) {
-                    pending_response_->success = false;
-                    execute_plan_service_->send_response(*pending_response_header_, *pending_response_);
-                }
-                state_ = State::END;
+                localReceived = false;
+                localSuccess = false;
+                localState = State::END;
                 RCLCPP_INFO(this->get_logger(), "Plan is blocked. Stopping!");
             }
-        } else if (state_ == State::IDLE && plan_index_ < current_plan_.size()){
-            turnsToDo(current_plan_[plan_index_]);
-            plan_index_++;
-            scan_received_ = false;
-            state_ = State::WAITING_SCAN;
-            RCLCPP_INFO(this->get_logger(), "Now its turning time!");
-        } else if (plan_index_ >= current_plan_.size() && state_ == State::IDLE){
-            plan_received_ = false;
-            if (pending_response_) {
-                pending_response_->success = true;
-                execute_plan_service_->send_response(*pending_response_header_, *pending_response_);
+        } else if (localState == State::IDLE) {
+            if(localIndex < localPlan.size()) {
+                turnsToDo(localPlan[localIndex]);
+                localIndex++;
+                scan_received_ = false;
+                localState = State::WAITING_SCAN;
+                RCLCPP_INFO(this->get_logger(), "Now its turning time!");
+            } else {
+                localReceived = false;
+                localSuccess = true;
+                localState = State::END;
+                RCLCPP_INFO(this->get_logger(), "Finished Plan!");
             }
-            state_ = State::END;
-            RCLCPP_INFO(this->get_logger(), "Finished Plan!");
+        }
+
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (startState == state_ ) {
+                state_ = localState;
+            }
+            if (startIndex == plan_index_) {
+                plan_index_ = localIndex;
+            }
+            if (startReceived == plan_received_) {
+                plan_received_ = localReceived;
+            }
+            if (startSuccess == plan_success_) {
+                plan_success_ = localSuccess;
+            }
+            if (startPlan == current_plan_) {
+                current_plan_ = localPlan;
+            }
         }
     }
 
     void execute_plan_callback(const std::shared_ptr<rmw_request_id_t> request_header, const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
-        if (plan_received_) {
-            RCLCPP_WARN(this->get_logger(), "Already executing a plan, ignoring.");
-            response->success = false;
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            if (plan_received_) {
+                RCLCPP_WARN(this->get_logger(), "Already executing a plan, ignoring.");
+                response->success = false;
 
-            execute_plan_service_->send_response(*request_header, *response);
+                execute_plan_service_->send_response(*request_header, *response);
 
-            return;
+                return;
+            }
+            RCLCPP_INFO(this->get_logger(), "Plan received with %zu actions. Current response: %d", request->plan.size(), response->success);
+            current_plan_ = request->plan;
+            plan_received_ = true;
+            plan_success_ = false;
+            plan_index_ = 0;
+            state_ = State::IDLE;
         }
-        RCLCPP_INFO(this->get_logger(), "Plan received with %zu actions. Current response: %d", request->plan.size(), response->success);
-        current_plan_ = request->plan;
-        plan_received_ = true;
-        pending_response_header_ = request_header;
-        pending_response_ = response;
-        plan_index_ = 0;
-        state_ = State::IDLE;
-        // response->success = true; pending_response_
+        while(rclcpp::ok()) {
+            State localState;
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                localState = state_;
+                RCLCPP_INFO(this->get_logger(), "We are stuck in this loop :(, %s", to_string(state_));
+            }
+            if(localState != State::END) {
+
+                rclcpp::sleep_for(std::chrono::milliseconds(100));
+            } else {
+                break;
+            }
+        }
+        std::lock_guard<std::mutex> lock(mutex_);
+        response->success = plan_success_;
     }
 
     // void execute_plan_callback(const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
@@ -171,7 +259,7 @@ private:
         }
 
         if (min_dist <= 0.8f) {
-            RCLCPP_INFO(this->get_logger(), "Can't movoe, obstacle at %.2f m", min_dist);
+            RCLCPP_INFO(this->get_logger(), "Can't move, obstacle at %.2f m", min_dist);
             return false;
         }
         RCLCPP_INFO(this->get_logger(), "Path is clear (%.2f m)", min_dist);
@@ -218,9 +306,12 @@ private:
 
 int main(int argc, char **argv) {
     rclcpp::init(argc, argv);
-    // auto node = std::make_shared<PlanExecutor>();
+    auto node = std::make_shared<PlanExecutor>();
+    rclcpp::executors::MultiThreadedExecutor executor;
+    executor.add_node(node);
+    executor.spin();
     // node->run();
-    rclcpp::spin(std::make_shared<PlanExecutor>());
+    // rclcpp::spin(std::make_shared<PlanExecutor>());
     rclcpp::shutdown();
     return 0;
 }
