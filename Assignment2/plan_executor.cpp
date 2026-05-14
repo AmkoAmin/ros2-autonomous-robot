@@ -32,7 +32,7 @@ public:
     PlanExecutor() : Node("plan_executor"){
         diff_drive_client_ = this->create_client<DiffDrive>("diff_drive");
 
-        execute_plan_service_ = this->create_service<ExecutePlan>("execute_plan", std::bind(&PlanExecutor::execute_plan_callback, this, std::placeholders::_1, std::placeholders::_2));
+        execute_plan_service_ = this->create_service<ExecutePlan>("execute_plan", std::bind(&PlanExecutor::execute_plan_callback, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 
         laser_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>("scan_filtered", 1, std::bind(&PlanExecutor::laser_callback, this, std::placeholders::_1));
     }
@@ -62,6 +62,7 @@ private:
 
     bool plan_received_ = false;
     // bool plan_success_ = true;
+    std::shared_ptr<rmw_request_id_t> pending_response_header_;
     std::shared_ptr<ExecutePlan::Response> pending_response_;
     std::vector<int32_t> current_plan_;
     int plan_index_ = 0;
@@ -80,7 +81,7 @@ private:
                 plan_received_ = false;
                 if (pending_response_) {
                     pending_response_->success = false;
-                    
+                    execute_plan_service_->send_response(*pending_response_header_, *pending_response_);
                 }
                 state_ = State::END;
                 RCLCPP_INFO(this->get_logger(), "Plan is blocked. Stopping!");
@@ -95,21 +96,26 @@ private:
             plan_received_ = false;
             if (pending_response_) {
                 pending_response_->success = true;
+                execute_plan_service_->send_response(*pending_response_header_, *pending_response_);
             }
             state_ = State::END;
             RCLCPP_INFO(this->get_logger(), "Finished Plan!");
         }
     }
 
-    void execute_plan_callback(const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
+    void execute_plan_callback(const std::shared_ptr<rmw_request_id_t> request_header, const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
         if (plan_received_) {
             RCLCPP_WARN(this->get_logger(), "Already executing a plan, ignoring.");
             response->success = false;
+
+            execute_plan_service_->send_response(*request_header, *response);
+
             return;
         }
         RCLCPP_INFO(this->get_logger(), "Plan received with %zu actions. Current response: %d", request->plan.size(), response->success);
         current_plan_ = request->plan;
         plan_received_ = true;
+        pending_response_header_ = request_header;
         pending_response_ = response;
         plan_index_ = 0;
         state_ = State::IDLE;
