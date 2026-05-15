@@ -27,7 +27,7 @@ const double turn_time = (wheel_base * (M_PI / 2)) / ((turn_speed * 2.0) * (whee
 using DiffDrive = create_fundamentals::srv::DiffDrive;
 using ExecutePlan = lilac_fundamentals::srv::ExecutePlan;
 
-enum class State { IDLE, WAITING_SCAN, DRIVING, END };
+enum class State { IDLE, WAITING_SCAN, DRIVING, TURNING, END };
 
 class PlanExecutor: public rclcpp::Node {
 public:
@@ -86,12 +86,12 @@ private:
             case State::END: return "END";
             case State::WAITING_SCAN: return "WAITING_SCAN";
             case State::DRIVING: return "DRIVING";
+            case State::TURNING: return "TURNING";
         }
         return "";
     }
 
     void laser_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg) {
-        RCLCPP_INFO(this->get_logger(), "Firing Laser Callback!");
         latest_scan_ = *msg;
         scan_received_ = true;
         State localState;
@@ -122,15 +122,15 @@ private:
 
         if (localState == State::WAITING_SCAN) {
             if (isPathClear()) {
-                localState = State::DRIVING; // set immediately before driving
+                localState = State::DRIVING;
                 {
                     std::lock_guard<std::mutex> lock(mutex_);
-                    state_ = State::DRIVING; // update shared state right away
+                    state_ = State::DRIVING;
                 }
                 driveStraight();
                 {
                     std::lock_guard<std::mutex> lock(mutex_);
-                    state_ = State::IDLE;  // set directly here, no conditions needed
+                    state_ = State::IDLE;
                 }
                 RCLCPP_INFO(this->get_logger(), "Driving one cell!");
             } else {
@@ -141,10 +141,18 @@ private:
             }
         } else if (localState == State::IDLE) {
             if(localIndex < localPlan.size()) {
+                localState = State::TURNING;
+                {
+                    std::lock_guard<std::mutex> lock(mutex_);
+                    state_ = State::TURNING;
+                }
                 turnsToDo(localPlan[localIndex]);
                 localIndex++;
                 scan_received_ = false;
-                localState = State::WAITING_SCAN;
+                {
+                    std::lock_guard<std::mutex> lock(mutex_);
+                    state_ = State::WAITING_SCAN;
+                }
                 RCLCPP_INFO(this->get_logger(), "Now its turning time!");
             } else {
                 localReceived = false;
@@ -197,7 +205,7 @@ private:
             {
                 std::lock_guard<std::mutex> lock(mutex_);
                 localState = state_;
-                RCLCPP_INFO(this->get_logger(), "We are stuck in this loop :(, %s", to_string(state_));
+                // RCLCPP_INFO(this->get_logger(), "We are stuck in this loop :(, %s", to_string(state_));
             }
             if(localState != State::END) {
 
