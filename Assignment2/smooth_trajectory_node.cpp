@@ -3,6 +3,7 @@
 #include "lilac_fundamentals/srv/execute_plan.hpp"
 #include "sensor_msgs/msg/laser_scan.hpp"
 
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <functional>
@@ -67,13 +68,22 @@ private:
     bool scan_received_ = false;
     std::mutex mutex_;
 
+    std::atomic<bool> driving_{false};
+    std::atomic<bool> obstacle_detected_{false};
+
     bool at_center_ = true;
     int current_direction_ = 1;
 
     void laserCallback(const sensor_msgs::msg::LaserScan::SharedPtr msg) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        latest_scan_ = *msg;
-        scan_received_ = true;
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            latest_scan_ = *msg;
+            scan_received_ = true;
+        }
+        if (driving_ && !isPathClear()) {
+            obstacle_detected_ = true;
+            stop();
+        }
     }
 
     bool isPathClear() {
@@ -84,7 +94,7 @@ private:
 
         int total = static_cast<int>(latest_scan_.ranges.size());
         int center = static_cast<int>(std::round(-latest_scan_.angle_min / latest_scan_.angle_increment));
-        const float HALF_FOV = 15.0f * static_cast<float>(M_PI) / 180.0f;
+        const float HALF_FOV = 30.0f * static_cast<float>(M_PI) / 180.0f;
         int window = static_cast<int>(std::round(HALF_FOV / latest_scan_.angle_increment));
 
         float min_dist = std::numeric_limits<float>::infinity();
@@ -126,6 +136,15 @@ private:
         rclcpp::sleep_for(
             std::chrono::milliseconds(static_cast<int>(seconds * 1000.0))
         );
+    }
+
+    void interruptibleSleep(double seconds) {
+        auto end = std::chrono::steady_clock::now()
+                   + std::chrono::duration<double>(seconds);
+        while (std::chrono::steady_clock::now() < end) {
+            if (obstacle_detected_) return;
+            rclcpp::sleep_for(std::chrono::milliseconds(10));
+        }
     }
 
     double durationFromRatio(double time_speed_ratio, double speed) {
@@ -178,8 +197,10 @@ private:
             duration
         );
 
+        driving_ = true;
         drive(speed, speed);
-        sleepSeconds(duration);
+        interruptibleSleep(duration);
+        driving_ = false;
     }
 
     void driveStraightHalf(double speed) {
@@ -195,8 +216,10 @@ private:
             duration
         );
 
+        driving_ = true;
         drive(speed, speed);
-        sleepSeconds(duration);
+        interruptibleSleep(duration);
+        driving_ = false;
 
         at_center_ = !at_center_;
     }
@@ -232,8 +255,10 @@ private:
             turn_direction
         );
 
+        driving_ = true;
         drive(left_speed, right_speed);
-        sleepSeconds(duration);
+        interruptibleSleep(duration);
+        driving_ = false;
 
         at_center_ = false;
     }
@@ -352,8 +377,8 @@ private:
         }
 
         double speed = getDouble("speed");
-        current_direction_ = 1;  // nach Grid-Alignment zeigt Roboter immer UP
         at_center_ = true;
+        obstacle_detected_ = false;
 
         std::vector<int> plan;
         for (int32_t action : request->plan) {
@@ -377,13 +402,6 @@ private:
         alignToFirstDirection(plan[0]);
 
         for (size_t i = 0; i < plan.size(); ++i) {
-            if (!isPathClear()) {
-                RCLCPP_WARN(get_logger(), "Obstacle detected, stopping plan.");
-                stop();
-                response->success = false;
-                return;
-            }
-
             int target_direction = plan[i];
             int next_direction = -1;
 
@@ -411,30 +429,29 @@ private:
                 } else {
                     driveStraightFull(speed);
                 }
-
-                continue;
-            }
-
-            if (isUTurn(current_direction_, target_direction)) {
-                RCLCPP_INFO(
-                    get_logger(),
-                    "U-turn detected, driving to center, turning, and leaving center"
-                );
+            } else if (isUTurn(current_direction_, target_direction)) {
+                RCLCPP_INFO(get_logger(), "U-turn detected");
 
                 if (!at_center_) {
                     driveStraightHalf(speed);
                 }
 
-                turnInPlace180(1.0);
+                if (!obstacle_detected_) {
+                    turnInPlace180(1.0);
+                    current_direction_ = target_direction;
+                    driveStraightHalf(speed);
+                }
+            } else {
+                int turn_direction = turnDirection(current_direction_, target_direction);
+                driveShortCurve(speed, turn_direction);
                 current_direction_ = target_direction;
-
-                driveStraightHalf(speed);
-                continue;
             }
 
-            int turn_direction = turnDirection(current_direction_, target_direction);
-            driveShortCurve(speed, turn_direction);
-            current_direction_ = target_direction;
+            if (obstacle_detected_) {
+                RCLCPP_WARN(get_logger(), "Obstacle detected during drive, stopping plan.");
+                response->success = false;
+                return;
+            }
         }
 
         finishInCenter(speed);
