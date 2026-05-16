@@ -35,6 +35,9 @@ public:
 
         declare_parameter("pause_after_plan", 0.2);
 
+        declare_parameter("speed_initial_ratio", 0.5);
+        declare_parameter("speedup_factor", 1.3);
+
         client_ = create_client<DiffDrive>("diff_drive");
 
         service_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
@@ -70,6 +73,7 @@ private:
 
     std::atomic<bool> driving_{false};
     std::atomic<bool> obstacle_detected_{false};
+    double cruise_speed_ = 0.0;
 
     bool at_center_ = true;
     int current_direction_ = 1;
@@ -184,42 +188,57 @@ private:
         return turns_needed == 2;
     }
 
-    void driveStraightFull(double speed) {
-        double duration = durationFromRatio(
-            getDouble("straight_time_speed_ratio"),
-            speed
-        );
+    void resetCruiseSpeed() {
+        cruise_speed_ = getDouble("speed") * getDouble("speed_initial_ratio");
+    }
 
-        RCLCPP_INFO(
-            get_logger(),
-            "Straight full: speed=%f duration=%f",
-            speed,
-            duration
-        );
+    void applySpeedup() {
+        double max_speed = getDouble("speed");
+        cruise_speed_ = std::min(cruise_speed_ * getDouble("speedup_factor"), max_speed);
+    }
+
+    void driveHalfCellSegment() {
+        double duration = getDouble("half_straight_time_speed_ratio") / cruise_speed_;
 
         driving_ = true;
-        drive(speed, speed);
+        drive(cruise_speed_, cruise_speed_);
         interruptibleSleep(duration);
         driving_ = false;
     }
 
-    void driveStraightHalf(double speed) {
-        double duration = durationFromRatio(
-            getDouble("half_straight_time_speed_ratio"),
-            speed
-        );
-
+    void driveStraightFull(double /*speed*/) {
         RCLCPP_INFO(
             get_logger(),
-            "Straight half: speed=%f duration=%f",
-            speed,
-            duration
+            "Straight full: cruise_speed=%f (phase 1)",
+            cruise_speed_
         );
+        driveHalfCellSegment();
+        if (obstacle_detected_) return;
 
-        driving_ = true;
-        drive(speed, speed);
-        interruptibleSleep(duration);
-        driving_ = false;
+        applySpeedup();
+        RCLCPP_INFO(
+            get_logger(),
+            "Straight full: cruise_speed=%f (phase 2)",
+            cruise_speed_
+        );
+        driveHalfCellSegment();
+
+        if (!obstacle_detected_) {
+            applySpeedup();
+        }
+    }
+
+    void driveStraightHalf(double /*speed*/) {
+        RCLCPP_INFO(
+            get_logger(),
+            "Straight half: cruise_speed=%f",
+            cruise_speed_
+        );
+        driveHalfCellSegment();
+
+        if (!obstacle_detected_) {
+            applySpeedup();
+        }
 
         at_center_ = !at_center_;
     }
@@ -255,6 +274,7 @@ private:
             turn_direction
         );
 
+        resetCruiseSpeed();
         driving_ = true;
         drive(left_speed, right_speed);
         interruptibleSleep(duration);
@@ -275,6 +295,7 @@ private:
             duration
         );
 
+        resetCruiseSpeed();
         drive(-direction * turn_speed, direction * turn_speed);
         sleepSeconds(duration);
     }
@@ -306,6 +327,7 @@ private:
             turn_direction
         );
 
+        resetCruiseSpeed();
         drive(left_speed, right_speed);
         sleepSeconds(duration);
     }
@@ -379,6 +401,7 @@ private:
         double speed = getDouble("speed");
         at_center_ = true;
         obstacle_detected_ = false;
+        resetCruiseSpeed();
 
         std::vector<int> plan;
         for (int32_t action : request->plan) {
