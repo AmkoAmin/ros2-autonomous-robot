@@ -38,29 +38,12 @@ public:
         laser_group_ = this->create_callback_group(rclcpp::CallbackGroupType::Reentrant);
 
         execute_plan_service_ = this->create_service<ExecutePlan>("execute_plan", std::bind(&PlanExecutor::execute_plan_callback, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3), rmw_qos_profile_services_default, service_group_);
-        // execute_plan_service_ = this->create_service<ExecutePlan>("execute_plan", std::bind(&PlanExecutor::execute_plan_callback, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 
         rclcpp::SubscriptionOptions laser_options;
         laser_options.callback_group = laser_group_;
         laser_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>("scan_filtered", 1, std::bind(&PlanExecutor::laser_callback, this, std::placeholders::_1), laser_options);
-        // laser_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>("scan_filtered", 1, std::bind(&PlanExecutor::laser_callback, this, std::placeholders::_1));
 
     }
-
-    // void run() {
-    //     while(rclcpp::ok() && !diff_drive_client_->wait_for_service(std::chrono::seconds(1))) {
-    //         RCLCPP_INFO(this->get_logger(), "Waiting for diff_drive service...");
-    //     }
-
-    //     rclcpp::Rate rate(10);
-    //     while (rclcpp::ok()) {
-    //         rclcpp::spin_some(this->shared_from_this());
-    //         if (plan_receiced_) {
-    //             executePlan();
-    //         }
-    //         rate.sleep();
-    //     }
-    // }
 
 private:
     rclcpp::Client<DiffDrive>::SharedPtr diff_drive_client_;
@@ -117,7 +100,6 @@ private:
             startIndex = plan_index_;
             localPlan = current_plan_;
             startPlan = current_plan_;
-            RCLCPP_INFO(this->get_logger(), "current state_: %s", to_string(state_));
         }
 
         if (localState == State::WAITING_SCAN) {
@@ -205,7 +187,6 @@ private:
             {
                 std::lock_guard<std::mutex> lock(mutex_);
                 localState = state_;
-                // RCLCPP_INFO(this->get_logger(), "We are stuck in this loop :(, %s", to_string(state_));
             }
             if(localState != State::END) {
 
@@ -217,34 +198,6 @@ private:
         std::lock_guard<std::mutex> lock(mutex_);
         response->success = plan_success_;
     }
-
-    // void execute_plan_callback(const std::shared_ptr<ExecutePlan::Request> request, std::shared_ptr<ExecutePlan::Response> response) {
-    //     RCLCPP_INFO(this->get_logger(), "Starting plan, current_direction_ = %d", current_direction_);
-
-    //     for (int action : request->plan) {
-    //         RCLCPP_INFO(this->get_logger(), "Action: %d, turns needed: %d", action, (action - current_direction_ + 4) % 4);
-    //         turnsToDo(action);
-
-    //         scan_received_ = false;
-    //         while(!scan_received_ && rclcpp::ok()) {
-    //             rclcpp::spin_some(this->shared_from_this());
-    //             rclcpp::sleep_for(std::chrono::milliseconds(10));
-    //         }
-
-    //         if (isPathClear()) {
-    //             driveStraight();
-    //         } else {
-    //             RCLCPP_INFO(this->get_logger(), "Path is blocked, stopping plan.");
-    //             // plan_received_ = false;
-    //             response->success = false;
-    //             // current_direction_ = 1;
-    //             return;
-    //         }
-    //     }
-    //     // current_direction_ = 1;
-    //     // plan_received_ = false;
-    //     response->success = true;
-    // }
 
     bool isPathClear() {
         if (!scan_received_) {
@@ -266,7 +219,7 @@ private:
             }
         }
 
-        if (min_dist <= 0.8f) {
+        if (min_dist <= 0.5f) {
             RCLCPP_INFO(this->get_logger(), "Can't move, obstacle at %.2f m", min_dist);
             return false;
         }
@@ -282,7 +235,6 @@ private:
     }
 
     void driveStraight() {
-        RCLCPP_INFO(rclcpp::get_logger("square"), "Driving one meter...");
         drive(driving_speed, driving_speed);
         rclcpp::sleep_for(std::chrono::milliseconds(static_cast<int>((driving_time) * 1000)));
         drive(0.0, 0.0);
@@ -290,7 +242,6 @@ private:
     }
 
     void turn(double direction, double amount) {
-        RCLCPP_INFO(rclcpp::get_logger("square"), "Turning 90 degrees left...");
         drive((direction) * -turn_speed, (direction) * turn_speed);
         rclcpp::sleep_for(std::chrono::milliseconds(static_cast<int>(amount * turn_time * 1000)));
         drive(0.0, 0.0);
@@ -318,8 +269,6 @@ int main(int argc, char **argv) {
     rclcpp::executors::MultiThreadedExecutor executor;
     executor.add_node(node);
     executor.spin();
-    // node->run();
-    // rclcpp::spin(std::make_shared<PlanExecutor>());
     rclcpp::shutdown();
     return 0;
 }
