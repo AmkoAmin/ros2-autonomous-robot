@@ -1,4 +1,5 @@
 #include <cstdlib>
+#include <set>
 #include "rclcpp/rclcpp.hpp"
 #include "lilac_fundamentals/msg/grid.hpp"
 #include "lilac_fundamentals/msg/cell.hpp"
@@ -10,7 +11,7 @@ using Pose = lilac_fundamentals::msg::Pose;
 
 class LocalizationNode : public rclcpp::Node {
     public:
-        LocalizationNode() {
+        LocalizationNode() : Node("localization_node") {
             map_sub_ = this->create_subscription<Grid>("map", 1, std::bind(&LocalizationNode::map_callback, this, std::placeholders::_1));
             cell_sub_ = this->create_subscription<Cell>("Cell", 1, std::bind(&LocalizationNode::cell_callback, this, std::placeholders::_1));
             pose_pub_ = this->create_publisher<Pose>("pose", 1);
@@ -252,7 +253,7 @@ class LocalizationNode : public rclcpp::Node {
 
         RCLCPP_INFO(this->get_logger(), "Pose published: row=%d col=%d orientation=%d", pose.row, pose.column, pose.orientation);
     }
-}
+};
 
 int main(int argc, char ** argv) {
     rclcpp::init(argc, argv);
