@@ -7,44 +7,215 @@ namespace wall_detection
 {
 
 //Internal Function
+//Internal Function
 namespace
 {
 
-	bool compareClustersByScore(
-	    	const Cluster & left,
-	    	const Cluster & right)
-	{
-		if (left.score != right.score) {
-		return left.score > right.score;
-	    	}
+const double PI = 3.14159265358979323846;
 
-	    	return left.theta_index < right.theta_index;
-		}
-	
-		bool compareRhoPoints(
-	    	const RhoPoint & left,
-	    	const RhoPoint & right)
-		{
-	    	return left.rho < right.rho;
-		}
+bool compareClustersByScore(
+    const Cluster & left,
+    const Cluster & right)
+{
+    if (left.score != right.score) {
+        return left.score > right.score;
+    }
 
-	} 
-	
-	bool isAxisAlignedCluster(
-		    const Cluster & cluster,
-		    double angle_threshold_deg)
-		{
-		    const double theta =
-			cluster.theta_deg;
+    return left.theta_index < right.theta_index;
+}
 
-		    const bool near_vertical =
-			std::fabs(theta) <= angle_threshold_deg;
+bool compareRhoPoints(
+    const RhoPoint & left,
+    const RhoPoint & right)
+{
+    return left.rho < right.rho;
+}
 
-		    const bool near_horizontal =
-			std::fabs(std::fabs(theta) - 90.0) <= angle_threshold_deg;
+bool compareClusterRho(
+    const Cluster & left,
+    const Cluster & right)
+{
+    return left.rho < right.rho;
+}
 
-		    return near_vertical || near_horizontal;
-		}
+double degToRad(
+    double degree)
+{
+    return degree * PI / 180.0;
+}
+
+double normalizeThetaDeg(
+    double theta_deg)
+{
+    while (theta_deg < -90.0) {
+        theta_deg += 180.0;
+    }
+
+    while (theta_deg >= 90.0) {
+        theta_deg -= 180.0;
+    }
+
+    return theta_deg;
+}
+
+double angleDistanceDeg(
+    double left_deg,
+    double right_deg)
+{
+    const double left =
+        normalizeThetaDeg(left_deg);
+
+    const double right =
+        normalizeThetaDeg(right_deg);
+
+    double distance =
+        std::fabs(left - right);
+
+    if (distance > 90.0) {
+        distance = 180.0 - distance;
+    }
+
+    return distance;
+}
+
+int findBestScoreIndex(
+    const std::vector<Cluster> & clusters)
+{
+    int best_index = 0;
+
+    std::size_t i;
+    for (i = 1; i < clusters.size(); ++i) {
+        if (clusters[i].score > clusters[best_index].score) {
+            best_index = static_cast<int>(i);
+        }
+    }
+
+    return best_index;
+}
+
+Point2D projectPointToLine(
+    const Point2D & point,
+    double theta_deg,
+    double rho)
+{
+    const double theta =
+        degToRad(theta_deg);
+
+    const double normal_x =
+        std::cos(theta);
+
+    const double normal_y =
+        std::sin(theta);
+
+    const double distance =
+        point.x * normal_x +
+        point.y * normal_y -
+        rho;
+
+    Point2D projected_point;
+    projected_point.x = point.x - distance * normal_x;
+    projected_point.y = point.y - distance * normal_y;
+
+    return projected_point;
+}
+
+void projectClusterPoints(
+    Cluster & cluster)
+{
+    std::size_t i;
+    for (i = 0; i < cluster.points.size(); ++i) {
+        cluster.points[i] = projectPointToLine(
+            cluster.points[i],
+            cluster.theta_deg,
+            cluster.rho);
+    }
+}
+
+double computeClusterRhoFromPoints(
+    const Cluster & cluster)
+{
+    if (cluster.points.empty()) {
+        return cluster.rho;
+    }
+
+    const double theta =
+        degToRad(cluster.theta_deg);
+
+    const double normal_x =
+        std::cos(theta);
+
+    const double normal_y =
+        std::sin(theta);
+
+    double rho_sum = 0.0;
+
+    std::size_t i;
+    for (i = 0; i < cluster.points.size(); ++i) {
+        rho_sum +=
+            cluster.points[i].x * normal_x +
+            cluster.points[i].y * normal_y;
+    }
+
+    return rho_sum / static_cast<double>(cluster.points.size());
+}
+
+void updateClusterRhoFromPoints(
+    Cluster & cluster)
+{
+    cluster.rho =
+        computeClusterRhoFromPoints(cluster);
+}
+
+int findBestGroupScoreIndex(
+    const std::vector<Cluster> & group)
+{
+    int best_index = 0;
+
+    std::size_t i;
+    for (i = 1; i < group.size(); ++i) {
+        if (group[i].score > group[best_index].score) {
+            best_index = static_cast<int>(i);
+        }
+    }
+
+    return best_index;
+}
+
+void snapPairRhoToDistanceKeepBest(
+    std::vector<Cluster> & group,
+    double wall_distance)
+{
+    if (group.size() != 2) {
+        return;
+    }
+
+    const int reference_index =
+        findBestGroupScoreIndex(group);
+
+    const int other_index =
+        1 - reference_index;
+
+    const double reference_rho =
+        group[reference_index].rho;
+
+    const double other_rho =
+        group[other_index].rho;
+
+    const double positive_rho =
+        reference_rho + wall_distance;
+
+    const double negative_rho =
+        reference_rho - wall_distance;
+
+    if (std::fabs(other_rho - positive_rho) <
+        std::fabs(other_rho - negative_rho)) {
+        group[other_index].rho = positive_rho;
+    } else {
+        group[other_index].rho = negative_rho;
+    }
+}
+
+}
 
 	//gets every point for a single rho in the table
 	std::vector<RhoPoint> collectRhoPointsForTheta(
@@ -195,76 +366,208 @@ namespace
 
 	//select top clusters chooses now the clusters for our wall we want: a max result of clusters in our rectangle assignment probably 4 , a cluster needs a score to be a wall (min score) if we choose a cluster we dont want to select clusters which are close in position and degre, so we just want clusters with same theta but different row or with same rho and different theta 
 	std::vector<Cluster> selectTopClusters(
-    const std::vector<Cluster> & best_clusters,
-    int max_results,
-    int min_score,
-    double min_theta_deg_distance,
-    double min_rho_distance)
+	    const std::vector<Cluster> & best_clusters,
+	    int max_results,
+	    int min_score,
+	    double min_theta_deg_distance,
+	    double min_rho_distance)
+	{
+	    std::vector<Cluster> selected_clusters;
+	    std::vector<Cluster> candidates;
+
+	    std::size_t i;
+	    for (i = 0; i < best_clusters.size(); ++i) {
+		if (best_clusters[i].score >= min_score) {
+		    candidates.push_back(best_clusters[i]);
+		}
+	    }
+
+	    std::sort(
+		candidates.begin(),
+		candidates.end(),
+		compareClustersByScore);
+
+	    if (candidates.empty()) {
+		return selected_clusters;
+	    }
+
+	    std::vector<Cluster> parallel_group;
+	    std::vector<Cluster> orthogonal_group;
+
+	    const double reference_theta =
+		candidates[0].theta_deg;
+
+	    parallel_group.push_back(candidates[0]);
+	    selected_clusters.push_back(candidates[0]);
+
+	    std::size_t candidate_index;
+	    for (candidate_index = 1; candidate_index < candidates.size(); ++candidate_index) {
+		const Cluster & candidate =
+		    candidates[candidate_index];
+
+		double candidate_theta =
+		    candidate.theta_deg;
+
+		double normalized_reference_theta =
+		    reference_theta;
+
+		while (candidate_theta < 0.0) {
+		    candidate_theta += 180.0;
+		}
+
+		while (candidate_theta >= 180.0) {
+		    candidate_theta -= 180.0;
+		}
+
+		while (normalized_reference_theta < 0.0) {
+		    normalized_reference_theta += 180.0;
+		}
+
+		while (normalized_reference_theta >= 180.0) {
+		    normalized_reference_theta -= 180.0;
+		}
+
+		double theta_distance =
+		    std::fabs(candidate_theta - normalized_reference_theta);
+
+		if (theta_distance > 90.0) {
+		    theta_distance = 180.0 - theta_distance;
+		}
+
+		const bool is_parallel =
+		    theta_distance <= min_theta_deg_distance;
+
+		const bool is_orthogonal =
+		    theta_distance >= 90.0 - min_theta_deg_distance;
+
+		if (is_parallel) {
+		    if (parallel_group.size() >= 2) {
+		        continue;
+		    }
+
+		    bool rho_too_close = false;
+
+		    std::size_t selected_index;
+		    for (selected_index = 0; selected_index < parallel_group.size(); ++selected_index) {
+		        const double rho_distance =
+		            std::fabs(candidate.rho - parallel_group[selected_index].rho);
+
+		        if (rho_distance < min_rho_distance) {
+		            rho_too_close = true;
+		            break;
+		        }
+		    }
+
+		    if (rho_too_close) {
+		        continue;
+		    }
+
+		    parallel_group.push_back(candidate);
+		    selected_clusters.push_back(candidate);
+
+		} else if (is_orthogonal) {
+		    if (orthogonal_group.size() >= 2) {
+		        continue;
+		    }
+
+		    bool rho_too_close = false;
+
+		    std::size_t selected_index;
+		    for (selected_index = 0; selected_index < orthogonal_group.size(); ++selected_index) {
+		        const double rho_distance =
+		            std::fabs(candidate.rho - orthogonal_group[selected_index].rho);
+
+		        if (rho_distance < min_rho_distance) {
+		            rho_too_close = true;
+		            break;
+		        }
+		    }
+
+		    if (rho_too_close) {
+		        continue;
+		    }
+
+		    orthogonal_group.push_back(candidate);
+		    selected_clusters.push_back(candidate);
+		}
+
+		if (static_cast<int>(selected_clusters.size()) >= max_results) {
+		    break;
+		}
+	    }
+
+	    return selected_clusters;
+	}
+	
+	
+	
+	std::vector<Cluster> makeGrid(
+    const std::vector<Cluster> & selected_clusters,
+    double wall_distance,
+    double orthogonal_threshold_deg)
 {
-    std::vector<Cluster> filtered_clusters;
-    std::vector<Cluster> candidates;
+    std::vector<Cluster> corrected_clusters;
+
+    if (selected_clusters.empty()) {
+        return corrected_clusters;
+    }
+
+    const int reference_index = findBestScoreIndex(selected_clusters);
+    const double reference_theta =
+        normalizeThetaDeg(selected_clusters[reference_index].theta_deg);
+
+    const double orthogonal_theta =
+        normalizeThetaDeg(reference_theta + 90.0);
+
+    std::vector<Cluster> parallel_group;
+    std::vector<Cluster> orthogonal_group;
 
     std::size_t i;
-    for (i = 0; i < best_clusters.size(); ++i) {
-        if (best_clusters[i].score < min_score) {
-            continue;
-        }
+    for (i = 0; i < selected_clusters.size(); ++i) {
+        Cluster cluster = selected_clusters[i];
 
-        if (!isAxisAlignedCluster(best_clusters[i], 10.0)) {
-            continue;
-        }
+        const double distance_to_reference =
+            angleDistanceDeg(cluster.theta_deg, reference_theta);
 
-        candidates.push_back(best_clusters[i]);
-    }
+        const double distance_to_orthogonal =
+            angleDistanceDeg(cluster.theta_deg, orthogonal_theta);
 
-    std::sort(
-        candidates.begin(),
-        candidates.end(),
-        compareClustersByScore);
-
-    std::size_t candidate_index;
-    for (candidate_index = 0; candidate_index < candidates.size(); ++candidate_index) {
-        const Cluster & candidate = candidates[candidate_index];
-
-        bool too_close = false;
-
-        std::size_t selected_index;
-        for (selected_index = 0; selected_index < filtered_clusters.size(); ++selected_index) {
-            const double theta_distance =
-                std::fabs(candidate.theta_deg - filtered_clusters[selected_index].theta_deg);
-
-            const double rho_distance =
-                std::fabs(candidate.rho - filtered_clusters[selected_index].rho);
-
-            const double wrapped_rho_distance =
-                std::fabs(candidate.rho + filtered_clusters[selected_index].rho);
-
-            const bool normal_duplicate =
-                theta_distance <= min_theta_deg_distance &&
-                rho_distance <= min_rho_distance;
-
-            const bool wrapped_duplicate =
-                theta_distance >= 180.0 - min_theta_deg_distance &&
-                wrapped_rho_distance <= min_rho_distance;
-
-            if (normal_duplicate || wrapped_duplicate) {
-                too_close = true;
-                break;
-            }
-        }
-
-        if (too_close) {
-            continue;
-        }
-
-        filtered_clusters.push_back(candidate);
-
-        if (static_cast<int>(filtered_clusters.size()) >= max_results) {
-            break;
+        if (distance_to_reference <= distance_to_orthogonal) {
+            cluster.theta_deg = reference_theta;
+            parallel_group.push_back(cluster);
+        } else if (distance_to_orthogonal <= orthogonal_threshold_deg) {
+            cluster.theta_deg = orthogonal_theta;
+            orthogonal_group.push_back(cluster);
         }
     }
 
-    return filtered_clusters;
+    for (i = 0; i < parallel_group.size(); ++i) {
+    updateClusterRhoFromPoints(parallel_group[i]);
+}
+
+for (i = 0; i < orthogonal_group.size(); ++i) {
+    updateClusterRhoFromPoints(orthogonal_group[i]);
+}
+
+snapPairRhoToDistanceKeepBest(
+    parallel_group,
+    wall_distance);
+
+snapPairRhoToDistanceKeepBest(
+    orthogonal_group,
+    wall_distance);
+
+    for (i = 0; i < parallel_group.size(); ++i) {
+        projectClusterPoints(parallel_group[i]);
+        corrected_clusters.push_back(parallel_group[i]);
+    }
+
+    for (i = 0; i < orthogonal_group.size(); ++i) {
+        projectClusterPoints(orthogonal_group[i]);
+        corrected_clusters.push_back(orthogonal_group[i]);
+    }
+
+    return corrected_clusters;
 }
 
 }  // namespace wall_detection

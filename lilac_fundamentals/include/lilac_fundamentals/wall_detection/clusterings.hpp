@@ -33,6 +33,11 @@ std::vector<Cluster> selectTopClusters(
     int min_score,
     double min_theta_deg_distance,
     double min_rho_distance);
+    
+std::vector<Cluster> makeGrid(
+    const std::vector<Cluster> & selected_clusters,
+    double wall_distance,
+    double orthogonal_threshold_deg);
 
 }  // namespace wall_detection
 

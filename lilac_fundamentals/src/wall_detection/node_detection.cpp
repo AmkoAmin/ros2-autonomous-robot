@@ -10,19 +10,22 @@ namespace wall_detection
 		FieldDetectionConfig config;
 
 		config.theta_min_deg = -90.0;
-		config.theta_max_deg = 89.0;
+		config.theta_max_deg = 90.0;
 		config.theta_step_deg = 1.0;
 
-		config.rho_threshold = 0.01;
-		config.min_score = 60.0;
+		config.rho_threshold = 0.004;
+		config.min_score = 70.0;
 
 		config.max_results = 4;
-		config.selection_min_score = 60.0;
-		config.min_theta_deg_distance = 70.0;
+		config.selection_min_score = 70.0;
+		config.min_theta_deg_distance = 50.0;
 		config.min_rho_distance = 0.5;
 
 		config.min_wall_length = 0.8;
 		config.parallel_angle_threshold_deg = 20.0;
+		
+		config.grid_wall_distance = 0.8;
+		config.enable_grid_correction = false;
 
 			return config;
 		}
@@ -73,6 +76,14 @@ namespace wall_detection
 				config.selection_min_score,
 				config.min_theta_deg_distance,
 				config.min_rho_distance);
+				
+				
+		if (false) {
+		    result.selected_clusters = makeGrid(
+			result.selected_clusters,
+			config.grid_wall_distance,
+			config.min_theta_deg_distance);
+		}
 				
 
 

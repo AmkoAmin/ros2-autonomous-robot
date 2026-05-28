@@ -35,6 +35,9 @@ namespace wall_detection
 
 		double min_wall_length;
 		double parallel_angle_threshold_deg;
+		
+		bool enable_grid_correction;
+		double grid_wall_distance;
 	};
 
 	struct FieldDetectionResult

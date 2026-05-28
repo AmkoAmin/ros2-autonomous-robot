@@ -39,164 +39,258 @@ public:
 	void run()
 	{
 		waitForService();
-		all_points_.clear();
-
-		// ── Phase 1: Find walls with rotational search ───────────────────
-		RCLCPP_INFO(get_logger(), "[Phase 1] scanning with rotation...");
+		static constexpr double sensor_offset = 0.12;
 
 		wall_detection::FieldDetectionResult result;
 		std::string frame_id;
-		bool wall_found = false;
 
-		for (int attempt = 0; attempt < 4; ++attempt) {
-			RCLCPP_INFO(get_logger(), "[Phase 1] attempt %d/4 - scanning 180°", attempt + 1);
+		// ── Validation loop: Try to find and validate wall (max 4 attempts) ──
+		static constexpr int max_validation_attempts = 4;
+		bool wall_validated = false;
+
+		for (int validation_attempt = 0; validation_attempt < max_validation_attempts; ++validation_attempt) {
+			RCLCPP_INFO(get_logger(), "\n========== VALIDATION ATTEMPT %d/%d ==========", 
+				validation_attempt + 1, max_validation_attempts);
 
 			all_points_.clear();
-			scanAndAppend(0.0);
 
-			result = wall_detection::detectFieldFromPoints(all_points_);
+			// ── Phase 1: Find walls with rotational search ───────────────────
+			RCLCPP_INFO(get_logger(), "[Phase 1] scanning with rotation...");
 
-			if (result.success && !result.selected_clusters.empty()) {
-				const wall_detection::Cluster * best = &result.selected_clusters[0];
-				for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
-					if (result.selected_clusters[i].score > best->score) {
-						best = &result.selected_clusters[i];
+			bool wall_found = false;
+
+			for (int attempt = 0; attempt < 4; ++attempt) {
+				RCLCPP_INFO(get_logger(), "[Phase 1] attempt %d/4 - scanning 180°", attempt + 1);
+				
+				all_points_.clear();
+				scanAndAppend(0.0);
+				
+				result = wall_detection::detectFieldFromPoints(all_points_);
+
+				if (result.success && !result.selected_clusters.empty()) {
+					const wall_detection::Cluster * best = &result.selected_clusters[0];
+					for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
+						if (result.selected_clusters[i].score > best->score) {
+							best = &result.selected_clusters[i];
+						}
 					}
-				}
 
-				const auto clipped_points = clipPointsToBestWall(all_points_, *best, 0.06);
-				if (clipped_points.size() >= 20 && clipped_points.size() < all_points_.size()) {
-					RCLCPP_INFO(
-						get_logger(),
-						"[Phase 1] 1st clipping: %zu -> %zu points",
-						all_points_.size(),
-						clipped_points.size());
-					all_points_ = clipped_points;
-					result = wall_detection::detectFieldFromPoints(all_points_);
+					// ── 1. Clipping ──
+					const auto clipped_points = clipPointsToBestWall(all_points_, *best, 0.06);
+					if (clipped_points.size() >= 20 && clipped_points.size() < all_points_.size()) {
+						RCLCPP_INFO(
+							get_logger(),
+							"[Phase 1] 1st clipping: %zu -> %zu points",
+							all_points_.size(),
+							clipped_points.size());
+						all_points_ = clipped_points;
+						result = wall_detection::detectFieldFromPoints(all_points_);
 
-					if (result.success && !result.selected_clusters.empty()) {
-						best = &result.selected_clusters[0];
-						for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
-							if (result.selected_clusters[i].score > best->score) {
-								best = &result.selected_clusters[i];
+						// ── 2. Clipping (iterativ) ──
+						if (result.success && !result.selected_clusters.empty()) {
+							best = &result.selected_clusters[0];
+							for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
+								if (result.selected_clusters[i].score > best->score) {
+									best = &result.selected_clusters[i];
+								}
+							}
+							
+							const auto clipped_again = clipPointsToBestWall(all_points_, *best, 0.06);
+							if (clipped_again.size() >= 20 && clipped_again.size() < all_points_.size()) {
+								RCLCPP_INFO(
+									get_logger(),
+									"[Phase 1] 2nd clipping: %zu -> %zu points",
+									all_points_.size(),
+									clipped_again.size());
+								all_points_ = clipped_again;
+								result = wall_detection::detectFieldFromPoints(all_points_);
 							}
 						}
-
-						const auto clipped_again = clipPointsToBestWall(all_points_, *best, 0.06);
-						if (clipped_again.size() >= 20 && clipped_again.size() < all_points_.size()) {
-							RCLCPP_INFO(
-								get_logger(),
-								"[Phase 1] 2nd clipping: %zu -> %zu points",
-								all_points_.size(),
-								clipped_again.size());
-							all_points_ = clipped_again;
-							result = wall_detection::detectFieldFromPoints(all_points_);
-						}
 					}
+				}
+				
+				if (result.success && !result.selected_clusters.empty()) {
+					RCLCPP_INFO(get_logger(), "[Phase 1] wall detected on attempt %d", attempt + 1);
+					wall_found = true;
+					break;
+				}
+				
+				if (attempt < 3) {
+					RCLCPP_INFO(get_logger(), "[Phase 1] no wall found - rotating 90°");
+					turnDegrees(90.0);
 				}
 			}
 
-			if (result.success && !result.selected_clusters.empty()) {
-				RCLCPP_INFO(get_logger(), "[Phase 1] wall detected on attempt %d", attempt + 1);
-				wall_found = true;
-				break;
-			}
-
-			if (attempt < 3) {
-				RCLCPP_INFO(get_logger(), "[Phase 1] no wall found - rotating 90°");
+			if (!wall_found) {
+				RCLCPP_WARN(get_logger(), "[Validation %d] no wall detected after 4 attempts — rotating 90° and retrying", 
+					validation_attempt + 1);
 				turnDegrees(90.0);
+				continue;  // Next validation attempt
 			}
-		}
 
-		if (!wall_found) {
-			RCLCPP_WARN(get_logger(), "[Phase 1] no wall detected after 4 attempts");
+			// ── End-point clipping and new line fitting ──────────────────────
+			RCLCPP_INFO(get_logger(), "[Phase 1.5] clipping end-points and fitting new line...");
+			
+			const wall_detection::Cluster * best = &result.selected_clusters[0];
+			for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
+				if (result.selected_clusters[i].score > best->score) {
+					best = &result.selected_clusters[i];
+				}
+			}
+
+			// Clip end-points (remove first/last 10%)
+			const auto clipped_ends = clipPointsAtEnds(all_points_, 
+				degreesToRadians(best->theta_deg), 0.10);
+			
+			if (clipped_ends.size() >= 10) {
+				// Fit a new line to the clipped points
+				fitted_cluster_ = fitLineToPoints(clipped_ends);
+				
+				RCLCPP_INFO(
+					get_logger(),
+					"[Phase 1.5] new fitted line: theta=%.1f deg, rho=%.3f m",
+					fitted_cluster_.theta_deg,
+					fitted_cluster_.rho);
+			} else {
+				// Fallback to original cluster if too few points remain
+				fitted_cluster_ = *best;
+				RCLCPP_INFO(get_logger(), "[Phase 1.5] too few points after clipping, using original cluster");
+			}
+
+			// Use the scan's frame for visualization
+			frame_id = last_scan_.header.frame_id;
+
+			// Snap detected field corners to the nearest actual scan points when
+			// they are sufficiently close. This ensures the calculated corners lie
+			// on measured data instead of being slightly offset by extraction math.
+			auto snapFieldCornersToScanPoints = [&](wall_detection::Field & field,
+				const std::vector<wall_detection::Point2D> & scan_points,
+				double max_dist = 0.12) {
+				if (field.corners.empty()) return;
+				for (std::size_t i = 0; i < field.corners.size(); ++i) {
+					double best_d = std::numeric_limits<double>::infinity();
+					std::size_t best_j = 0;
+					for (std::size_t j = 0; j < scan_points.size(); ++j) {
+						double dx = field.corners[i].x - scan_points[j].x;
+						double dy = field.corners[i].y - scan_points[j].y;
+						double d2 = dx*dx + dy*dy;
+						if (d2 < best_d) { best_d = d2; best_j = j; }
+					}
+					if (best_d < max_dist * max_dist) {
+						field.corners[i].x = scan_points[best_j].x;
+						field.corners[i].y = scan_points[best_j].y;
+					}
+				}
+			};
+
+			// Apply snapping with a conservative max distance (12 cm)
+			snapFieldCornersToScanPoints(result.field, all_points_, 0.12);
+
+			RCLCPP_INFO(get_logger(), "[Phase 1] detected %zu wall(s)", result.selected_clusters.size());
+
+			// ── Phase 2: align to the cleaned wall (after end-point removal) ──────
+			RCLCPP_INFO(get_logger(), "[Phase 2] aligning to cleaned wall...");
+
+			RCLCPP_INFO(
+				get_logger(),
+				"[Phase 2] using fitted wall: theta=%.1f deg, rho=%.3f m",
+				fitted_cluster_.theta_deg,
+				fitted_cluster_.rho);
+
+			alignToWall(fitted_cluster_.theta_deg * M_PI / 180.0);
+
+			// ── Phase 3: drive to 40cm from wall ──────────────────────────────
+			RCLCPP_INFO(get_logger(), "[Phase 3] adjusting distance to wall (using fitted line)...");
+
+			static constexpr double target_dist   = 0.40 - sensor_offset;
+			static constexpr double max_wall_dist = 1.5;
+			static constexpr double validation_max_dist = 0.60;  // Max 30cm for validation
+
+			const double wall_dist = getWallDistance();
+
+			if (!std::isfinite(wall_dist) || wall_dist > max_wall_dist) {
+				RCLCPP_WARN(get_logger(), "[Phase 3] no wall in front — skipping");
+			} else {
+				const double delta = wall_dist - target_dist;
+				RCLCPP_INFO(get_logger(), "[Phase 3] wall at %.3f m — driving %.3f m", wall_dist, delta);
+				driveDistance(delta);
+			}
+
+			// ── Validation: Check if wall exists in front (max 30cm from sensor) ──
+			RCLCPP_INFO(get_logger(), "[Validation] checking if wall exists within 30cm...");
+			const double validation_dist = getWallDistance();
+
+			if (std::isfinite(validation_dist) && validation_dist < validation_max_dist) {
+				RCLCPP_INFO(get_logger(), "[Validation SUCCESS] wall found at %.3f m — proceeding to Phase 4/5", validation_dist);
+				wall_validated = true;
+				break;  // Success! Exit validation loop
+			} else {
+				RCLCPP_WARN(get_logger(), "[Validation FAILED] no wall within 30cm (got %.3f m) — rotating 90° and retrying",
+					validation_dist);
+				turnDegrees(90.0);
+				// Continue to next validation attempt
+			}
+		}  // End of validation loop
+
+		if (!wall_validated) {
+			RCLCPP_ERROR(get_logger(), "Failed to find and validate wall after %d attempts — aborting", max_validation_attempts);
 			rclcpp::shutdown();
 			return;
 		}
 
-		RCLCPP_INFO(get_logger(), "[Phase 1.5] clipping end-points and fitting new line...");
+		RCLCPP_INFO(get_logger(), "\n========== WALL VALIDATED — STARTING PHASE 4/5 ==========");
 
-		const wall_detection::Cluster * best = &result.selected_clusters[0];
-		for (std::size_t i = 1; i < result.selected_clusters.size(); ++i) {
-			if (result.selected_clusters[i].score > best->score) {
-				best = &result.selected_clusters[i];
-			}
-		}
+		// ── Phase 4: turn 90°, drive until side wall found ────────────────
+		// RCLCPP_INFO(get_logger(), "[Phase 4] turning and searching for side wall...");
 
-		const auto clipped_ends = clipPointsAtEnds(all_points_, degreesToRadians(best->theta_deg), 0.10);
+		// turnDegrees(90.0);
 
-		if (clipped_ends.size() >= 10) {
-			fitted_cluster_ = fitLineToPoints(clipped_ends);
-			RCLCPP_INFO(
-				get_logger(),
-				"[Phase 1.5] new fitted line: theta=%.1f deg, rho=%.3f m",
-				fitted_cluster_.theta_deg,
-				fitted_cluster_.rho);
-		} else {
-			fitted_cluster_ = *best;
-			RCLCPP_INFO(get_logger(), "[Phase 1.5] too few points after clipping, using original cluster");
-		}
+		// static constexpr double drive_step     = 0.20;
+		// static constexpr double max_drive      = 5.0;
+		// static constexpr double wall_threshold = 1.5;
 
-		frame_id = last_scan_.header.frame_id;
+		// double driven      = 0.0;
+		// double measurement = getWallDistance();
 
-		auto snapFieldCornersToScanPoints = [&](wall_detection::Field & field,
-			const std::vector<wall_detection::Point2D> & scan_points,
-			double max_dist = 0.12) {
-			if (field.corners.empty()) return;
-			for (std::size_t i = 0; i < field.corners.size(); ++i) {
-				double best_d = std::numeric_limits<double>::infinity();
-				std::size_t best_j = 0;
-				for (std::size_t j = 0; j < scan_points.size(); ++j) {
-					double dx = field.corners[i].x - scan_points[j].x;
-					double dy = field.corners[i].y - scan_points[j].y;
-					double d2 = dx * dx + dy * dy;
-					if (d2 < best_d) {
-						best_d = d2;
-						best_j = j;
-					}
-				}
-				if (best_d < max_dist * max_dist) {
-					field.corners[i].x = scan_points[best_j].x;
-					field.corners[i].y = scan_points[best_j].y;
-				}
-			}
-		};
+		// while ((!std::isfinite(measurement) || measurement > wall_threshold)
+		// 	&& driven < max_drive)
+		// {
+		// 	driveDistance(drive_step);
+		// 	driven      += drive_step;
+		// 	measurement  = getWallDistance();
+		// 	RCLCPP_INFO(get_logger(), "[Phase 4] driven=%.2f m, front=%.3f m", driven, measurement);
+		// }
 
-		snapFieldCornersToScanPoints(result.field, all_points_, 0.12);
+		// ── Phase 5: D mod 80 centering ───────────────────────────────────
+		// RCLCPP_INFO(get_logger(), "[Phase 5] centering in cell...");
 
-		RCLCPP_INFO(get_logger(), "[Phase 1] detected %zu wall(s)", result.selected_clusters.size());
+		// if (std::isfinite(measurement) && measurement <= wall_threshold) {
+		// 	const double D     = driven + measurement + sensor_offset;
+		// 	const double r     = std::fmod(D, 0.8);
+		// 	const double delta = (measurement + sensor_offset) - r - 0.4;
 
-		RCLCPP_INFO(get_logger(), "[Phase 2] aligning to cleaned wall...");
-		RCLCPP_INFO(
-			get_logger(),
-			"[Phase 2] using fitted wall: theta=%.1f deg, rho=%.3f m",
-			fitted_cluster_.theta_deg,
-			fitted_cluster_.rho);
+		// 	RCLCPP_INFO(
+		// 		get_logger(),
+		// 		"[Phase 5] D=%.3f m, r=%.3f m, delta=%.3f m — driving to center",
+		// 		D, r, delta);
 
-		alignToWall(fitted_cluster_.theta_deg * M_PI / 180.0);
+		// 	driveDistance(delta);
+		// 	RCLCPP_INFO(get_logger(), "[Phase 5] done — robot centered in cell");
+		// } else {
+		// 	RCLCPP_WARN(get_logger(), "[Phase 5] no wall found within %.1f m — skipping centering", max_drive);
+		// }
 
-		RCLCPP_INFO(get_logger(), "[Phase 3] adjusting distance to wall (using fitted line)...");
-
-		static constexpr double sensor_offset = 0.12;
-		static constexpr double target_dist   = 0.40 - sensor_offset;
-		static constexpr double max_wall_dist = 1.5;
-
-		const double wall_dist = getWallDistance();
-		if (!std::isfinite(wall_dist) || wall_dist > max_wall_dist) {
-			RCLCPP_WARN(get_logger(), "[Phase 3] no wall in front — skipping");
-		} else {
-			const double delta = wall_dist - target_dist;
-			RCLCPP_INFO(get_logger(), "[Phase 3] wall at %.3f m — driving %.3f m", wall_dist, delta);
-			driveDistance(delta);
-		}
+		// RCLCPP_INFO(get_logger(), "grid alignment complete");
 
 		RCLCPP_INFO(get_logger(), "Phase 3 complete — robot aligned and at target distance");
 
+		// ── Phase 3.5: Turn 90° and prepare for modulo_test ──────────────────
 		RCLCPP_INFO(get_logger(), "[Phase 3.5] turning 90 degrees to find side wall...");
 		turnDegrees(90.0);
-
+		
 		RCLCPP_INFO(get_logger(), "[Phase 3.5] 90° turn complete, starting Phase 4/5 (modulo centering)");
 
+		// ── Phase 4: Drive forward until side wall found ────────────────────
 		RCLCPP_INFO(get_logger(), "[Phase 4] scanning with forward motion...");
 
 		static constexpr double cell_size = 0.8;
@@ -222,8 +316,9 @@ public:
 		} else {
 			RCLCPP_INFO(get_logger(), "[Phase 4] wall detected at %.3f m after driving %.2f m", measurement, driven);
 
+			// ── Phase 5: Back up and center in 0.8m cell ──────────────────────────
 			RCLCPP_INFO(get_logger(), "[Phase 5] driving back full driven distance %.3f m", driven);
-
+			
 			double remaining = driven;
 			while (remaining >= 0.5 - 1e-9) {
 				driveBack50();
