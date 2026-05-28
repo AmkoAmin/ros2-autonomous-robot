@@ -4,6 +4,8 @@
 #include "std_msgs/msg/bool.hpp"
 #include "std_msgs/msg/string.hpp"
 
+#include "lilac_fundamentals/msg/cell.hpp"
+
 #include "lilac_fundamentals/wall_detection/node_detection.hpp"
 #include "lilac_fundamentals/wall_detection/aligning.hpp"
 #include "lilac_fundamentals/wall_detection/cell_extraction.hpp"
@@ -89,6 +91,11 @@ public:
 			this->create_publisher<std_msgs::msg::String>(
 				"/cell_record",
 				10);
+
+		cell_pub_ =
+			this->create_publisher<lilac_fundamentals::msg::Cell>(
+				"Cell",
+				10);
 	}
 
 	void run()
@@ -104,6 +111,10 @@ public:
 		RCLCPP_INFO(
 			this->get_logger(),
 			"result topic: /cell_record");
+
+		RCLCPP_INFO(
+			this->get_logger(),
+			"cell topic: Cell");
 
 		while (rclcpp::ok()) {
 			rclcpp::spin_some(shared_from_this());
@@ -560,6 +571,34 @@ private:
 			this->get_logger(),
 			"%s",
 			output.data.c_str());
+
+		publishCellMessage(
+			cell_result.cell);
+	}
+
+	void publishCellMessage(
+		const wall_detection::ObservedCell & observed)
+	{
+		lilac_fundamentals::msg::Cell cell_msg;
+
+		if (observed.front == wall_detection::WallState::Wall) {
+			cell_msg.walls.push_back(
+				lilac_fundamentals::msg::Cell::TOP);
+		}
+		if (observed.right == wall_detection::WallState::Wall) {
+			cell_msg.walls.push_back(
+				lilac_fundamentals::msg::Cell::RIGHT);
+		}
+		if (observed.back == wall_detection::WallState::Wall) {
+			cell_msg.walls.push_back(
+				lilac_fundamentals::msg::Cell::BOTTOM);
+		}
+		if (observed.left == wall_detection::WallState::Wall) {
+			cell_msg.walls.push_back(
+				lilac_fundamentals::msg::Cell::LEFT);
+		}
+
+		cell_pub_->publish(cell_msg);
 	}
 
 	Position current_position_;
@@ -567,6 +606,7 @@ private:
 	rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
 	rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr measure_request_sub_;
 	rclcpp::Publisher<std_msgs::msg::String>::SharedPtr cell_record_pub_;
+	rclcpp::Publisher<lilac_fundamentals::msg::Cell>::SharedPtr cell_pub_;
 
 	sensor_msgs::msg::LaserScan last_scan_;
 	bool has_scan_ = false;
