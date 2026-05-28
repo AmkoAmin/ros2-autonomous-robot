@@ -3,6 +3,7 @@
 #include "lilac_fundamentals/srv/execute_plan.hpp"
 #include "sensor_msgs/msg/laser_scan.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -37,6 +38,14 @@ public:
 
         declare_parameter("speed_initial_ratio", 0.5);
         declare_parameter("speedup_factor", 1.3);
+
+        declare_parameter("wall_target_distance", 0.40);
+        declare_parameter("wall_min_distance", 0.03);
+        declare_parameter("wall_max_distance", 0.60);
+        declare_parameter("wall_kp_factor", 0.5);
+        declare_parameter("wall_max_delta_ratio", 0.3);
+        declare_parameter("wall_sample_half_window", 4);
+        declare_parameter("wall_control_period_ms", 20);
 
         client_ = create_client<DiffDrive>("diff_drive");
 
@@ -84,6 +93,16 @@ private:
             latest_scan_ = *msg;
             scan_received_ = true;
         }
+
+        SideWalls walls = readSideWalls();
+        RCLCPP_INFO_THROTTLE(
+            get_logger(), *get_clock(), 200,
+            "Walls: L=%.3f m (valid=%d)  R=%.3f m (valid=%d)  driving=%d",
+            walls.d_left, static_cast<int>(walls.left_valid),
+            walls.d_right, static_cast<int>(walls.right_valid),
+            static_cast<int>(driving_.load())
+        );
+
         if (driving_ && !isPathClear()) {
             obstacle_detected_ = true;
             stop();
@@ -188,6 +207,71 @@ private:
         return turns_needed == 2;
     }
 
+    struct SideWalls {
+        double d_left = 0.0;
+        double d_right = 0.0;
+        bool left_valid = false;
+        bool right_valid = false;
+    };
+
+    SideWalls readSideWalls() {
+        SideWalls result;
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!scan_received_) return result;
+
+        int total = static_cast<int>(latest_scan_.ranges.size());
+        double inc = latest_scan_.angle_increment;
+        double a_min = latest_scan_.angle_min;
+        if (inc <= 0.0 || total <= 0) return result;
+
+        int idx_left  = static_cast<int>(std::round((+M_PI / 2.0 - a_min) / inc));
+        int idx_right = static_cast<int>(std::round((-M_PI / 2.0 - a_min) / inc));
+
+        int window = getInt("wall_sample_half_window");
+        double wall_min = getDouble("wall_min_distance");
+        double wall_max = getDouble("wall_max_distance");
+        float range_min = latest_scan_.range_min;
+
+        auto medianAround = [&](int center_idx, double& out_d, bool& out_valid) {
+            std::vector<float> vals;
+            vals.reserve(2 * window + 1);
+            for (int i = center_idx - window; i <= center_idx + window; ++i) {
+                if (i < 0 || i >= total) continue;
+                float r = latest_scan_.ranges[i];
+                if (std::isfinite(r) && r >= range_min) {
+                    vals.push_back(r);
+                }
+            }
+            if (vals.empty()) {
+                out_d = 0.0;
+                out_valid = false;
+                return;
+            }
+            std::sort(vals.begin(), vals.end());
+            double med = vals[vals.size() / 2];
+            out_d = med;
+            out_valid = (med >= wall_min && med <= wall_max);
+        };
+
+        medianAround(idx_left, result.d_left, result.left_valid);
+        medianAround(idx_right, result.d_right, result.right_valid);
+        return result;
+    }
+
+    double computeWallError(const SideWalls& walls) {
+        double target = getDouble("wall_target_distance");
+        if (walls.left_valid && walls.right_valid) {
+            return walls.d_left - walls.d_right;
+        }
+        if (walls.left_valid) {
+            return walls.d_left - target;
+        }
+        if (walls.right_valid) {
+            return target - walls.d_right;
+        }
+        return 0.0;
+    }
+
     void resetCruiseSpeed() {
         cruise_speed_ = getDouble("speed") * getDouble("speed_initial_ratio");
     }
@@ -199,10 +283,35 @@ private:
 
     void driveHalfCellSegment() {
         double duration = getDouble("half_straight_time_speed_ratio") / cruise_speed_;
+        double kp_factor = getDouble("wall_kp_factor");
+        double max_delta_ratio = getDouble("wall_max_delta_ratio");
+        int period_ms = getInt("wall_control_period_ms");
+
+        auto end = std::chrono::steady_clock::now()
+                   + std::chrono::duration<double>(duration);
 
         driving_ = true;
-        drive(cruise_speed_, cruise_speed_);
-        interruptibleSleep(duration);
+        while (std::chrono::steady_clock::now() < end) {
+            if (obstacle_detected_) break;
+
+            SideWalls walls = readSideWalls();
+            double error = computeWallError(walls);
+
+            double kp = kp_factor * cruise_speed_;
+            double max_delta = max_delta_ratio * cruise_speed_;
+            double delta = std::clamp(kp * error, -max_delta, max_delta);
+
+            RCLCPP_INFO_THROTTLE(
+                get_logger(), *get_clock(), 100,
+                "Ctrl: L=%.3f(%d) R=%.3f(%d) err=%.3f delta=%.3f cruise=%.2f",
+                walls.d_left, static_cast<int>(walls.left_valid),
+                walls.d_right, static_cast<int>(walls.right_valid),
+                error, delta, cruise_speed_
+            );
+
+            drive(cruise_speed_ - delta, cruise_speed_ + delta);
+            rclcpp::sleep_for(std::chrono::milliseconds(period_ms));
+        }
         driving_ = false;
     }
 
@@ -466,8 +575,15 @@ private:
                 }
             } else {
                 int turn_direction = turnDirection(current_direction_, target_direction);
-                driveShortCurve(speed, turn_direction);
-                current_direction_ = target_direction;
+
+                if (at_center_) {
+                    driveStraightHalf(speed);
+                }
+
+                if (!obstacle_detected_) {
+                    driveShortCurve(speed, turn_direction);
+                    current_direction_ = target_direction;
+                }
             }
 
             if (obstacle_detected_) {
