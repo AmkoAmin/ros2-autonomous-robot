@@ -85,7 +85,6 @@ class LocalizationNode : public rclcpp::Node {
 
         void map_callback(const Grid::SharedPtr msg) {
             if (map_received_) {
-                RCLCPP_INFO(this->get_logger(), "Already received our map...");
                 return;
             }
             latest_map_ = *msg;
@@ -103,8 +102,13 @@ class LocalizationNode : public rclcpp::Node {
             if (mode_ == Mode::LOCALIZED) return;
             current_cell_ = *msg;
             cell_received_ = true;
-            if (!path_empty()) {
+            if (!path_.empty()) {
                 translate_observed_cell();
+            }
+            RCLCPP_INFO(this->get_logger(),
+                "RAW CELL WALLS:");
+            for (auto w : msg->walls) {
+                RCLCPP_INFO(this->get_logger(), "  w = %d", w);
             }
             localization();
         }
@@ -120,7 +124,7 @@ class LocalizationNode : public rclcpp::Node {
                 for (int j = 0; j < cols; j++) {
                     std::vector<int32_t> rotated_walls;
                     for (int32_t w : rotated_maze_[index][i][j]) {
-                        rotated_walls.push_back((w + 1) % 4);
+                        rotated_walls.push_back((w - 1 + 4) % 4);
                     }
                     rotated[j][rows - 1 - i] = rotated_walls;
                 }
@@ -150,6 +154,35 @@ class LocalizationNode : public rclcpp::Node {
             for (int i = 0; i < 3; i++) {
                 rotate_90(i);
             }
+
+            print_rotated_maze();
+        }
+
+        void print_rotated_maze() const {
+            RCLCPP_INFO(this->get_logger(), "========== ROTATED MAZE ==========");
+
+            for (size_t r = 0; r < rotated_maze_.size(); r++) {
+                RCLCPP_INFO(this->get_logger(), "----- Rotation %zu -----", r);
+
+                for (size_t i = 0; i < rotated_maze_[r].size(); i++) {
+                    std::string line;
+
+                    for (size_t j = 0; j < rotated_maze_[r][i].size(); j++) {
+                        const auto& cell = rotated_maze_[r][i][j];
+
+                        line += "[";
+                        for (size_t k = 0; k < cell.size(); k++) {
+                            line += std::to_string(cell[k]);
+                            if (k + 1 < cell.size()) line += ",";
+                        }
+                        line += "] ";
+                    }
+
+                    RCLCPP_INFO(this->get_logger(), "%s", line.c_str());
+                }
+            }
+
+            RCLCPP_INFO(this->get_logger(), "==================================");
         }
 
         std::pair<int, int> index_to_original(int row, int col, int k) {
@@ -165,19 +198,40 @@ class LocalizationNode : public rclcpp::Node {
             }
         }
 
-        int32_t rotation_to_orientation(int k) {
-            return (k + 1) % 4;
-        }
-
         // ----Localization helpers----
         void translate_observed_cell() {
             std::vector<int32_t> translated;
 
+
+            RCLCPP_INFO(this->get_logger(),
+                "last_move_direction_ = %d",
+                last_move_direction_);
+
+            std::string walls_str = "Translated walls: ";
+
             for (auto w : current_cell_.walls) {
-                translated.push_back((w - 1 + last_move_direction_) % 4);
+                walls_str += std::to_string(w) + " ";
+            }
+
+            RCLCPP_INFO(this->get_logger(), "%s", walls_str.c_str());
+
+            for (auto w : current_cell_.walls) {
+                translated.push_back((4 + w - 1 + last_move_direction_) % 4);
             }
 
             current_cell_.walls = translated;
+
+            RCLCPP_INFO(this->get_logger(),
+                "last_move_direction_ = %d",
+                last_move_direction_);
+
+            std::string walls_str2 = "Translated walls: ";
+
+            for (auto w : current_cell_.walls) {
+                walls_str2 += std::to_string(w) + " ";
+            }
+
+            RCLCPP_INFO(this->get_logger(), "%s", walls_str2.c_str());
         }
 
         std::pair<int,int> direction_to_index(int32_t dir) {
@@ -204,7 +258,7 @@ class LocalizationNode : public rclcpp::Node {
                         std::set<int32_t> map_walls(rw.begin(), rw.end());
                         if (map_walls == observed) {
                             candidates_.push_back({k, i, j});
-                        } elif (std::count(map_walls.begin(), map_walls.end(), 3) > 0/* TODO: map_walls without B matches it is also a candidate*/) {
+                        } else if (std::count(map_walls.begin(), map_walls.end(), 3) > 0) {
                             std::set<int32_t> without_bottom = map_walls;
                             without_bottom.erase(3);
                             if (without_bottom == observed) {
@@ -215,6 +269,24 @@ class LocalizationNode : public rclcpp::Node {
                 }
             }
             RCLCPP_INFO(this->get_logger(), "First cell: %zu candidates", candidates_.size());
+        }
+
+        void print_candidates(const std::string& tag) const {
+            RCLCPP_INFO(this->get_logger(), "---- %s: %zu candidates ----", tag.c_str(), candidates_.size());
+
+            for (const auto& c : candidates_) {
+                RCLCPP_INFO(this->get_logger(),
+                    "candidate -> row=%d col=%d rotation=%d",
+                    c.row, c.col, c.rotation);
+            }
+        }
+
+        void print_wall_set(const std::string& name, const std::set<int32_t>& ws) const {
+            std::string out = name + ": ";
+            for (auto w : ws) {
+                out += std::to_string(w) + " ";
+            }
+            RCLCPP_INFO(this->get_logger(), "%s", out.c_str());
         }
 
         void update_candidates() {
@@ -231,22 +303,36 @@ class LocalizationNode : public rclcpp::Node {
 
                 auto& rw = rotated_maze_[c.rotation][ni][nj];
                 std::set<int32_t> map_walls(rw.begin(), rw.end());
+
+                RCLCPP_INFO(this->get_logger(),
+                    "Candidate (r=%d,c=%d,rot=%d)",
+                    c.row, c.col, c.rotation);
+
+                print_wall_set("MAP_WALLS", map_walls);
+                print_wall_set("OBSERVED_WALLS", observed);
+
                 if (map_walls == observed) {
                     surviving.push_back({c.rotation, ni, nj});
+                    RCLCPP_INFO(this->get_logger(), "=> MATCH");
+                } else {
+                    RCLCPP_INFO(this->get_logger(), "=> NO MATCH");
                 }
             }
             
             candidates_ = surviving;
+            print_candidates("After update");
             RCLCPP_INFO(this->get_logger(), "After move: %zu candidate(s) remain", candidates_.size());
         }
 
         int32_t choose_move_direction() {
             std::set<int32_t> walls(current_cell_.walls.begin(), current_cell_.walls.end());
             int32_t check = -1;
-            if (path.empty()) {
+            if (path_.empty()) {
                 for (int32_t dir : {Cell::TOP, Cell::RIGHT, Cell::LEFT}) {
-                    if (walls.find(dir) == walls.end())
+                    if (walls.find(dir) == walls.end()) {
                         return dir;
+                        break;
+                    }
                 }
                 return 3;
             }
@@ -256,9 +342,12 @@ class LocalizationNode : public rclcpp::Node {
                     check = dir;
                     continue;
                 }
-                if (walls.find(dir) == walls.end())
-                    return dir;
+                if (walls.find(dir) == walls.end()) {
+                    check = dir;
+                    break;
+                }
             }
+            RCLCPP_INFO(this->get_logger(), "Going this direction %d", check);
             return check;
         }
 
@@ -351,6 +440,7 @@ class LocalizationNode : public rclcpp::Node {
             if (path_.empty()) {
                 RCLCPP_INFO(this->get_logger(), "First cell received!");
                 first_cell();
+                print_candidates("After first cell");
             } else {
                 update_candidates();
             }
@@ -390,7 +480,7 @@ class LocalizationNode : public rclcpp::Node {
             Pose pose;
             pose.row = orig_row;
             pose.column = orig_col;
-            pose.orientation = rotation_to_orientation(c.rotation);
+            pose.orientation = last_move_direction_;
             pose_pub_->publish(pose);
 
             RCLCPP_INFO(this->get_logger(), "Pose published: row=%d col=%d orientation=%d", pose.row, pose.column, pose.orientation);
