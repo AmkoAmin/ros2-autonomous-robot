@@ -20,7 +20,7 @@ ssh lilac@192.168.0.14
 | `assignment3-localization-algorithm` | `Assignment3/map_and_messages/localization.cpp` (WIP) |
 | `finn_cell` | `Assignment3/map_and_messages/cell_recorder.cpp` (ältere Version) |
 | `finn_smooth` | `smooth_trajectory_node.cpp` mit P-Controller-Wandhalten |
-| `amin-orchestrate` | Von main, hat localization.cpp + cell_recorder.cpp, **Compile-Fixes durchgeführt** (noch nicht committet, Stand 2026-05-28) |
+| `amin-orchestrate` | Von main, hat localization.cpp + cell_recorder.cpp, **Variante B (Map-Frame Tracking)** in localization.cpp, **Cell.msg-Bridge** in cell_recorder.cpp, `localization.launch.py` — committed `4d380a3` |
 
 `launcher`, `wanderer`, `quick-50cm`, `assignment2-task1-plan-to-movement` sind für Assignment 3 nicht relevant.
 
@@ -43,22 +43,40 @@ ssh lilac@192.168.0.14
 - Sound-Infrastruktur (example_song.py als Referenz)
 
 ### 🟡 Halb-fertig
-- **`cell_recorder.cpp`**: läuft, aber:
-  - Nur Front-180°-Scan → `back` immer Unknown ohne externen Hint (`back_is_free`-Bool)
-  - `current_position_` wird nie aktualisiert — kein Tracking während Fahrt
-  - Output ist **String** auf `/cell_record` (nicht Cell.msg auf `/Cell`)
-- **`localization.cpp`** (auf `amin-orchestrate`): Compile-Fixes gemacht, aber:
-  - `send_move()` ist Stub — keine Anbindung an plan_executor
-  - Topic-Mismatch zum cell_recorder (siehe oben)
-  - Noch nicht in ROS-Package-Struktur eingebaut
+- **`cell_recorder_v2.cpp`** (auf Pi unter `lilac_fundamentals/src/`, in CMakeLists registriert):
+  - publisht parallel Cell.msg auf Topic `Cell` und String auf `/cell_record`
+  - **KRITISCHER BUG (verifiziert 2026-05-28)**: detektiert konsistent eine `front=Wall` auch wenn physisch keine Front-Wand existiert.
+    Verifiziert in (1,1) [nur 1 echte B-Wand]: cell_recorder meldet trotzdem `front=Wall right=Wall back=Unknown left=Wall`.
+    Wahrscheinliche Ursachen: Grid-Spacing falsch erkannt; Cell-Center-Estimation greift bei Border-Proximity falsche Zelle;
+    laser_offset_x=0.12 wird zwar berücksichtigt, hilft aber nicht bei der Cell-Center-Verwechslung.
+  - Nur Front-180°-Scan → `back` immer Unknown (sauber via `cell_matches` in localization toleriert)
+  - `current_position_` weiter hardcoded auf (0,0,0)
+- **`localization_v2.cpp`** (auf Pi, in CMakeLists): Variante B vollständig:
+  - Map-Frame Heading-Tracking (kein rotated_maze mehr)
+  - `plan_exec_belief_` spiegelt plan_executor's internen `current_direction_`
+  - `relative_turn` in Quartern CCW als Bewegungs-Primitiv
+  - `cell_matches()` mit back=Unknown Toleranz
+  - execute_plan-Client, play_song/store_song-Clients, diff_drive-Stop
+  - Lost-Recovery resettet komplett
+  - Map-Spam-Fix (Log nur einmal)
+- **`plan_executor.cpp`** (auf Pi): turn_time ist undercalibriert
+  - Beobachtet: nach Anforderung von 180°-Turn ändert sich view_direction nur um 90° (Main↔Normal)
+  - Open-Loop Timing, keine Encoder-Rückkopplung
 
 ### ❌ Fehlt komplett
 - `/pose`-Publishing während Plan-Execution (Task 2)
-- Lost-Detection + Relocalize
-- Sound-Integration bei Localized/Lost
 - Map-basierte Odometry-Korrektur (nur Laser-basiert existiert)
-- `localization.launch.py`
-- Integrierter Build mit allem zusammen
+- Sound-Bestätigung im Log (Driver muss laufen für store/play_song)
+
+### 🔄 Smoke-Test Status (2026-05-28, 17:45)
+- Build OK auf Pi mit `cell_recorder_v2`, `localization_v2`, `plan_executor` als Executables
+- Launch über `ros2 launch lilac_fundamentals localization.launch.py` startet alle 3 Nodes
+- Erste Messung kommt durch, firstCell findet plausible Kandidaten
+- Move wird gesendet (execute_plan async); plan_executor turnt + drived
+- Nach Move: 0 Kandidaten überleben → Lost-Loop, weil:
+  1. cell_recorder false-positive front wall (siehe oben)
+  2. plan_executor turnt nur 90° statt 180°
+  3. Roboter driftet zu nahe an Wände → execute_plan blocked → "obstacle at 0.12-0.40m"
 
 ## Wand-Detektion Pipeline (in `wall_detection/`)
 

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <set>
@@ -40,7 +41,6 @@ class LocalizationNode : public rclcpp::Node {
             play_song_client_    = this->create_client<PlaySong>("play_song");
             store_song_client_   = this->create_client<StoreSong>("store_song");
 
-            // Defer song registration + first measurement until the executor is spinning.
             init_timer_ = this->create_wall_timer(std::chrono::seconds(1), [this]() {
                 init_timer_->cancel();
                 store_sounds();
@@ -50,6 +50,12 @@ class LocalizationNode : public rclcpp::Node {
 
     private:
         enum class Mode { GLOBAL_LOCALIZATION, LOCALIZED };
+
+        struct Candidate {
+            int row;
+            int col;
+            int heading;    // map frame: RIGHT=0, UP=1, LEFT=2, DOWN=3
+        };
 
         rclcpp::Subscription<Grid>::SharedPtr map_sub_;
         rclcpp::Subscription<Cell>::SharedPtr cell_sub_;
@@ -68,105 +74,50 @@ class LocalizationNode : public rclcpp::Node {
         Mode mode_ = Mode::GLOBAL_LOCALIZATION;
 
         Grid latest_map_;
-        bool map_received_ = false;
+        bool map_received_         = false;
+        bool map_silenced_         = false;
         Cell current_cell_;
-        bool cell_received_ = false;
+        bool cell_received_        = false;
 
-        int32_t last_move_direction_ = -1;
+        // plan_executor starts with current_direction_=1 (UP). We mirror it so we can
+        // compute the absolute direction we need to send for a given relative turn.
+        int plan_exec_belief_ = 1;
+
+        // Relative turn (quarters CCW) applied during the most recent move.
+        int last_relative_turn_ = 0;
+        bool first_move_done_ = false;
+
         std::vector<int32_t> path_;
-
-        struct Candidate {
-            int row;
-            int col;
-            int rotation;
-        };
         std::vector<Candidate> candidates_;
-
-        std::vector<std::vector<std::vector<std::vector<int32_t>>>> rotated_maze_;
 
         // ----Subscriptions----
         void map_callback(const Grid::SharedPtr msg) {
             if (map_received_) {
-                RCLCPP_INFO(this->get_logger(), "Already received our map...");
+                if (!map_silenced_) {
+                    RCLCPP_INFO(this->get_logger(), "Map already received; silencing further updates.");
+                    map_silenced_ = true;
+                }
                 return;
             }
             latest_map_ = *msg;
             map_received_ = true;
-            rotate_maze();
-            RCLCPP_INFO(this->get_logger(), "Map received, built 4 rotated copies.");
+            RCLCPP_INFO(this->get_logger(), "Map received (%zu rows).", latest_map_.rows.size());
         }
 
         void cell_callback(const Cell::SharedPtr msg) {
-            if (cell_received_) {
-                RCLCPP_INFO(this->get_logger(), "Already working on current cell...");
-                return;
-            }
+            if (cell_received_) return;
             current_cell_ = *msg;
             cell_received_ = true;
             localization();
         }
 
-        // ----Maze rotation----
-        void rotate_90(const int index) {
-            int rows = static_cast<int>(rotated_maze_[index].size());
-            int cols = static_cast<int>(rotated_maze_[index][0].size());
-
-            std::vector<std::vector<std::vector<int32_t>>> rotated(cols, std::vector<std::vector<int32_t>>(rows));
-
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    std::vector<int32_t> rotated_walls;
-                    for (int32_t w : rotated_maze_[index][i][j]) {
-                        rotated_walls.push_back((w + 1) % 4);
-                    }
-                    rotated[j][rows - 1 - i] = rotated_walls;
-                }
-            }
-
-            rotated_maze_.push_back(rotated);
+        // ----Frame conversion----
+        // Convert a robot-frame wall label (TOP/RIGHT/BOTTOM/LEFT) into the
+        // corresponding map-frame label given a robot heading h.
+        static int robot_to_map_label(int robot_lbl, int h) {
+            return (h + robot_lbl - 1 + 4) % 4;
         }
 
-        void rotate_maze() {
-            if (latest_map_.rows.empty()) {
-                RCLCPP_WARN(this->get_logger(), "Map is empty!");
-                return;
-            }
-
-            int rows = static_cast<int>(latest_map_.rows.size());
-            int cols = static_cast<int>(latest_map_.rows[0].cells.size());
-
-            std::vector<std::vector<std::vector<int32_t>>> original(rows, std::vector<std::vector<int32_t>>(cols));
-            rotated_maze_.clear();
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    original[i][j] = latest_map_.rows[i].cells[j].walls;
-                }
-            }
-            rotated_maze_.push_back(original);
-
-            for (int i = 0; i < 3; i++) {
-                rotate_90(i);
-            }
-        }
-
-        std::pair<int, int> index_to_original(int row, int col, int k) {
-            int orig_rows = static_cast<int>(latest_map_.rows.size());
-            int orig_cols = static_cast<int>(latest_map_.rows[0].cells.size());
-
-            switch(k) {
-                case 0: return {row, col};
-                case 1: return {orig_rows - 1 - col, row};
-                case 2: return {orig_rows - 1 - row, orig_cols - 1 - col};
-                case 3: return {col, orig_cols - 1 - row};
-                default: return {row, col};
-            }
-        }
-
-        int32_t rotation_to_orientation(int k) {
-            return (k + 1) % 4;
-        }
-
-        // ----Localization helpers----
         std::pair<int,int> direction_to_index(int32_t dir) {
             switch (dir) {
                 case Cell::TOP:    return {-1,  0};
@@ -177,20 +128,38 @@ class LocalizationNode : public rclcpp::Node {
             }
         }
 
+        // ----Cell matching----
+        // observed walls are in robot frame; map walls are in map frame.
+        // We accept the match if every observed wall corresponds to a map wall,
+        // and any map wall not seen lies in the back direction (back=Unknown is OK).
+        bool cell_matches(const std::vector<int32_t>& obs_walls, int h,
+                          const std::vector<int32_t>& map_walls) {
+            std::set<int> obs_in_map;
+            for (int w : obs_walls) obs_in_map.insert(robot_to_map_label(w, h));
+            std::set<int> mw(map_walls.begin(), map_walls.end());
+
+            for (int w : obs_in_map) {
+                if (!mw.count(w)) return false;
+            }
+            const int back_in_map = (h + 2) % 4;  // robot BOTTOM -> map (h+2)%4
+            for (int w : mw) {
+                if (!obs_in_map.count(w) && w != back_in_map) return false;
+            }
+            return true;
+        }
+
+        // ----Localization helpers----
         void firstCell() {
-            std::set<int32_t> observed(current_cell_.walls.begin(), current_cell_.walls.end());
             candidates_.clear();
+            int rows = static_cast<int>(latest_map_.rows.size());
+            int cols = static_cast<int>(latest_map_.rows[0].cells.size());
 
-            for (int k = 0; k < static_cast<int>(rotated_maze_.size()); k++) {
-                int rows = static_cast<int>(rotated_maze_[k].size());
-                int cols = static_cast<int>(rotated_maze_[k][0].size());
-
-                for (int i = 0; i < rows; i++) {
-                    for (int j = 0; j < cols; j++) {
-                        auto& rw = rotated_maze_[k][i][j];
-                        std::set<int32_t> map_walls(rw.begin(), rw.end());
-                        if (map_walls == observed) {
-                            candidates_.push_back({i, j, k});
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    auto& mw = latest_map_.rows[r].cells[c].walls;
+                    for (int h = 0; h < 4; h++) {
+                        if (cell_matches(current_cell_.walls, h, mw)) {
+                            candidates_.push_back({r, c, h});
                         }
                     }
                 }
@@ -199,43 +168,62 @@ class LocalizationNode : public rclcpp::Node {
         }
 
         void update_candidates() {
-            std::set<int32_t> observed(current_cell_.walls.begin(), current_cell_.walls.end());
-            auto [di, dj] = direction_to_index(last_move_direction_);
+            const int rt = last_relative_turn_;
+            int rows = static_cast<int>(latest_map_.rows.size());
+            int cols = static_cast<int>(latest_map_.rows[0].cells.size());
 
             std::vector<Candidate> surviving;
             for (auto& c : candidates_) {
-                int ni = c.row + di;
-                int nj = c.col + dj;
+                int new_h = (c.heading + rt) % 4;
+                auto [di, dj] = direction_to_index(new_h);
+                int new_r = c.row + di;
+                int new_c = c.col + dj;
+                if (new_r < 0 || new_r >= rows || new_c < 0 || new_c >= cols) continue;
 
-                int rrows = static_cast<int>(rotated_maze_[c.rotation].size());
-                int rcols = static_cast<int>(rotated_maze_[c.rotation][0].size());
-                if (ni < 0 || ni >= rrows || nj < 0 || nj >= rcols)
-                    continue;
+                auto& pre_walls = latest_map_.rows[c.row].cells[c.col].walls;
+                if (std::find(pre_walls.begin(), pre_walls.end(), new_h) != pre_walls.end()) {
+                    continue;  // candidate's hypothesis says we'd have driven through a wall
+                }
 
-                auto& rw = rotated_maze_[c.rotation][ni][nj];
-                std::set<int32_t> map_walls(rw.begin(), rw.end());
-                if (map_walls == observed) {
-                    surviving.push_back({ni, nj, c.rotation});
+                auto& new_walls = latest_map_.rows[new_r].cells[new_c].walls;
+                if (cell_matches(current_cell_.walls, new_h, new_walls)) {
+                    surviving.push_back({new_r, new_c, new_h});
                 }
             }
-
             candidates_ = surviving;
             RCLCPP_INFO(this->get_logger(), "After move: %zu candidate(s) remain", candidates_.size());
         }
 
-        int32_t choose_move_direction() {
-            std::set<int32_t> walls(current_cell_.walls.begin(), current_cell_.walls.end());
-            for (int32_t dir : {Cell::TOP, Cell::RIGHT, Cell::BOTTOM, Cell::LEFT}) {
-                if (walls.find(dir) == walls.end())
-                    return dir;
+        // Pick a relative turn (quarters CCW) corresponding to a robot-frame
+        // direction that is free in the observation and lands inside the map for
+        // the leading candidate. Returns -1 if no move is possible.
+        int choose_relative_turn() {
+            if (candidates_.empty()) return -1;
+            std::set<int> obs(current_cell_.walls.begin(), current_cell_.walls.end());
+            int rows = static_cast<int>(latest_map_.rows.size());
+            int cols = static_cast<int>(latest_map_.rows[0].cells.size());
+
+            // Preference order in robot frame: forward, right, left, back.
+            for (int d_robot : {1, 0, 2, 3}) {
+                if (obs.count(d_robot)) continue;  // wall directly in this direction
+                int rt = (d_robot - 1 + 4) % 4;    // quarter turns CCW
+                int new_h = (candidates_[0].heading + rt) % 4;
+                auto [di, dj] = direction_to_index(new_h);
+                int nr = candidates_[0].row + di;
+                int nc = candidates_[0].col + dj;
+                if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
+                return rt;
             }
             return -1;
         }
 
         // ----Movement orchestration----
-        void send_move(int32_t direction) {
-            last_move_direction_ = direction;
-            path_.push_back(direction);
+        void send_move(int relative_turn) {
+            int d_map = (plan_exec_belief_ + relative_turn) % 4;
+            last_relative_turn_ = relative_turn;
+            plan_exec_belief_ = d_map;
+            first_move_done_ = true;
+            path_.push_back(d_map);
 
             if (!execute_plan_client_->wait_for_service(std::chrono::seconds(1))) {
                 RCLCPP_WARN(this->get_logger(), "execute_plan service unavailable; skipping move");
@@ -243,8 +231,10 @@ class LocalizationNode : public rclcpp::Node {
             }
 
             auto req = std::make_shared<ExecutePlan::Request>();
-            req->plan = {direction};
-            RCLCPP_INFO(this->get_logger(), "Requesting move in direction %d", direction);
+            req->plan = {d_map};
+            RCLCPP_INFO(this->get_logger(),
+                "Requesting move: relative_turn=%d, d_map=%d (plan_exec_belief now %d)",
+                relative_turn, d_map, plan_exec_belief_);
 
             execute_plan_client_->async_send_request(req,
                 [this](rclcpp::Client<ExecutePlan>::SharedFuture future) {
@@ -303,8 +293,9 @@ class LocalizationNode : public rclcpp::Node {
             stop_motors();
             play_song(SONG_LOST);
             path_.clear();
-            last_move_direction_ = -1;
             candidates_.clear();
+            first_move_done_ = false;
+            last_relative_turn_ = 0;
             mode_ = Mode::GLOBAL_LOCALIZATION;
             request_cell_measurement();
         }
@@ -317,7 +308,7 @@ class LocalizationNode : public rclcpp::Node {
                 return;
             }
 
-            if (path_.empty()) {
+            if (!first_move_done_) {
                 RCLCPP_INFO(this->get_logger(), "First cell received!");
                 firstCell();
             } else {
@@ -333,8 +324,8 @@ class LocalizationNode : public rclcpp::Node {
 
             if (candidates_.size() == 1) {
                 RCLCPP_INFO(this->get_logger(),
-                    "Localized! Rotated-copy position: row=%d col=%d rotation=%d",
-                    candidates_[0].row, candidates_[0].col, candidates_[0].rotation);
+                    "Localized! row=%d col=%d heading=%d",
+                    candidates_[0].row, candidates_[0].col, candidates_[0].heading);
                 stop_motors();
                 publish_pose();
                 play_song(SONG_LOCALIZED);
@@ -342,26 +333,22 @@ class LocalizationNode : public rclcpp::Node {
                 return;
             }
 
-            int32_t dir = choose_move_direction();
-            if (dir == -1) {
+            int rt = choose_relative_turn();
+            if (rt == -1) {
                 RCLCPP_WARN(this->get_logger(), "Dead end – cannot move anywhere!");
                 return;
             }
-            send_move(dir);
+            send_move(rt);
         }
 
         void publish_pose() {
             if (candidates_.size() != 1) return;
-
             auto& c = candidates_[0];
-            auto [orig_row, orig_col] = index_to_original(c.row, c.col, c.rotation);
-
             Pose pose;
-            pose.row         = orig_row;
-            pose.column      = orig_col;
-            pose.orientation = rotation_to_orientation(c.rotation);
+            pose.row         = c.row;
+            pose.column      = c.col;
+            pose.orientation = c.heading;
             pose_pub_->publish(pose);
-
             RCLCPP_INFO(this->get_logger(),
                 "Pose published: row=%d col=%d orientation=%d",
                 pose.row, pose.column, pose.orientation);
