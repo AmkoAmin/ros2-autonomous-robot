@@ -1,266 +1,410 @@
 #include <cstdlib>
+#include <chrono>
 #include <set>
+#include <utility>
+#include <vector>
+
 #include "rclcpp/rclcpp.hpp"
+#include "std_msgs/msg/bool.hpp"
+
 #include "lilac_fundamentals/msg/grid.hpp"
 #include "lilac_fundamentals/msg/cell.hpp"
 #include "lilac_fundamentals/msg/pose.hpp"
+#include "lilac_fundamentals/srv/execute_plan.hpp"
+
+#include "create_fundamentals/srv/diff_drive.hpp"
+#include "create_fundamentals/srv/play_song.hpp"
+#include "create_fundamentals/srv/store_song.hpp"
 
 using Grid = lilac_fundamentals::msg::Grid;
 using Cell = lilac_fundamentals::msg::Cell;
 using Pose = lilac_fundamentals::msg::Pose;
+using ExecutePlan = lilac_fundamentals::srv::ExecutePlan;
+using DiffDrive   = create_fundamentals::srv::DiffDrive;
+using PlaySong    = create_fundamentals::srv::PlaySong;
+using StoreSong   = create_fundamentals::srv::StoreSong;
 
 class LocalizationNode : public rclcpp::Node {
     public:
-        LocalizationNode() : Node("localization_node") {
+        LocalizationNode() : Node("localization") {
             map_sub_ = this->create_subscription<Grid>("map", 1, std::bind(&LocalizationNode::map_callback, this, std::placeholders::_1));
             cell_sub_ = this->create_subscription<Cell>("Cell", 1, std::bind(&LocalizationNode::cell_callback, this, std::placeholders::_1));
             pose_pub_ = this->create_publisher<Pose>("pose", 1);
+            
+            measure_req_pub_  = this->create_publisher<std_msgs::msg::Bool>("measure_cell_request", 1);
+
+            execute_plan_client_ = this->create_client<ExecutePlan>("execute_plan");
+            diff_drive_client_   = this->create_client<DiffDrive>("diff_drive");
+            play_song_client_    = this->create_client<PlaySong>("play_song");
+            store_song_client_   = this->create_client<StoreSong>("store_song");
+
+
+            // Defer song registration + first measurement until the executor is spinning.
+            init_timer_ = this->create_wall_timer(std::chrono::seconds(1), [this]() {
+                init_timer_->cancel();
+                store_sounds();
+                request_cell_measurement();
+            });
         };
 
     private:
-    rclcpp::Subscription<Grid>::SharedPtr map_sub_;
-    rclcpp::Subscription<Cell>::SharedPtr cell_sub_;
-    rclcpp::Publisher<Pose>::SharedPtr pose_pub_;
+        enum class Mode { GLOBAL_LOCALIZATION, LOCALIZED };
 
-    Grid latest_map_;
-    bool map_received_ = false;
-    Cell current_cell_;
-    bool cell_received_ = false;
+        rclcpp::Subscription<Grid>::SharedPtr map_sub_;
+        rclcpp::Subscription<Cell>::SharedPtr cell_sub_;
+        rclcpp::Publisher<Pose>::SharedPtr pose_pub_;
+        rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr measure_req_pub_;
 
-    int32_t last_move_direction_ = -1;
-    std::vector<int32_t> path_;
+        rclcpp::Client<ExecutePlan>::SharedPtr execute_plan_client_;
+        rclcpp::Client<DiffDrive>::SharedPtr   diff_drive_client_;
+        rclcpp::Client<PlaySong>::SharedPtr    play_song_client_;
+        rclcpp::Client<StoreSong>::SharedPtr   store_song_client_;
+        rclcpp::TimerBase::SharedPtr init_timer_;
 
-    struct Candidate {
-        int row;
-        int col;
-        int rotation;
-    };
-    std::vector<Candidate> candidates_;
+        static constexpr uint8_t SONG_LOCALIZED = 0;
+        static constexpr uint8_t SONG_LOST      = 1;
 
-    std::vector<std::vector<std::vector<std::vector<int32_t>>>> rotated_maze_;
+        Mode mode_ = Mode::GLOBAL_LOCALIZATION;
 
-    void map_callback(const Grid::SharedPtr msg) {
-        if (map_received_) {
-            RCLCPP_INFO(this->get_logger(), "Already received our map...");
-            return;
-        }
-        latest_map_ = *msg;
-        map_received_ = true;
-        rotate_maze();
-        RCLCPP_INFO(this->get_logger(), "Map received, built 4 rotated copies.");
-    }
+        Grid latest_map_;
+        bool map_received_ = false;
+        Cell current_cell_;
+        bool cell_received_ = false;
 
-    // TODO: Clear out the confusion about communication between localizer, movement and cell detector
-    void cell_callback(const Cell::SharedPtr msg) {
-        if (cell_received_) {
-            RCLCPP_INFO(this->get_logger(), "Already working on current cell...");
-            return;
-        }
-        current_cell_ = *msg;
-        cell_received_ = true;
-        localization();
-    }
+        int32_t last_move_direction_ = -1;
+        std::vector<int32_t> path_;
 
-    // ----Maze rotation----
-    void rotate_90(const int index) {
-        int rows = rotated_maze_[index].size();
-        int cols = rotated_maze_[index][0].size();
+        struct Candidate {
+            int rotation;
+            int row;
+            int col;
+        };
+        std::vector<Candidate> candidates_;
 
-        std::vector<std::vector<std::vector<int32_t>>> rotated(cols, std::vector<std::vector<int32_t>>(rows));
+        std::vector<std::vector<std::vector<std::vector<int32_t>>>> rotated_maze_;
 
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
-                std::vector<int32_t> rotated_walls;
-                for (int32_t w : rotated_maze_[index][i][j]) {
-                    rotated_walls.push_back((w + 1) % 4);
-                }
-                rotated[j][rows - 1 - i] = rotated_walls;
+        void map_callback(const Grid::SharedPtr msg) {
+            if (map_received_) {
+                RCLCPP_INFO(this->get_logger(), "Already received our map...");
+                return;
             }
+            latest_map_ = *msg;
+            map_received_ = true;
+            rotate_maze();
+            RCLCPP_INFO(this->get_logger(), "Map received, built 4 rotated copies.");
         }
 
-        rotated_maze_.push_back(rotated);
-    }
-
-    void rotate_maze() {
-        if (latest_map_.rows.empty()) {
-            RCLCPP_WARN(this->get_logger(), "Map is empty!");
-            return;
-        }
-
-        int rows = latest_map_.rows.size();
-        int cols = latest_map_.rows[0].cells.size();
-
-        std::vector<std::vector<std::vector<int32_t>>> original(rows, std::vector<std::vector<int32_t>>(cols));
-        rotated_maze_.clear();
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
-                original[i][j] = latest_map_.rows[i].cells[j].walls;
+        // TODO: Clear out the confusion about communication between localizer, movement and cell detector
+        void cell_callback(const Cell::SharedPtr msg) {
+            if (cell_received_) {
+                RCLCPP_INFO(this->get_logger(), "Already working on current cell...");
+                return;
             }
+            if (mode_ == Mode::LOCALIZED) return;
+            current_cell_ = *msg;
+            cell_received_ = true;
+            if (!path_empty()) {
+                translate_observed_cell();
+            }
+            localization();
         }
-        rotated_maze_.push_back(original);
 
-        for (int i = 0; i < 3; i++) {
-            rotate_90(i);
-        }
-    }
+        // ----Maze rotation----
+        void rotate_90(const int index) {
+            int rows = rotated_maze_[index].size();
+            int cols = rotated_maze_[index][0].size();
 
-    std::pair<int, int> index_to_original(int row, int col, int k) {
-        int orig_rows = latest_map_.rows.size();
-        int orig_cols = latest_map_.rows[0].size();
-
-        switch(k) {
-            case 0: return {row, col};
-            case 1: return {orig_rows - 1 - col, row};
-            case 2: return {orig_rows - 1 - row, orig_cols - 1 - col};
-            case 3: return {col, orig_cols - 1 - row};
-            default: return {row, col};
-        }
-    }
-
-    int32_t rotation_to_orientation(int k) {
-        return (k + 1) % 4;
-    }
-
-    // ----Localization helpers----
-    std::pair<int,int> direction_to_index(int32_t dir) {
-        switch (dir) {
-            case TOP:    return {-1,  0};
-            case RIGHT:  return { 0, +1};
-            case BOTTOM: return {+1,  0};
-            case LEFT:   return { 0, -1};
-            default:     return { 0,  0};
-        }
-    }
-
-    void firstCell() {
-        std::set<int32_t> observed(current_cell_.walls.begin(), current_cell_.walls.end());
-        candidates_.clear();
-
-        for (int k = 0; k < rotated_maze_.size(); k++) {
-            int rows = rotated_maze_[k].size();
-            int cols = rotated_maze_[k][0].size();
+            std::vector<std::vector<std::vector<int32_t>>> rotated(cols, std::vector<std::vector<int32_t>>(rows));
 
             for (int i = 0; i < rows; i++) {
                 for (int j = 0; j < cols; j++) {
-                    auto& rw = rotated_maze_[k][i][j];
-                    std::set<int32_t> map_walls(rw.begin(), rw.end());
-                    if (map_walls == observed) {
-                        candidates_.push_back({k, i, j});
+                    std::vector<int32_t> rotated_walls;
+                    for (int32_t w : rotated_maze_[index][i][j]) {
+                        rotated_walls.push_back((w + 1) % 4);
+                    }
+                    rotated[j][rows - 1 - i] = rotated_walls;
+                }
+            }
+
+            rotated_maze_.push_back(rotated);
+        }
+
+        void rotate_maze() {
+            if (latest_map_.rows.empty()) {
+                RCLCPP_WARN(this->get_logger(), "Map is empty!");
+                return;
+            }
+
+            int rows = latest_map_.rows.size();
+            int cols = latest_map_.rows[0].cells.size();
+
+            std::vector<std::vector<std::vector<int32_t>>> original(rows, std::vector<std::vector<int32_t>>(cols));
+            rotated_maze_.clear();
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < cols; j++) {
+                    original[i][j] = latest_map_.rows[i].cells[j].walls;
+                }
+            }
+            rotated_maze_.push_back(original);
+
+            for (int i = 0; i < 3; i++) {
+                rotate_90(i);
+            }
+        }
+
+        std::pair<int, int> index_to_original(int row, int col, int k) {
+            int orig_rows = latest_map_.rows.size();
+            int orig_cols = latest_map_.rows[0].cells.size();
+
+            switch(k) {
+                case 0: return {row, col};
+                case 1: return {orig_rows - 1 - col, row};
+                case 2: return {orig_rows - 1 - row, orig_cols - 1 - col};
+                case 3: return {col, orig_cols - 1 - row};
+                default: return {row, col};
+            }
+        }
+
+        int32_t rotation_to_orientation(int k) {
+            return (k + 1) % 4;
+        }
+
+        // ----Localization helpers----
+        void translate_observed_cell() {
+            std::vector<int32_t> translated;
+
+            for (auto w : current_cell_.walls) {
+                translated.push_back((w - 1 + last_move_direction_) % 4);
+            }
+
+            current_cell_.walls = translated;
+        }
+
+        std::pair<int,int> direction_to_index(int32_t dir) {
+            switch (dir) {
+                case Cell::TOP:    return {-1,  0};
+                case Cell::RIGHT:  return { 0, +1};
+                case Cell::BOTTOM: return {+1,  0};
+                case Cell::LEFT:   return { 0, -1};
+                default:     return { 0,  0};
+            }
+        }
+
+        void first_cell() {
+            std::set<int32_t> observed(current_cell_.walls.begin(), current_cell_.walls.end());
+            candidates_.clear();
+
+            for (int k = 0; k < rotated_maze_.size(); k++) {
+                int rows = rotated_maze_[k].size();
+                int cols = rotated_maze_[k][0].size();
+
+                for (int i = 0; i < rows; i++) {
+                    for (int j = 0; j < cols; j++) {
+                        auto& rw = rotated_maze_[k][i][j];
+                        std::set<int32_t> map_walls(rw.begin(), rw.end());
+                        if (map_walls == observed) {
+                            candidates_.push_back({k, i, j});
+                        } elif (std::count(map_walls.begin(), map_walls.end(), 3) > 0/* TODO: map_walls without B matches it is also a candidate*/) {
+                            std::set<int32_t> without_bottom = map_walls;
+                            without_bottom.erase(3);
+                            if (without_bottom == observed) {
+                                candidates_.push_back({k, i, j});
+                            }
+                        }
                     }
                 }
             }
+            RCLCPP_INFO(this->get_logger(), "First cell: %zu candidates", candidates_.size());
         }
-        RCLCPP_INFO(this->get_logger(), "First cell: %zu candidates", candidates_.size());
-    }
 
-    void update_candidates() {
-        std::set<int32_t> observed(current_cell_.walls.begin(), current_cell_.walls.end());
-        auto [di, dj] = direction_to_delta(last_move_direction_);
+        void update_candidates() {
+            std::set<int32_t> observed(current_cell_.walls.begin(), current_cell_.walls.end());
+            auto [di, dj] = direction_to_index(last_move_direction_);
 
-        std::vector<Candidate> surviving;
-        for (auto& c : candidates_) {
-            int ni = c.row + di;
-            int nj = c.col + dj;
+            std::vector<Candidate> surviving;
+            for (auto& c : candidates_) {
+                int ni = c.row + di;
+                int nj = c.col + dj;
 
-            if (ni < 0 || ni >= rotated_maze_[c.rotation].size() || nj < 0 || nj > rotated_maze_[c.rotation][0].size())
-                continue;
+                if (ni < 0 || ni >= rotated_maze_[c.rotation].size() || nj < 0 || nj >= rotated_maze_[c.rotation][0].size())
+                    continue;
 
-            auto& rw = rotated_maze_[c.rotation][ni][nj];
-            std::set<int32_t> map_walls(rw.begin(), rw.end());
-            if (map_walls == observed) {
-                surviving.push_back({ni, nj, c.rotation});
+                auto& rw = rotated_maze_[c.rotation][ni][nj];
+                std::set<int32_t> map_walls(rw.begin(), rw.end());
+                if (map_walls == observed) {
+                    surviving.push_back({c.rotation, ni, nj});
+                }
             }
+            
+            candidates_ = surviving;
+            RCLCPP_INFO(this->get_logger(), "After move: %zu candidate(s) remain", candidates_.size());
+        }
+
+        int32_t choose_move_direction() {
+            std::set<int32_t> walls(current_cell_.walls.begin(), current_cell_.walls.end());
+            int32_t check = -1;
+            if (path.empty()) {
+                for (int32_t dir : {Cell::TOP, Cell::RIGHT, Cell::LEFT}) {
+                    if (walls.find(dir) == walls.end())
+                        return dir;
+                }
+                return 3;
+            }
+
+            for (int32_t dir : {Cell::TOP, Cell::RIGHT, Cell::BOTTOM, Cell::LEFT}) {
+                if (((Cell::BOTTOM -1 + last_move_direction_)%4) == dir) {
+                    check = dir;
+                    continue;
+                }
+                if (walls.find(dir) == walls.end())
+                    return dir;
+            }
+            return check;
+        }
+
+        void send_move(int32_t direction) {
+            last_move_direction_ = direction;
+            path_.push_back(direction);
+
+            if (!execute_plan_client_->wait_for_service(std::chrono::seconds(1))) {
+                RCLCPP_WARN(this->get_logger(), "execute_plan service unavailable; skipping move");
+                return;
+            }
+
+            auto req = std::make_shared<ExecutePlan::Request>();
+            req->plan = {direction};
+            RCLCPP_INFO(this->get_logger(), "Requesting move in direction %d", direction);
+
+            execute_plan_client_->async_send_request(req,
+                [this](rclcpp::Client<ExecutePlan>::SharedFuture future) {
+                    auto res = future.get();
+                    if (!res->success) {
+                        RCLCPP_WARN(this->get_logger(), "execute_plan failed (path blocked) – treating as lost");
+                        on_lost();
+                        return;
+                    }
+                    RCLCPP_INFO(this->get_logger(), "Move complete – requesting next cell measurement");
+                    request_cell_measurement();
+                });
         }
         
-        candidates_ = surviving;
-        RCLCPP_INFO(this->get_logger(), "After move: %zu candidate(s) remain", candidates_.size();
-    }
-
-    int32_t choose_move_direction() {
-        std::set<int32_t> walls(current_cell_.walls.begin(), current_cell_.walls.end());
-        for (int32_t dir : {TOP, RIGHT, BOTTOM, LEFT}) {
-            if (walls.find(dir) == walls.end())
-                return dir;
+        void request_cell_measurement() {
+            std_msgs::msg::Bool msg;
+            msg.data = false;
+            measure_req_pub_->publish(msg);
         }
-        return -1;
-    }
 
-    void send_move(int32_t direction) {
-        last_move_direction_ = direction;
-        // TODO: send move to wherever it is executed
-    }
+        void stop_motors() {
+            if (!diff_drive_client_->wait_for_service(std::chrono::milliseconds(200))) return;
+            auto req = std::make_shared<DiffDrive::Request>();
+            req->left  = 0.0f;
+            req->right = 0.0f;
+            diff_drive_client_->async_send_request(req);
+        }
 
-    // ----Main Localization----
-    void localization() {
-        if (!map_received_) {
-            RCLCPP_INFO(this->get_logger(), "Without a map I can't do nothing :(");
+        // ----Sounds----
+        void store_sounds() {
+            if (!store_song_client_->wait_for_service(std::chrono::seconds(2))) {
+                RCLCPP_WARN(this->get_logger(), "store_song unavailable; sounds disabled");
+                return;
+            }
+            auto localized = std::make_shared<StoreSong::Request>();
+            localized->number = SONG_LOCALIZED;
+            localized->song   = {60, 16, 64, 16, 67, 32};
+            store_song_client_->async_send_request(localized);
+
+            auto lost = std::make_shared<StoreSong::Request>();
+            lost->number = SONG_LOST;
+            lost->song   = {72, 16, 66, 16, 60, 32};
+            store_song_client_->async_send_request(lost);
+        }
+
+        void play_song(uint8_t number) {
+            if (!play_song_client_->wait_for_service(std::chrono::milliseconds(200))) return;
+            auto req = std::make_shared<PlaySong::Request>();
+            req->number = number;
+            play_song_client_->async_send_request(req);
+        }
+
+        // ----Lost handling----
+        void on_lost() {
+            RCLCPP_WARN(this->get_logger(), "Lost – resetting localization state");
+            stop_motors();
+            play_song(SONG_LOST);
+            path_.clear();
+            last_move_direction_ = -1;
+            candidates_.clear();
+            mode_ = Mode::GLOBAL_LOCALIZATION;
+            request_cell_measurement();
+        }
+
+
+
+        // ----Main Localization----
+        void localization() {
+            if (!map_received_) {
+                RCLCPP_INFO(this->get_logger(), "Without a map I can't do nothing :(");
+                cell_received_ = false;
+                return;
+            }
+
+            if (path_.empty()) {
+                RCLCPP_INFO(this->get_logger(), "First cell received!");
+                first_cell();
+            } else {
+                update_candidates();
+            }
+
             cell_received_ = false;
-            return;
+
+            if (candidates_.empty()) {
+                RCLCPP_INFO(this->get_logger(), "Lost! Zero candidates.");
+                on_lost();
+                return;
+            }
+
+            if (candidates_.size() == 1) {
+                RCLCPP_INFO(this->get_logger(), "Localized! Rotated-copy position: row=%d col=%d rotation=%d", candidates_[0].row, candidates_[0].col, candidates_[0].rotation);
+                stop_motors();
+                publish_pose();
+                play_song(SONG_LOCALIZED);
+                mode_ = Mode::LOCALIZED;
+                return;
+
+            }
+            
+            int32_t dir = choose_move_direction();
+            if (dir == -1) {
+                RCLCPP_WARN(this->get_logger(), "Dead end - cannot move anywhere!");
+                return;
+            }
+            send_move(dir);
         }
 
-        if (path_.empty()) {
-            RCLCPP_INFO(this->get_logger(), "First cell received!");
-            firstCell();
-        } else {
-            update_candidates();
+        void publish_pose() {
+            if (candidates_.size() != 1) return;
+
+            auto& c = candidates_[0];
+            auto [orig_row, orig_col] = index_to_original(c.row, c.col, c.rotation);
+
+            Pose pose;
+            pose.row = orig_row;
+            pose.column = orig_col;
+            pose.orientation = rotation_to_orientation(c.rotation);
+            pose_pub_->publish(pose);
+
+            RCLCPP_INFO(this->get_logger(), "Pose published: row=%d col=%d orientation=%d", pose.row, pose.column, pose.orientation);
         }
-
-        // if (cell_received_) {
-        //     if (visited_cells_.size() == 0) {
-
-        //     } else {
-        //         // TODO: Find way to combine the info received from two cells
-        //         path
-        //         RCLCPP_INFO(this->get_logger(), "We got more cells!");
-        //     }
-        //     visited_cells_.push_back(current_cell_);
-        // } else {
-        //     RCLCPP_INFO(this->get_logger(), "We have not yet recognized any new cells...");
-        // }
-
-        cell_received_ = false;
-        if (candidates_.empty()) {
-            RCLCPP_INFO(this->get_logger(), "Lost! Zero candidates.");
-            return;
-        }
-
-        if (candidates_.size() == 1) {
-            RCLCPP_INFO(this->get_logger(), "Localized! Rotated-copy position: row=%d col=%d rotation=%d", candidates_[0].row, candidates_[0].col, candidates_[0].rotation);
-            publish_pose();
-            return;
-
-        }
-        
-        int32_t dir = choose_move_direction();
-        if (dir == -1) {
-            RCLCPP_WARN(this->get_logger(), "Dead end - cannot move anywhere!");
-            return;
-        }
-        send_move(dir);
-    }
-
-    void publish_pose() {
-        if (candidates_.size() != 1) return;
-
-        auto& c = candidates_[0];
-        auto [orig_row, orig_col] = rotated_to_original(c.row, c.col c.rotation);
-
-        Pose pose;
-        pose.row = orig_row;
-        pose.column = orig_col;
-        pose.orientation = rotation_to_orientation(c.rotation);
-        pose_pub_->publish(pose);
-
-        RCLCPP_INFO(this->get_logger(), "Pose published: row=%d col=%d orientation=%d", pose.row, pose.column, pose.orientation);
-    }
 };
 
 int main(int argc, char ** argv) {
     rclcpp::init(argc, argv);
 
-    rclcpp::spin(std::make_shared<LocalizationNode>());
+    auto node = std::make_shared<LocalizationNode>();
+    rclcpp::executors::MultiThreadedExecutor executor;
+    executor.add_node(node);
+    executor.spin();
 
     rclcpp::shutdown();
-
     return 0;
 }
