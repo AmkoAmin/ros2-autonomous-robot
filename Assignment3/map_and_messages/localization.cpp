@@ -102,6 +102,11 @@ class LocalizationNode : public rclcpp::Node {
             latest_map_ = *msg;
             map_received_ = true;
             RCLCPP_INFO(this->get_logger(), "Map received (%zu rows).", latest_map_.rows.size());
+
+            if (!first_move_done_ && mode_ == Mode::GLOBAL_LOCALIZATION) {
+                RCLCPP_INFO(this->get_logger(), "Map arrived after first cell; re-triggering measurement.");
+                request_cell_measurement();
+            }
         }
 
         void cell_callback(const Cell::SharedPtr msg) {

@@ -11,16 +11,16 @@ ssh lilac@192.168.0.14
 - ROS-Packages: `~/lilac_ws/src/{create_fundamentals,lilac_fundamentals}/`
 - Pi-Stand entspricht weitgehend Branch `wall-detection-finni` (zuletzt am 2026-05-28 als Snapshot committed)
 
-## Branch-Übersicht (Stand 2026-05-28)
+## Branch-Übersicht (Stand 2026-05-29)
 
 | Branch | Inhalt |
 |---|---|
 | `main` | Minimale Basis: Assignment1/, Msgs, map.txt, publish_map.py |
 | `wall-detection-finni` | **Pi-Snapshot** mit vollständigem ROS-Package, wall_detection-Modul, plan_executor, cell_recorder, smooth_trajectory |
 | `assignment3-localization-algorithm` | `Assignment3/map_and_messages/localization.cpp` (WIP) |
-| `finn_cell` | `Assignment3/map_and_messages/cell_recorder.cpp` (ältere Version) |
+| `finn_cell` | `Assignment3/map_and_messages/cell_recorder.cpp` (ältere Grid-basierte Version) |
 | `finn_smooth` | `smooth_trajectory_node.cpp` mit P-Controller-Wandhalten |
-| `amin-orchestrate` | **AKTUELL** — Variante B (Map-Frame Tracking) in localization.cpp, Cell.msg-Bridge in cell_recorder.cpp, `localization.launch.py`. HEAD = `8f19c47` (lokal), `4d380a3` (remote) |
+| `amin-orchestrate` | **AKTUELL** — cell_recorder **komplett neu**: 3-Sektor-Hough-Cluster-Ansatz (Front/Left/Right, je 30° Sektor, Roboter-Frame, kein Grid mehr). localization.cpp mit Map-Race-Fix. Lokal uncommitted gegenüber HEAD = `5f1c5df` |
 
 `launcher`, `wanderer`, `quick-50cm`, `assignment2-task1-plan-to-movement` sind für Assignment 3 nicht relevant.
 
@@ -36,22 +36,19 @@ ssh lilac@192.168.0.14
 ### ✅ Funktioniert
 - create_fundamentals (Treiber, Services für diff_drive, store_song, play_song)
 - Laser auf `/scan_filtered`
-- `wall_detection/`-Modul: Hough → Clustering → Feld-Detection → Grid-Extraktion → Cell-Extraction
-- `plan_executor` (execute_plan-Service)
+- `wall_detection/`-Modul (Hough-Library: `buildPointHoughTable` + `findBestClusters` werden vom neuen cell_recorder weitergenutzt; die Grid-/Feld-/Cell-Extraction-Stufen darüber werden nicht mehr aufgerufen)
+- `plan_executor` (execute_plan-Service) — laut Amin **korrekt kalibriert** (Stand 2026-05-29), 180°-Turn-Problem aus CLAUDE.md alt ist nicht mehr aktuell
 - `smooth_trajectory_node` mit Wand-Following (P-Controller auf `finn_smooth`)
-- `cell_recorder` läuft, getuned — aber siehe Problem unten
 - Sound-Infrastruktur (example_song.py als Referenz)
-
-### 🟡 Halb-fertig
-- **`cell_recorder_v2.cpp`** (auf Pi unter `lilac_fundamentals/src/`, in CMakeLists registriert):
-  - publisht parallel Cell.msg auf Topic `Cell` und String auf `/cell_record`
-  - **KRITISCHER BUG (verifiziert 2026-05-28)**: detektiert konsistent eine `front=Wall` auch wenn physisch keine Front-Wand existiert.
-    Verifiziert in (1,1) [nur 1 echte B-Wand]: cell_recorder meldet trotzdem `front=Wall right=Wall back=Unknown left=Wall`.
-    Wahrscheinliche Ursachen: Grid-Spacing falsch erkannt; Cell-Center-Estimation greift bei Border-Proximity falsche Zelle;
-    laser_offset_x=0.12 wird zwar berücksichtigt, hilft aber nicht bei der Cell-Center-Verwechslung.
-  - Nur Front-180°-Scan → `back` immer Unknown (sauber via `cell_matches` in localization toleriert)
-  - `current_position_` weiter hardcoded auf (0,0,0)
-- **`localization_v2.cpp`** (auf Pi, in CMakeLists): Variante B vollständig:
+- **`cell_recorder_v2.cpp`** komplett umgebaut (2026-05-29):
+  - 3-Sektor-Ansatz im **Roboter-Frame**: Front (±15° um 0°), Left (±15° um +90°), Right (±15° um -90°)
+  - Pro Sektor: Scan-Punkte sammeln → `buildPointHoughTable` mit θ ∈ Wand-Normal ±30° → `findBestClusters` → Cluster mit höchster Score
+  - Geometrie-Test: Schnittpunkt der Hough-Linie mit Sektor-Mittelachse muss in Distanz-Fenster liegen
+  - Default-Fenster: Front **0.16–0.36 m**, Seiten **0.22–0.46 m** (Amin getuned, +6 cm Erweiterung je Seite)
+  - Output: `Cell.msg` mit walls[] (Cell::TOP/LEFT/RIGHT-Konstanten) + Debug-String auf `/cell_record` mit `name=Wall|Free(pts=…, rho=…, theta=…, score=…, intersect=…)` pro Sektor
+  - Komplett stateless bzgl. Pose: kein `current_position_`, kein `laser_offset_x`, keine Welt-Transformation, kein `view_direction`, kein Grid
+  - Back-Sektor wird gar nicht gemessen → `Cell::BOTTOM` wird nie publishet (localization toleriert via `cell_matches`)
+- **`localization_v2.cpp`** (auf Pi unter `localization_v2.cpp`): Variante B + Map-Race-Fix (2026-05-29):
   - Map-Frame Heading-Tracking (kein rotated_maze mehr)
   - `plan_exec_belief_` spiegelt plan_executor's internen `current_direction_`
   - `relative_turn` in Quartern CCW als Bewegungs-Primitiv
@@ -59,46 +56,53 @@ ssh lilac@192.168.0.14
   - execute_plan-Client, play_song/store_song-Clients, diff_drive-Stop
   - Lost-Recovery resettet komplett
   - Map-Spam-Fix (Log nur einmal)
-- **`plan_executor.cpp`** (auf Pi): turn_time ist undercalibriert
-  - Beobachtet: nach Anforderung von 180°-Turn ändert sich view_direction nur um 90° (Main↔Normal)
-  - Open-Loop Timing, keine Encoder-Rückkopplung
+  - **NEU (2026-05-29)**: `map_callback` re-triggert `request_cell_measurement()`, falls die Map nach der ersten Cell-Message ankommt (Race-Fix gegen Hang in Init-Phase)
 
 ### ❌ Fehlt komplett
 - `/pose`-Publishing während Plan-Execution (Task 2)
-- Map-basierte Odometry-Korrektur (nur Laser-basiert existiert)
+- Map-basierte Odometry-Korrektur (Task 3)
 - Sound-Bestätigung im Log (Driver muss laufen für store/play_song)
 
-### 🔄 Smoke-Test Status (2026-05-28, 17:45)
-- Build OK auf Pi mit `cell_recorder_v2`, `localization_v2`, `plan_executor` als Executables
-- Launch über `ros2 launch lilac_fundamentals localization.launch.py` startet alle 3 Nodes
-- Erste Messung kommt durch, firstCell findet plausible Kandidaten
-- Move wird gesendet (execute_plan async); plan_executor turnt + drived
-- Nach Move: 0 Kandidaten überleben → Lost-Loop, weil:
-  1. cell_recorder false-positive front wall (siehe oben)
-  2. plan_executor turnt nur 90° statt 180°
-  3. Roboter driftet zu nahe an Wände → execute_plan blocked → "obstacle at 0.12-0.40m"
+### 🔄 Smoke-Test Status (2026-05-29)
+- Build mit altem (vor-Swap-Fix) cell_recorder lief erfolgreich, erste Localization fand `(1,1, heading=0)` mit 1 Kandidat nach 1 Forward-Move — Resultat war aber durch den Links/Rechts-Sektor-Swap-Bug möglicherweise verzerrt
+- Swap-Bug am 2026-05-29 spät identifiziert (Amin: physisch Wand rechts → Code meldete Wall **links**) und im Source gefixt: Sektor `left` ist jetzt sector_center=+90°, `right` ist -90° (siehe Sektor-Spec-Tabelle in `measureAndPublish`)
+- Map-Race-Fix im selben Schritt deployed
+- **Beide Änderungen aktuell deployed aber noch nicht gebaut** — Amin baut manuell
 
-## Wand-Detektion Pipeline (in `wall_detection/`)
+## Wand-Detektion Pipeline (neu, im `cell_recorder_v2.cpp`)
+
+Die alte Pipeline (Field/Grid/ObservedCell/GeneratedCellCase aus `wall_detection/`) wird **nicht mehr aufgerufen**. Stattdessen pro Trigger-Anfrage:
 
 ```
-LaserScan
-   ↓ in globale Koords (via current_position_ + laser_offset_x=0.12)
-Point2D[]
-   ↓ buildPointHoughTable (θ-Range, ρ pro Punkt)
-PointHoughTable
-   ↓ Clustering (rho_threshold=0.004, min_score=70)
-Cluster[]
-   ↓ detectFieldFromPoints (filtert, paart perpendikulär)
-selected_clusters[] + Field
-   ↓ extractGrid (main_direction + normal_direction + spacing)
-Grid
-   ↓ + Roboter-Heading → getGridDirectionFromRobotRotation
-GridDirection (MainPositive/MainNegative/NormalPositive/NormalNegative)
-   ↓ extractObservedCell (zählt Punkte pro Wand-Streifen)
-ObservedCell { front, right, back, left ∈ {Wall, Free, Unknown} }
-   ↓ generateCellCases (löst Unknown auf)
-GeneratedCellCase[] (Map-Wand-Liste + Rotation)
+LaserScan (im Roboter-Frame, kein Offset, keine Welt-Transformation)
+   │
+   ├─► Sektor "front"  (angle ∈ [-15°, +15°])
+   ├─► Sektor "left"   (angle ∈ [+75°, +105°])
+   └─► Sektor "right"  (angle ∈ [-105°, -75°])
+       │
+       └─► je Sektor:
+              Point2D[]   (x=range·cos(angle), y=range·sin(angle))
+                 ↓ buildPointHoughTable (θ ∈ Wand-Normal ±30°, θ-step 1°)
+              PointHoughTable
+                 ↓ findBestClusters (rho_threshold=0.01, min_score=15)
+              Cluster[]
+                 ↓ Cluster mit höchster Score auswählen
+              (ρ, θ)
+                 ↓ Schnittpunkt mit Sektor-Mittelachse:
+                     Front: x = ρ / cos(θ)         → akzeptiert wenn x ∈ [0.16, 0.36]
+                     Seiten: y = ρ / sin(θ); |y| → akzeptiert wenn ∈ [0.22, 0.46]
+              WallResult ∈ {Wall, Free}
+                 ↓ falls Wall: cell_label (Cell::TOP / LEFT / RIGHT) in walls[]
+       
+Cell.msg{walls[]} publishen + String auf /cell_record (Debug pro Sektor)
 ```
+
+Sektor-Convention (ROS REP 103: +x vorne, +y links, −y rechts):
+- `front`: sector_center=0°, theta_normal_center=0°, cell_label=Cell::TOP
+- `left`:  sector_center=+90°, theta_normal_center=+90°, cell_label=Cell::LEFT
+- `right`: sector_center=-90°, theta_normal_center=-90°, cell_label=Cell::RIGHT
+
+Sektor-Halbbreite und θ-Range sind als ROS-Parameter `sector_half_width_deg=15.0` und `theta_half_range_deg=30.0` exposed; alle Distanz-Fenster ebenfalls per Parameter änderbar (`dist_front_min/max`, `dist_side_min/max`).
 
 ## Topic-Kontrakte
 
@@ -132,41 +136,49 @@ int last_relative_turn_;     // Quarter CCW, gespeichert für update_candidates
 - 0 → `on_lost()`: stop_motors + play_song(SONG_LOST) + state reset + auto-retrigger
 - **MultiThreadedExecutor in main()** ist Pflicht (sonst Deadlock bei async-Callbacks)
 
-## Bekannte Bugs / blockierende Probleme
+## Behobene Bugs (historisch, 2026-05-28/29)
 
-### Bug 1: cell_recorder false-positive `front=Wall` (KRITISCH)
-- Verifiziert am 2026-05-28 mit Roboter in (1,1) [nur B-Wand]: meldet trotzdem `front=Wall right=Wall left=Wall`
-- View_direction immer `MainNegative` initial, identisch bei verschiedenen Positionen → wahrscheinlich Grid-Spacing falsch erkannt oder Cell-Center auf Nachbarzelle gemappt
-- **Versuch am 2026-05-28**: 35cm-Cap auf forward distance vom Roboter eingebaut (`max_front_distance_from_robot` in CellExtractionConfig). Hat **nicht** geklappt → wieder rausgenommen am 2026-05-29 morgens.
-- Code-Stand: wall_detection/cell_extraction.{hpp,cpp} ist auf dem **Original-Stand** (kein Cap)
+### ~~Bug 1: cell_recorder false-positive `front=Wall`~~ (gelöst durch Umbau)
+- Alte Grid-/Cell-Extraction-Pipeline lieferte konsistent `front=Wall right=Wall left=Wall` in (1,1)
+- **Gelöst** durch kompletten Umbau auf 3-Sektor-Hough-Ansatz (2026-05-29). Cell-Center-Estimation fällt komplett weg.
 
-### Bug 2: plan_executor turn_time undercalibriert
-- 180°-Turn-Request wird physisch nur ca. 90° gefahren
-- Beweis: view_direction wechselt MainNegative→NormalNegative (90°-Shift), nicht MainNegative→MainPositive (180°-Shift)
-- Open-Loop, kein Encoder-Feedback. Empfehlung: smooth_trajectory_node's P-Controller einbinden (Task 3 sowieso)
+### ~~Bug 2: plan_executor turn_time undercalibriert~~ (laut Amin nicht mehr aktuell)
+- War mit altem cell_recorder beobachtet worden (view_direction-basiert)
+- Stand 2026-05-29: Amin sagt plan_executor arbeitet korrekt. Diagnose von vorher war wohl durch den cell_recorder-Bug verzerrt.
 
-### Bug 3: Drift-Loop nach erstem Move
-- Roboter kommt nach unkorrektem Turn zu nahe an Wand → `execute_plan` blocked → Lost → neue Messung → cell extraction failed → komplett festgefahren
+### ~~Bug 3: Drift-Loop~~ (vermutlich mit Bug 2 weg)
+- Nach Lösung von Bug 1 + Bug-2-Klärung nicht mehr beobachtet
+
+### ~~Map-Race~~ (gelöst 2026-05-29)
+- Wenn `Cell.msg` vor `/map` ankam: `localization` verwarf Cell, kein neuer Trigger → Pipeline-Hang
+- **Gelöst**: `map_callback` re-triggert `request_cell_measurement()` falls noch nicht `first_move_done_`
+
+### ~~Links/Rechts-Sektor-Swap~~ (gelöst 2026-05-29)
+- Erste Version des neuen cell_recorder hatte `sector_center` für left/right vertauscht (-90° vs +90°)
+- Physisch rechts Wand → Code meldete LEFT-Wall
+- **Gelöst**: Sektor-Specs umgedreht, ROS REP 103 jetzt eingehalten
 
 ## Empfohlene nächste Schritte (Priorität)
 
-1. **cell_recorder Bug 1 lösen**: RViz-MarkerArray einbauen (`/cell_record_markers`), die zeigen, wo der Algorithmus die Grid-Linien und cell_center hinlegt. Vorbild: `polar.cpp`. Erst dann gezielt debuggen.
-2. **plan_executor durch smooth_trajectory_node ersetzen** für Movement: löst Bug 2 + Bug 3 + bedient Task 3 (Odometry-Korrektur via P-Controller)
-3. **/pose-Publishing während Plan-Execution (Task 2)**: localization_v2 muss auch externe execute_plan-Aufrufe mithören. Architekturwechsel — plan_executor sollte vermutlich per-Cell Pose-Hooks publishen.
-4. **Sound-Integration verifizieren** — Driver muss laufen für store_song/play_song. Aktuell keine Log-Bestätigung dass Songs ankommen.
-5. **360°-Scan** statt nur 180°-Front: würde back-Unknown ganz beseitigen, Kandidaten halbieren.
+1. **Cell-Recognition systematisch verifizieren** (nach Build): Roboter in (0,0), (0,2), (2,0) jeweils mit 4 Headings stellen → erwartete walls[] gegen `/cell_record` vergleichen. Plus volle Pipeline mit mind. 1 Turn-Move, prüfen ob localization die echte Position trifft.
+2. **`/pose`-Publishing während Plan-Execution (Task 2, 5P)**: localization_v2 muss auch während laufender Fahrt Pose-Updates senden. Architektur-Option: plan_executor publisht per-Cell Hooks (z.B. nach jedem erreichten Zellzentrum) → localization triggert `update_candidates` und re-publisht `/pose`.
+3. **Map-basierte Odometry-Correction (Task 3, 5P)**: Drift mit Laser+Karte korrigieren. Vorschlag aus CLAUDE.md alt: `smooth_trajectory_node`-P-Controller in Movement integrieren.
+4. **Sound-Integration verifizieren** — Driver muss laufen für store_song/play_song. Bisher keine Log-Bestätigung.
+5. **360°-Scan** statt nur Front-Sektor: würde Back-Sektor möglich machen, Kandidatenmenge halbieren. Nice-to-have, kein Pflichtteil.
 
 ## Build / Deployment-Workflow
 
+**WICHTIG für Claude:** Niemals selbst builden. Amin baut manuell. Claude deployed (scp) und stoppt da. Build-Befehl nur als Referenz für Amin angeben, nicht ausführen.
+
 ```bash
 # Lokal editieren (Branch amin-orchestrate)
-# Dann auf Pi deployen:
+# Dann auf Pi deployen (Claude darf das machen):
 scp Assignment3/map_and_messages/localization.cpp \
     lilac@192.168.0.14:/home/lilac/lilac_ws/src/lilac_fundamentals/src/localization_v2.cpp
 scp Assignment3/map_and_messages/cell_recorder.cpp \
     lilac@192.168.0.14:/home/lilac/lilac_ws/src/lilac_fundamentals/src/cell_recorder_v2.cpp
 
-# Build (auf Pi, ~6 min wegen wall_detection-Lib):
+# Build (NUR Amin macht das, auf Pi, ~6 min wegen wall_detection-Lib):
 ssh lilac@192.168.0.14 "cd ~/lilac_ws && source /opt/ros/humble/setup.bash && \
   colcon build --packages-select lilac_fundamentals --symlink-install"
 ```
@@ -190,8 +202,8 @@ ros2 launch lilac_fundamentals localization.launch.py
 Zum Mithören in extra Terminals:
 ```bash
 ros2 topic echo /pose          # Localization-Result
-ros2 topic echo Cell           # Cell.msg-Bridge
-ros2 topic echo /cell_record   # Debug-String mit cases-Liste
+ros2 topic echo Cell           # Cell.msg (walls[]-Array, Robot-Frame)
+ros2 topic echo /cell_record   # Debug-String: front=…(pts=,rho=,theta=,score=,intersect=) | left=… | right=…
 ```
 
 Manuelles Triggern (falls Init-Timer von localization_v2 nicht reicht):
@@ -199,11 +211,19 @@ Manuelles Triggern (falls Init-Timer von localization_v2 nicht reicht):
 ros2 topic pub --once /measure_cell_request std_msgs/msg/Bool "{data: false}"
 ```
 
-Bei `"cell extraction failed"`: Roboter mittig in Zelle stellen, Toleranzen lockern:
+cell_recorder solo testen (ohne Localization, ohne Movement):
 ```bash
-ros2 run lilac_fundamentals cell_recorder_v2 --ros-args \
-  -p initial_x:=0.4 -p initial_y:=0.4 -p initial_rot_deg:=0.0 \
-  -p cell_min_points_per_wall:=10 -p cell_min_wall_coverage:=0.15
+# T1: Laser  (siehe oben)
+# T2: ros2 run lilac_fundamentals cell_recorder_v2
+# T3: ros2 topic pub --once /measure_cell_request std_msgs/msg/Bool "{data: false}"
+# Output kommt in T2 + auf /cell_record
+```
+
+Distanz-Fenster live tunen (ohne Restart):
+```bash
+ros2 param set /cell_recorder dist_front_max 0.40
+ros2 param set /cell_recorder dist_side_max  0.46
+ros2 param list /cell_recorder    # zeigt alle Parameter
 ```
 
 ## Test-Karte (`map.txt`)
