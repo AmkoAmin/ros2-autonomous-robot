@@ -9,7 +9,7 @@ ssh lilac@192.168.0.14
 ```
 - Workspace: `/home/lilac/lilac_ws/` (eigenes Git-Repo, **uncommitted** lokal — Stand wird manuell gepflegt)
 - ROS-Packages: `~/lilac_ws/src/{create_fundamentals,lilac_fundamentals}/`
-- Pi-Stand entspricht weitgehend Branch `wall-detection-finni` (zuletzt am 2026-05-28 als Snapshot committed)
+- Pi-Snapshot von 2026-05-28 = Branch `wall-detection-finni`. Seit 2026-05-29 weichen `cell_recorder_v2.cpp` (3-Sektor-Hough) und `localization_v2.cpp` (Map-Race-Fix) auf dem Pi davon ab — gespiegelt in `Assignment3/map_and_messages/` auf Branch `amin-orchestrate`.
 
 ## Branch-Übersicht (Stand 2026-05-29)
 
@@ -20,15 +20,18 @@ ssh lilac@192.168.0.14
 | `assignment3-localization-algorithm` | `Assignment3/map_and_messages/localization.cpp` (WIP) |
 | `finn_cell` | `Assignment3/map_and_messages/cell_recorder.cpp` (ältere Grid-basierte Version) |
 | `finn_smooth` | `smooth_trajectory_node.cpp` mit P-Controller-Wandhalten |
-| `amin-orchestrate` | **AKTUELL** — cell_recorder **komplett neu**: 3-Sektor-Hough-Cluster-Ansatz (Front/Left/Right, je 30° Sektor, Roboter-Frame, kein Grid mehr). localization.cpp mit Map-Race-Fix. Lokal uncommitted gegenüber HEAD = `5f1c5df` |
+| `amin-orchestrate` | **AKTUELL** — cell_recorder 3-Sektor-Hough (Robot-Frame). localization.cpp: Map-Race-Fix + Doppel-Trigger-Race-Fix + **Task 2 (Tracking) implementiert** (bietet public `/execute_plan`-Service). Fahr-Knoten = `smooth_trajectory_node` (Service umbenannt `execute_plan`→`drive_segment`). Test-Harness gebaut + 36/36 validiert. Lokal uncommitted gegenüber HEAD = `5f1c5df` |
 
 `launcher`, `wanderer`, `quick-50cm`, `assignment2-task1-plan-to-movement` sind für Assignment 3 nicht relevant.
 
 ## Assignment 3 — Aufgabenstellung (Deadline 2024-06-08, vermutlich aktualisiert)
 
-1. **Global Localization (10P)** — Roboter startet irgendwo, alignt + lokalisiert sich, dann stop + Sound + `/pose` publishen
-2. **Tracking (5P)** — `execute_plan`-Service, Pose-Updates während Fahrt, Lost-Detection + Relocalize, niemals in Wand fahren
-3. **Odometry-Correction (5P)** — Karte + Laser nutzen für Drift-Korrektur
+1. **Global Localization (10P)** — Roboter startet irgendwo, alignt + lokalisiert sich, dann stop + Sound + `/pose` publishen ✅
+2. **Tracking (5P)** — `execute_plan`-Service, Pose-Updates während Fahrt, Lost-Detection + Relocalize, niemals in Wand fahren — **implementiert (2026-05-29), Build+Test ausstehend**
+   - Aufruf laut Aufgabe: `ros2 service call /execute_plan lilac_fundamentals/srv/ExecutePlan "{plan: [0,1,1,3]}"`
+   - Bei Lost: Warnsound → Plan abbrechen (failure) → relokalisieren
+   - Annahme (noch zu bestätigen): Plan = **absolute Map-Richtungen**
+3. **Odometry-Correction (5P)** — Karte + Laser nutzen für Drift-Korrektur — ❌ offen
 4. **`localization.launch.py`** für Demo, darf publish_map.py + create_fundamentals nicht starten
 
 ## Implementierungs-Stand
@@ -37,7 +40,7 @@ ssh lilac@192.168.0.14
 - create_fundamentals (Treiber, Services für diff_drive, store_song, play_song)
 - Laser auf `/scan_filtered`
 - `wall_detection/`-Modul (Hough-Library: `buildPointHoughTable` + `findBestClusters` werden vom neuen cell_recorder weitergenutzt; die Grid-/Feld-/Cell-Extraction-Stufen darüber werden nicht mehr aufgerufen)
-- `plan_executor` (execute_plan-Service) — laut Amin **korrekt kalibriert** (Stand 2026-05-29), 180°-Turn-Problem aus CLAUDE.md alt ist nicht mehr aktuell
+- `plan_executor` (execute_plan-Service) — laut Amin **korrekt kalibriert** (Stand 2026-05-29)
 - `smooth_trajectory_node` mit Wand-Following (P-Controller auf `finn_smooth`)
 - Sound-Infrastruktur (example_song.py als Referenz)
 - **`cell_recorder_v2.cpp`** komplett umgebaut (2026-05-29):
@@ -62,6 +65,7 @@ ssh lilac@192.168.0.14
 - `/pose`-Publishing während Plan-Execution (Task 2)
 - Map-basierte Odometry-Korrektur (Task 3)
 - Sound-Bestätigung im Log (Driver muss laufen für store/play_song)
+- **Test-Harness `localization_test_harness.py`** zum Verifizieren von localization_v2 ohne Hardware (siehe eigener Abschnitt unten)
 
 ### 🔄 Smoke-Test Status (2026-05-29)
 - Build mit altem (vor-Swap-Fix) cell_recorder lief erfolgreich, erste Localization fand `(1,1, heading=0)` mit 1 Kandidat nach 1 Forward-Move — Resultat war aber durch den Links/Rechts-Sektor-Swap-Bug möglicherweise verzerrt
@@ -142,13 +146,6 @@ int last_relative_turn_;     // Quarter CCW, gespeichert für update_candidates
 - Alte Grid-/Cell-Extraction-Pipeline lieferte konsistent `front=Wall right=Wall left=Wall` in (1,1)
 - **Gelöst** durch kompletten Umbau auf 3-Sektor-Hough-Ansatz (2026-05-29). Cell-Center-Estimation fällt komplett weg.
 
-### ~~Bug 2: plan_executor turn_time undercalibriert~~ (laut Amin nicht mehr aktuell)
-- War mit altem cell_recorder beobachtet worden (view_direction-basiert)
-- Stand 2026-05-29: Amin sagt plan_executor arbeitet korrekt. Diagnose von vorher war wohl durch den cell_recorder-Bug verzerrt.
-
-### ~~Bug 3: Drift-Loop~~ (vermutlich mit Bug 2 weg)
-- Nach Lösung von Bug 1 + Bug-2-Klärung nicht mehr beobachtet
-
 ### ~~Map-Race~~ (gelöst 2026-05-29)
 - Wenn `Cell.msg` vor `/map` ankam: `localization` verwarf Cell, kein neuer Trigger → Pipeline-Hang
 - **Gelöst**: `map_callback` re-triggert `request_cell_measurement()` falls noch nicht `first_move_done_`
@@ -160,11 +157,12 @@ int last_relative_turn_;     // Quarter CCW, gespeichert für update_candidates
 
 ## Empfohlene nächste Schritte (Priorität)
 
-1. **Cell-Recognition systematisch verifizieren** (nach Build): Roboter in (0,0), (0,2), (2,0) jeweils mit 4 Headings stellen → erwartete walls[] gegen `/cell_record` vergleichen. Plus volle Pipeline mit mind. 1 Turn-Move, prüfen ob localization die echte Position trifft.
-2. **`/pose`-Publishing während Plan-Execution (Task 2, 5P)**: localization_v2 muss auch während laufender Fahrt Pose-Updates senden. Architektur-Option: plan_executor publisht per-Cell Hooks (z.B. nach jedem erreichten Zellzentrum) → localization triggert `update_candidates` und re-publisht `/pose`.
-3. **Map-basierte Odometry-Correction (Task 3, 5P)**: Drift mit Laser+Karte korrigieren. Vorschlag aus CLAUDE.md alt: `smooth_trajectory_node`-P-Controller in Movement integrieren.
-4. **Sound-Integration verifizieren** — Driver muss laufen für store_song/play_song. Bisher keine Log-Bestätigung.
-5. **360°-Scan** statt nur Front-Sektor: würde Back-Sektor möglich machen, Kandidatenmenge halbieren. Nice-to-have, kein Pflichtteil.
+1. **Test-Harness `localization_test_harness.py` bauen** (Top-Prio, Stand 2026-05-29): cell_recorder_v2 läuft laut Amin korrekt — der nächste Verifikationsschritt ist die Localization-Logik ohne Hardware durchzuspielen. Siehe Abschnitt "Test-Harness (Simulation ohne Hardware)" unten. Sobald der Simulator läuft, kann localization_v2 in beliebig vielen Start-Konfigurationen iteriert werden, ohne Pi/Akku/Reset-Aufwand.
+2. **Cell-Recognition systematisch verifizieren** (auf Hardware, nach Build): Roboter in (0,0), (0,2), (2,0) jeweils mit 4 Headings stellen → erwartete walls[] gegen `/cell_record` vergleichen. Plus volle Pipeline mit mind. 1 Turn-Move, prüfen ob localization die echte Position trifft.
+3. **`/pose`-Publishing während Plan-Execution (Task 2, 5P)**: localization_v2 muss auch während laufender Fahrt Pose-Updates senden. Architektur-Option: plan_executor publisht per-Cell Hooks (z.B. nach jedem erreichten Zellzentrum) → localization triggert `update_candidates` und re-publisht `/pose`.
+4. **Map-basierte Odometry-Correction (Task 3, 5P)**: Drift mit Laser+Karte korrigieren. Vorschlag aus CLAUDE.md alt: `smooth_trajectory_node`-P-Controller in Movement integrieren.
+5. **Sound-Integration verifizieren** — Driver muss laufen für store_song/play_song. Bisher keine Log-Bestätigung.
+6. **360°-Scan** statt nur Front-Sektor: würde Back-Sektor möglich machen, Kandidatenmenge halbieren. Nice-to-have, kein Pflichtteil.
 
 ## Build / Deployment-Workflow
 
@@ -226,6 +224,47 @@ ros2 param set /cell_recorder dist_side_max  0.46
 ros2 param list /cell_recorder    # zeigt alle Parameter
 ```
 
+## Test-Harness (Simulation ohne Hardware) — TODO
+
+**Ziel:** localization_v2 verifizieren und schrittweise debuggen, ohne den Roboter fahren zu lassen. Begründung: cell_recorder_v2 funktioniert solo laut Amin korrekt (Stand 2026-05-29), die Unsicherheit liegt jetzt in der Localization-Logik (Kandidatenfilterung, Heading-Tracking, execute_plan-Sequenz, Lost-Recovery). Ein Simulator iteriert in Sekunden statt Minuten und schließt physikalische Drift als Fehlerquelle aus.
+
+**Implementierung:** `Assignment3/map_and_messages/localization_test_harness.py` (Python-Node), ersetzt die komplette Hardware-Seite:
+
+| Ersetzt | Wie |
+|---|---|
+| `plan_executor` | Service-Server `execute_plan` — returnt sofort `success=True`, updated intern die "wahre" Position gemäß Plan |
+| `cell_recorder_v2` | Subscriber auf `/measure_cell_request`, publisht `Cell.msg` auf Topic `Cell` mit walls[] passend zur wahren Position (im Robot-Frame, transformiert per Heading) |
+| `driver.py`-Services | Stub-Server für `play_song`, `store_song`, `diff_drive` — alle no-op, returnen success |
+| `publish_map.py` | Optional, kann weiterlaufen; Harness liest `map.txt` selbst für die wahre Wand-Abfrage |
+
+**ROS-Parameter** (start-config):
+- `true_row` (int, default 0)
+- `true_col` (int, default 0)
+- `true_heading` (int, default 1=UP — Map-Frame-Konvention von localization_v2)
+
+**Workflow:**
+```bash
+# T1: Map
+ros2 run lilac_fundamentals publish_map.py
+
+# T2: Test-Harness mit gewünschter Start-Pose
+ros2 run lilac_fundamentals localization_test_harness.py \
+  --ros-args -p true_row:=0 -p true_col:=0 -p true_heading:=1
+
+# T3: Localization (nur dieses Binary, ohne plan_executor + cell_recorder!)
+ros2 run lilac_fundamentals localization_v2
+
+# T4: Beobachten
+ros2 topic echo /pose
+```
+
+**Erwartung:** localization_v2 publishet am Ende `/pose` = `(true_row, true_col, true_heading)`. Wenn nicht → Logik-Bug isoliert.
+
+**Erweiterungs-Optionen** (später, falls nötig):
+- Random Start-Pose (Parameter `random_start`) für Stress-Test über alle Konfigurationen
+- "Sensor-Noise" durch zufälliges Vertauschen einzelner walls[] — testet Lost-Recovery
+- Multi-Run-Skript das alle 9 Zellen × 4 Headings durchspielt und Erfolgsrate ausgibt
+
 ## Test-Karte (`map.txt`)
 
 ```
@@ -238,14 +277,17 @@ ros2 param list /cell_recorder    # zeigt alle Parameter
 +---+---+---+
 
 3-Wand-Zellen: (0,0)[T,L,R], (0,2)[T,R,B], (2,0)[L,T,B]
-1-Wand-Zelle:  (1,1)[B] — Mitte, sollte EINDEUTIG Front=Free liefern (tut es momentan NICHT, siehe Bug 1)
+1-Wand-Zelle:  (1,1)[B] — Mitte, sollte EINDEUTIG Front=Free liefern
 ```
 
 ## Wichtige Quirks / Fallstricke
 
-- **Pi-Workspace ist uncommitted** — Stand kann von Branches abweichen; `wall-detection-finni` ist der letzte Snapshot
+- **Pi-Workspace ist uncommitted** — Stand kann von Branches abweichen; `wall-detection-finni` ist der letzte Snapshot von 2026-05-28
 - **wall-detection-finni Branch hat 2 Commits** auf Remote: `238ea9b` (alter lokaler Stand) und `0cf93d5` (Pi-Snapshot-Tip)
 - **`cell_recorder.cpp` Subscriber-Topic ist `/scan_filtered`** (nicht `/scan`)
 - **`localization.cpp` Subscriber-Topic ist `Cell`** (Großschreibung, nicht `/cell` oder `/cell_record`)
 - **Messages**: `int32 RIGHT=0, TOP=1, LEFT=2, BOTTOM=3` (in Cell.msg) — Reihenfolge nicht standard
+- **ROS-Konvention (REP 103)**: Roboter-Frame `+x` = vorne, `+y` = links, `−y` = rechts. cell_recorder-Sektoren entsprechend orientiert.
+- **`Cell.msg::walls[]` ist im Roboter-Frame**, nicht Map-Frame — Übersetzung macht localization via `robot_to_map_label(rl, h) = (h + rl - 1 + 4) % 4`
 - **`publish_map.py` TEAMCOLOR**: schon korrekt auf `lilac` ersetzt
+- **Cell::BOTTOM wird vom neuen cell_recorder nie publishet** (kein Back-Sektor); localization toleriert das in `cell_matches` als back=Unknown

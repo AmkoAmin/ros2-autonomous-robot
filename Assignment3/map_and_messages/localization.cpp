@@ -1,6 +1,9 @@
 #include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdlib>
+#include <mutex>
 #include <set>
 #include <utility>
 #include <vector>
@@ -36,20 +39,39 @@ class LocalizationNode : public rclcpp::Node {
             pose_pub_         = this->create_publisher<Pose>("pose", 1);
             measure_req_pub_  = this->create_publisher<std_msgs::msg::Bool>("measure_cell_request", 1);
 
-            execute_plan_client_ = this->create_client<ExecutePlan>("execute_plan");
+            // Wir steuern den Fahr-Knoten zellenweise ueber "drive_segment" an
+            // (frueher "execute_plan"). Den public-Namen "execute_plan" bietet jetzt
+            // DIESER Knoten als Tracking-Schnittstelle an (Task 2).
+            drive_segment_client_ = this->create_client<ExecutePlan>("drive_segment");
             diff_drive_client_   = this->create_client<DiffDrive>("diff_drive");
             play_song_client_    = this->create_client<PlaySong>("play_song");
             store_song_client_   = this->create_client<StoreSong>("store_song");
 
+            // Der execute_plan-Service muss blockieren, waehrend er intern den
+            // drive_segment-Client ruft UND auf die Cell-Subscription wartet. Daher
+            // bekommt er eine EIGENE Callback-Group, damit der MultiThreadedExecutor
+            // diese Wartepunkte auf anderen Threads bedienen kann (sonst Deadlock).
+            service_cb_group_ = this->create_callback_group(
+                rclcpp::CallbackGroupType::MutuallyExclusive);
+            execute_plan_service_ = this->create_service<ExecutePlan>(
+                "execute_plan",
+                std::bind(&LocalizationNode::execute_plan_callback, this,
+                          std::placeholders::_1, std::placeholders::_2),
+                rmw_qos_profile_services_default,
+                service_cb_group_);
+
             init_timer_ = this->create_wall_timer(std::chrono::seconds(1), [this]() {
                 init_timer_->cancel();
                 store_sounds();
-                request_cell_measurement();
+                // Die erste Messung loest AUSSCHLIESSLICH map_callback aus (sobald die
+                // Map da ist) -- nicht hier. Sonst feuern init_timer UND map_callback je
+                // eine Messung; die zweite trifft mitten in den ersten Move und wird als
+                // (falscher) Post-Move-Update verarbeitet -> 0 Kandidaten -> Lost.
             });
         }
 
     private:
-        enum class Mode { GLOBAL_LOCALIZATION, LOCALIZED };
+        enum class Mode { GLOBAL_LOCALIZATION, LOCALIZED, TRACKING };
 
         struct Candidate {
             int row;
@@ -62,11 +84,18 @@ class LocalizationNode : public rclcpp::Node {
         rclcpp::Publisher<Pose>::SharedPtr pose_pub_;
         rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr measure_req_pub_;
 
-        rclcpp::Client<ExecutePlan>::SharedPtr execute_plan_client_;
+        rclcpp::Client<ExecutePlan>::SharedPtr drive_segment_client_;   // -> Fahr-Knoten
         rclcpp::Client<DiffDrive>::SharedPtr   diff_drive_client_;
         rclcpp::Client<PlaySong>::SharedPtr    play_song_client_;
         rclcpp::Client<StoreSong>::SharedPtr   store_song_client_;
         rclcpp::TimerBase::SharedPtr init_timer_;
+
+        // Task 2: public Tracking-Schnittstelle + Synchronisation.
+        rclcpp::Service<ExecutePlan>::SharedPtr execute_plan_service_;
+        rclcpp::CallbackGroup::SharedPtr        service_cb_group_;
+        std::mutex              track_mtx_;
+        std::condition_variable track_cv_;
+        bool cell_arrived_ = false;   // von cell_callback gesetzt, im TRACKING-Modus
 
         static constexpr uint8_t SONG_LOCALIZED = 0;
         static constexpr uint8_t SONG_LOST      = 1;
@@ -77,7 +106,10 @@ class LocalizationNode : public rclcpp::Node {
         bool map_received_         = false;
         bool map_silenced_         = false;
         Cell current_cell_;
-        bool cell_received_        = false;
+        // Nur Cells verarbeiten, die wir selbst angefordert haben. Verhindert, dass
+        // eine ungefragte/verspaetete Cell (redundanter Trigger, Cell nach Localize,
+        // Cell mitten im laufenden Move) die Kandidaten faelschlich weiterrechnet.
+        std::atomic<bool> awaiting_measurement_{false};
 
         // plan_executor starts with current_direction_=1 (UP). We mirror it so we can
         // compute the absolute direction we need to send for a given relative turn.
@@ -110,9 +142,22 @@ class LocalizationNode : public rclcpp::Node {
         }
 
         void cell_callback(const Cell::SharedPtr msg) {
-            if (cell_received_) return;
+            // Nur die Cell verarbeiten, die zu unserer letzten Anfrage gehoert;
+            // atomar testen-und-loeschen, damit kein zweiter Trigger durchrutscht.
+            if (!awaiting_measurement_.exchange(false)) return;
             current_cell_ = *msg;
-            cell_received_ = true;
+
+            // Im Tracking treibt der execute_plan-Callback den Loop: hier nur die Cell
+            // ablegen und den wartenden Service-Thread wecken (kein localization()).
+            if (mode_ == Mode::TRACKING) {
+                {
+                    std::lock_guard<std::mutex> lk(track_mtx_);
+                    cell_arrived_ = true;
+                }
+                track_cv_.notify_all();
+                return;
+            }
+
             localization();
         }
 
@@ -230,8 +275,8 @@ class LocalizationNode : public rclcpp::Node {
             first_move_done_ = true;
             path_.push_back(d_map);
 
-            if (!execute_plan_client_->wait_for_service(std::chrono::seconds(1))) {
-                RCLCPP_WARN(this->get_logger(), "execute_plan service unavailable; skipping move");
+            if (!drive_segment_client_->wait_for_service(std::chrono::seconds(1))) {
+                RCLCPP_WARN(this->get_logger(), "drive_segment service unavailable; skipping move");
                 return;
             }
 
@@ -241,7 +286,7 @@ class LocalizationNode : public rclcpp::Node {
                 "Requesting move: relative_turn=%d, d_map=%d (plan_exec_belief now %d)",
                 relative_turn, d_map, plan_exec_belief_);
 
-            execute_plan_client_->async_send_request(req,
+            drive_segment_client_->async_send_request(req,
                 [this](rclcpp::Client<ExecutePlan>::SharedFuture future) {
                     auto res = future.get();
                     if (!res->success) {
@@ -254,7 +299,116 @@ class LocalizationNode : public rclcpp::Node {
                 });
         }
 
+        // ----Task 2: Tracking----
+        // Public execute_plan-Service. Faehrt den (im Map-Frame absoluten) Plan zelle-
+        // fuer-zelle ab, publisht nach JEDER Zelle /pose, faehrt nie in eine Wand und
+        // behandelt Lost (Sound + abort/failure + Relokalisierung). Blockiert bis fertig.
+        void execute_plan_callback(
+                const std::shared_ptr<ExecutePlan::Request> request,
+                std::shared_ptr<ExecutePlan::Response> response) {
+            if (mode_ != Mode::LOCALIZED || candidates_.size() != 1) {
+                RCLCPP_WARN(this->get_logger(),
+                    "execute_plan rejected: not localized (mode/candidates).");
+                response->success = false;
+                return;
+            }
+
+            mode_ = Mode::TRACKING;
+            RCLCPP_INFO(this->get_logger(),
+                "Tracking: executing plan of %zu step(s)", request->plan.size());
+
+            for (int32_t d : request->plan) {
+                const Candidate cur = candidates_[0];
+
+                // Sicherheit: niemals in eine bekannte Wand fahren. Pose bleibt gueltig,
+                // wir lehnen nur den schlechten Plan ab (kein Lost/Relocalize noetig).
+                auto& cur_walls = latest_map_.rows[cur.row].cells[cur.col].walls;
+                if (std::find(cur_walls.begin(), cur_walls.end(), d) != cur_walls.end()) {
+                    RCLCPP_WARN(this->get_logger(),
+                        "Plan would drive into wall (dir=%d at %d,%d) – aborting plan.",
+                        d, cur.row, cur.col);
+                    stop_motors();
+                    mode_ = Mode::LOCALIZED;
+                    response->success = false;
+                    return;
+                }
+
+                // Map-Richtung d -> relative Drehung gegenueber aktuellem Heading.
+                const int rt = (static_cast<int>(d) - cur.heading + 4) % 4;
+
+                if (!drive_one_cell_blocking(rt)) {
+                    RCLCPP_WARN(this->get_logger(),
+                        "drive_segment failed/blocked – treating as lost.");
+                    on_lost();                 // Sound + reset + Relocalize-Trigger
+                    response->success = false;
+                    return;
+                }
+
+                if (!measure_and_wait()) {
+                    RCLCPP_WARN(this->get_logger(),
+                        "No cell measurement after move – treating as lost.");
+                    on_lost();
+                    response->success = false;
+                    return;
+                }
+
+                update_candidates();           // nutzt last_relative_turn_ = rt
+                if (candidates_.size() != 1) {
+                    RCLCPP_WARN(this->get_logger(),
+                        "Observation mismatch after move (%zu candidates) – lost.",
+                        candidates_.size());
+                    on_lost();
+                    response->success = false;
+                    return;
+                }
+
+                publish_pose();                // Pose-Update nach jeder Zelle
+            }
+
+            mode_ = Mode::LOCALIZED;
+            response->success = true;
+            RCLCPP_INFO(this->get_logger(), "Tracking: plan completed successfully.");
+        }
+
+        // Faehrt genau eine Zelle (relative Drehung rt) und blockiert bis der Fahr-
+        // Knoten zurueckmeldet. Spiegelt plan_exec_belief_/last_relative_turn_ wie send_move.
+        bool drive_one_cell_blocking(int relative_turn) {
+            const int d_map = (plan_exec_belief_ + relative_turn) % 4;
+            last_relative_turn_ = relative_turn;
+            plan_exec_belief_   = d_map;
+            first_move_done_    = true;
+            path_.push_back(d_map);
+
+            if (!drive_segment_client_->wait_for_service(std::chrono::seconds(1))) {
+                RCLCPP_WARN(this->get_logger(), "drive_segment unavailable");
+                return false;
+            }
+            auto req = std::make_shared<ExecutePlan::Request>();
+            req->plan = {d_map};
+            auto future = drive_segment_client_->async_send_request(req);
+            if (future.wait_for(std::chrono::seconds(60)) != std::future_status::ready) {
+                RCLCPP_WARN(this->get_logger(), "drive_segment timed out");
+                return false;
+            }
+            return future.get()->success;
+        }
+
+        // Fordert eine Messung an und blockiert bis die zugehoerige Cell da ist
+        // (cell_callback weckt track_cv_). Liefert false bei Timeout.
+        bool measure_and_wait() {
+            {
+                std::lock_guard<std::mutex> lk(track_mtx_);
+                cell_arrived_ = false;
+            }
+            request_cell_measurement();
+            std::unique_lock<std::mutex> lk(track_mtx_);
+            return track_cv_.wait_for(lk, std::chrono::seconds(5),
+                                      [this] { return cell_arrived_; });
+        }
+
         void request_cell_measurement() {
+            // Flag VOR dem Publish setzen, damit die daraufhin kommende Cell akzeptiert wird.
+            awaiting_measurement_ = true;
             std_msgs::msg::Bool msg;
             msg.data = false;
             measure_req_pub_->publish(msg);
@@ -309,7 +463,6 @@ class LocalizationNode : public rclcpp::Node {
         void localization() {
             if (!map_received_) {
                 RCLCPP_INFO(this->get_logger(), "Without a map I can't do nothing :(");
-                cell_received_ = false;
                 return;
             }
 
@@ -319,8 +472,6 @@ class LocalizationNode : public rclcpp::Node {
             } else {
                 update_candidates();
             }
-
-            cell_received_ = false;
 
             if (candidates_.empty()) {
                 on_lost();
