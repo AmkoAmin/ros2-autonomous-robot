@@ -89,6 +89,7 @@ class LocalizationNode : public rclcpp::Node {
         rclcpp::Client<PlaySong>::SharedPtr    play_song_client_;
         rclcpp::Client<StoreSong>::SharedPtr   store_song_client_;
         rclcpp::TimerBase::SharedPtr init_timer_;
+        rclcpp::TimerBase::SharedPtr restart_timer_;
 
         // Task 2: public Tracking-Schnittstelle + Synchronisation.
         rclcpp::Service<ExecutePlan>::SharedPtr execute_plan_service_;
@@ -338,9 +339,9 @@ class LocalizationNode : public rclcpp::Node {
 
                 if (!drive_one_cell_blocking(rt)) {
                     RCLCPP_WARN(this->get_logger(),
-                        "drive_segment failed/blocked – treating as lost.");
-                    on_lost();                 // Sound + reset + Relocalize-Trigger
+                        "drive_segment failed/blocked – restarting stack.");
                     response->success = false;
+                    request_restart();         // Prozess beenden -> Launch relauncht amin.launch.py
                     return;
                 }
 
@@ -457,6 +458,28 @@ class LocalizationNode : public rclcpp::Node {
             last_relative_turn_ = 0;
             mode_ = Mode::GLOBAL_LOCALIZATION;
             request_cell_measurement();
+        }
+
+        // Tracking-Fehler: der Fahr-Service (smooth_trajectory_node) meldete
+        // success=false (Pfad blockiert). Statt weichem In-Prozess-Reset fahren wir
+        // DIESEN Knoten sauber runter. amin.launch.py beendet sich daraufhin komplett
+        // (OnProcessExit -> Shutdown), und der uebergeordnete Launch (full.launch.py)
+        // startet amin.launch.py per respawn neu -> kompletter Stack-Neustart, ohne
+        // laser/driver anzufassen.
+        void request_restart() {
+            RCLCPP_ERROR(this->get_logger(),
+                "Tracking drive failed – shutting down so the stack relaunches.");
+            stop_motors();
+            play_song(SONG_LOST);
+            // One-shot-Timer (wie init_timer_): erst die Service-Antwort zustellen
+            // lassen, dann den Prozess beenden. rclcpp::shutdown() ist thread-safe und
+            // beendet spin() -> main() kehrt zurueck -> Prozess endet.
+            restart_timer_ = this->create_wall_timer(
+                std::chrono::milliseconds(750),
+                [this]() {
+                    restart_timer_->cancel();
+                    rclcpp::shutdown();
+                });
         }
 
         // ----Main Localization----
