@@ -20,7 +20,7 @@ public:
 
         graph_sub_ = this->create_subscription<Graph>("map_graph", 10, std::bind(&Dijkstra::map_graph_callback, this, std::placeholders::_1));
 
-        goal_srv_ = this->create_service<Goal>("plan_path", std::bind(&Dijkstra::moving_to_position_callback, this, std::placeholders::_1, std::placeholders::_2));
+        goal_srv_ = this->create_service<Goal>("plan_path", std::bind(&Dijkstra::move_to_position_callback, this, std::placeholders::_1, std::placeholders::_2));
     }
 
 private:
@@ -77,10 +77,7 @@ private:
         try_plan();
     }
 
-    void move_to_position_callback(
-        const Goal::Request::SharedPtr request,
-        Goal::Response::SharedPtr response)
-    {
+    void move_to_position_callback(const Goal::Request::SharedPtr request,Goal::Response::SharedPtr response) {
         goal_position_ = *request;
         goal_position_received_ = true;
         try_plan();
@@ -149,8 +146,8 @@ private:
 
             for (const auto& edge : node.edges) {
                 Coordinate neighbor{
-                    edge.row,
-                    edge.col
+                    edge.to_row,
+                    edge.to_col
                 };
 
                 int new_cost = current_cost + edge.cost;

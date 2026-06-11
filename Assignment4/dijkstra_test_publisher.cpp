@@ -2,13 +2,13 @@
 #include "lilac_fundamentals/msg/map_graph.hpp"
 #include "lilac_fundamentals/msg/pose.hpp"
 #include "lilac_fundamentals/srv/move_to_position.hpp"
-#inclue "lilac_fundamentals/msg/graph_edge.hpp"
+#include "lilac_fundamentals/msg/graph_edge.hpp"
 
 
 using Graph = lilac_fundamentals::msg::MapGraph;
 using Pose = lilac_fundamentals::msg::Pose;
 using Goal = lilac_fundamentals::srv::MoveToPosition;
-using Edge = lilac_fundamentals::srv::GraphEdge;
+using Edge = lilac_fundamentals::msg::GraphEdge;
 
 class TestPublisher : public rclcpp::Node {
 public:
@@ -29,7 +29,7 @@ private:
     rclcpp::Publisher<Graph>::SharedPtr graph_pub_;
     rclcpp::Client<Goal>::SharedPtr goal_client_;
     rclcpp::TimerBase::SharedPtr timer_;
-    
+
     void publish_once() {
         timer_->cancel(); // only fire once
 
