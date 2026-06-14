@@ -24,15 +24,38 @@ ssh lilac@192.168.0.14
 
 `launcher`, `wanderer`, `quick-50cm`, `assignment2-task1-plan-to-movement` sind für Assignment 3 nicht relevant.
 
-## Assignment 3 — Aufgabenstellung (Deadline 2024-06-08, vermutlich aktualisiert)
+## Assignment 4 — Aufgabenstellung (AKTUELL, Deadline 2026-06-22 20:59)
+
+> Quelle: `~/Downloads/Lab_Assignment_4.md`. **Baut auf Assignment 3 auf** (Localization, plan_executor, cell_recorder werden weiterverwendet).
+
+1. **Path Planning (10P)** — Roboter startet, **alignt + lokalisiert sich** (= Assignment-3-Task-1, ✅ vorhanden), dann advertised er Service **`/move_to_position`** mit Service-Type **`MoveToPosition.srv`** (von ISIS holen). Bei Aufruf: Roboter fährt **so schnell + smooth wie möglich** zur Zielposition.
+   - Maze als **Graph** behandeln → **kürzester Pfad** (Knotensequenz, z.B. BFS/Dijkstra) berechnen → in **Aktionssequenz** übersetzen → ausführen (wie in vorherigen Assignments via plan_executor / smooth_trajectory_node)
+   - Launch-File **`planning.launch.py`** — darf **keine** create_fundamentals-Nodes starten
+   - **Sound** bei erfolgreichem ODER fehlgeschlagenem Plan
+   - Test laut Aufgabe (Driver + Laser werden von Prüfern separat gestartet):
+     ```bash
+     ros2 launch lilac_fundamentals planning.launch.py
+     ros2 service call /move_to_position lilac_fundamentals/srv/MoveToPosition "{x: 3, y: 1}"
+     ```
+2. **Challenge Dry-Run (10P)** — Roboter muss die **Challenge solo** abschließen (kein anderer Roboter im Maze). Es werden Dateien mit **Gold-Locations** und **Pickup-Sites** bereitgestellt. Challenge-Regeln gelten (eigener Roboter etc.) — Details in den Challenge-Rules.
+
+### Deliverables (A4)
+- Modifiziertes Package `lilac_fundamentals`; muss mit create_fundamentals in einem ROS2-Workspace **kompilieren + laufen**; keine nicht-vorinstallierten Dependencies
+- Vor Abgabe Compile verifizieren: `cd ~/lilac_ws && rm -rf build install log && colcon build --symlink-install` (**Amin baut, nicht Claude**)
+- Zusatzmaterial (Antworten, Erklärungen, Plots) als **eine PDF**
+- Beitrags-Schätzung pro (Sub-)Task in Prozent (alle Mitglieder summieren auf 100%)
+- Abgabe als **ein ZIP** auf ISIS vor Deadline
+
+> **Hinweis:** Die Aufgabenstellung nennt fälschlich "June 22, 2025" — korrektes Jahr ist **2026** (SoSe 2026).
+
+## Assignment 3 — Fundament (abgeschlossen, wird von A4 weiterverwendet)
 
 1. **Global Localization (10P)** — Roboter startet irgendwo, alignt + lokalisiert sich, dann stop + Sound + `/pose` publishen ✅
-2. **Tracking (5P)** — `execute_plan`-Service, Pose-Updates während Fahrt, Lost-Detection + Relocalize, niemals in Wand fahren — **implementiert (2026-05-29), Build+Test ausstehend**
-   - Aufruf laut Aufgabe: `ros2 service call /execute_plan lilac_fundamentals/srv/ExecutePlan "{plan: [0,1,1,3]}"`
+2. **Tracking (5P)** — `execute_plan`-Service, Pose-Updates während Fahrt, Lost-Detection + Relocalize, niemals in Wand fahren — **implementiert (2026-05-29), validiert (Harness 36/36)**
+   - Aufruf: `ros2 service call /execute_plan lilac_fundamentals/srv/ExecutePlan "{plan: [0,1,1,3]}"`
    - Bei Lost: Warnsound → Plan abbrechen (failure) → relokalisieren
-   - Annahme (noch zu bestätigen): Plan = **absolute Map-Richtungen**
-3. **Odometry-Correction (5P)** — Karte + Laser nutzen für Drift-Korrektur — ❌ offen
-4. **`localization.launch.py`** für Demo, darf publish_map.py + create_fundamentals nicht starten
+3. **Odometry-Correction (5P)** — Karte + Laser nutzen für Drift-Korrektur — ❌ offen (für A4-Challenge ggf. relevant)
+4. **`localization.launch.py`** für Demo, darf publish_map.py + create_fundamentals nicht starten ✅
 
 ## Implementierungs-Stand
 
@@ -155,14 +178,18 @@ int last_relative_turn_;     // Quarter CCW, gespeichert für update_candidates
 - Physisch rechts Wand → Code meldete LEFT-Wall
 - **Gelöst**: Sektor-Specs umgedreht, ROS REP 103 jetzt eingehalten
 
-## Empfohlene nächste Schritte (Priorität)
+## Empfohlene nächste Schritte (Priorität für Assignment 4)
 
-1. **Test-Harness `localization_test_harness.py` bauen** (Top-Prio, Stand 2026-05-29): cell_recorder_v2 läuft laut Amin korrekt — der nächste Verifikationsschritt ist die Localization-Logik ohne Hardware durchzuspielen. Siehe Abschnitt "Test-Harness (Simulation ohne Hardware)" unten. Sobald der Simulator läuft, kann localization_v2 in beliebig vielen Start-Konfigurationen iteriert werden, ohne Pi/Akku/Reset-Aufwand.
-2. **Cell-Recognition systematisch verifizieren** (auf Hardware, nach Build): Roboter in (0,0), (0,2), (2,0) jeweils mit 4 Headings stellen → erwartete walls[] gegen `/cell_record` vergleichen. Plus volle Pipeline mit mind. 1 Turn-Move, prüfen ob localization die echte Position trifft.
-3. **`/pose`-Publishing während Plan-Execution (Task 2, 5P)**: localization_v2 muss auch während laufender Fahrt Pose-Updates senden. Architektur-Option: plan_executor publisht per-Cell Hooks (z.B. nach jedem erreichten Zellzentrum) → localization triggert `update_candidates` und re-publisht `/pose`.
-4. **Map-basierte Odometry-Correction (Task 3, 5P)**: Drift mit Laser+Karte korrigieren. Vorschlag aus CLAUDE.md alt: `smooth_trajectory_node`-P-Controller in Movement integrieren.
-5. **Sound-Integration verifizieren** — Driver muss laufen für store_song/play_song. Bisher keine Log-Bestätigung.
-6. **360°-Scan** statt nur Front-Sektor: würde Back-Sektor möglich machen, Kandidatenmenge halbieren. Nice-to-have, kein Pflichtteil.
+1. **`MoveToPosition.srv` von ISIS holen** + im Package definieren (analog ExecutePlan.srv). Felder laut Aufgabe: `x`, `y` (Zielzelle). Genaues Format/Response von ISIS bestätigen.
+2. **Path-Planner-Node bauen (Task 1, 10P)**: Maze als Graph (9 Zellen, Kanten = freie Durchgänge laut `map.txt`/`/map`). Service-Server `/move_to_position` → BFS/Dijkstra von aktueller (lokalisierter) Pose zur Zielzelle → Knotensequenz → Aktionssequenz (relative Turns + Forward, kompatibel mit plan_executor/`execute_plan`). Reihenfolge: erst align+localize (A3-Pipeline) → dann auf Service warten.
+3. **`planning.launch.py`** schreiben: startet plan_executor + cell_recorder_v2 + localization_v2 + neuen Path-Planner. **Keine** create_fundamentals-Nodes (Driver/Laser starten Prüfer separat). publish_map.py-Frage klären (analog localization.launch.py).
+4. **Sound bei Plan-Erfolg/Fehlschlag** (Task 1 Anforderung) — store_song/play_song, Driver muss laufen.
+5. **Challenge Dry-Run (Task 2, 10P)**: Gold-Locations + Pickup-Sites einlesen (Dateiformat von ISIS/Challenge-Rules klären), solo-Challenge-Logik. Challenge-Rules besorgen.
+6. **Smooth + schnell fahren**: Aufgabe fordert „so schnell + smooth wie möglich" — `smooth_trajectory_node` (P-Controller, `finn_smooth`) als Fahr-Backend evaluieren statt reinem plan_executor.
+
+### A3-Restpunkte, falls für Challenge nötig
+- **Map-basierte Odometry-Correction (A3 Task 3)**: Drift mit Laser+Karte korrigieren — wird bei längeren Challenge-Pfaden relevant.
+- **360°-Scan** statt nur Front-Sektor: Back-Sektor möglich, Kandidatenmenge halbieren. Nice-to-have.
 
 ## Build / Deployment-Workflow
 
