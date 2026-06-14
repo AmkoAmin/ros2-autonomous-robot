@@ -448,27 +448,23 @@ class LocalizationNode : public rclcpp::Node {
         }
 
         // ----Lost handling----
+        // Jeder Lost-Fall (Cell-Mismatch, 0 Kandidaten, Mess-Timeout) startet den
+        // ganzen Stack neu statt weich im Prozess zu resetten: nach Umsetzen von
+        // Hand ist der Roboter nicht mehr grid-aligned, die Sektor-Messungen des
+        // cell_recorder waeren Muell. Der Relaunch faehrt zuerst grid (Alignment).
         void on_lost() {
-            RCLCPP_WARN(this->get_logger(), "Lost – resetting localization state");
-            stop_motors();
-            play_song(SONG_LOST);
-            path_.clear();
-            candidates_.clear();
-            first_move_done_ = false;
-            last_relative_turn_ = 0;
-            mode_ = Mode::GLOBAL_LOCALIZATION;
-            request_cell_measurement();
+            RCLCPP_WARN(this->get_logger(), "Lost – restarting stack (grid alignment + fresh localization)");
+            request_restart();
         }
 
-        // Tracking-Fehler: der Fahr-Service (smooth_trajectory_node) meldete
-        // success=false (Pfad blockiert). Statt weichem In-Prozess-Reset fahren wir
-        // DIESEN Knoten sauber runter. amin.launch.py beendet sich daraufhin komplett
+        // Der weiche In-Prozess-Reset entfaellt: wir fahren DIESEN Knoten sauber
+        // runter. amin.launch.py beendet sich daraufhin komplett
         // (OnProcessExit -> Shutdown), und der uebergeordnete Launch (full.launch.py)
         // startet amin.launch.py per respawn neu -> kompletter Stack-Neustart, ohne
         // laser/driver anzufassen.
         void request_restart() {
             RCLCPP_ERROR(this->get_logger(),
-                "Tracking drive failed – shutting down so the stack relaunches.");
+                "Shutting down so the stack relaunches (grid alignment first).");
             stop_motors();
             play_song(SONG_LOST);
             // One-shot-Timer (wie init_timer_): erst die Service-Antwort zustellen
