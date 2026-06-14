@@ -48,6 +48,39 @@ ssh lilac@192.168.0.14
 
 > **Hinweis:** Die Aufgabenstellung nennt fälschlich "June 22, 2025" — korrektes Jahr ist **2026** (SoSe 2026).
 
+## Assignment 4 — Implementierungs-Stand: Path Planning (Stand 2026-06-14)
+
+**Dateien:** `Assignment4/dijkstra.cpp` + `Assignment4/dijkstra_test_publisher.cpp` (von Branch `assignment4-disjkstra`, gemerged in `amin-orchestrate` via `2db19b1`).
+
+**Update 2026-06-14:** Amin hat auf dem Pi-Workspace bereits weitergearbeitet — die Msg/Srv-Definitionen UND ein neuer Konverter-Node existieren dort schon (uncommitted, wie üblich). Per scp nach `Assignment4/` gespiegelt:
+- `Assignment4/msg/{MapGraph,GraphEdge,GraphNode,GraphRow}.msg`, `Assignment4/srv/MoveToPosition.srv`
+- `Assignment4/map_graph_builder.cpp` — **NEU**, löst Punkt "Konverter `map.txt`/`/map` → `MapGraph` fehlt"
+
+### ✅ Vorhanden
+- Dijkstra-Kernalgorithmus (`findShortestPath()`) korrekt implementiert: Priority-Queue, Distanz-Array, Pfad-Rekonstruktion via `previous[]`
+- Mit Dummy-Daten getestet: `dijkstra_test_publisher.cpp` publisht 3×3-`MapGraph` (eine Wand bei (1,2)) + Start-`Pose` (0,0) und ruft den Service mit Goal (2,2) auf — Pfad wird korrekt geloggt (Commit `86c757c`)
+- **MultiThreadedExecutor** in main() (analog localization_v2)
+- **Msg/Srv-Definitionen existieren jetzt** (auf Pi, in `CMakeLists.txt` registriert via `rosidl_generate_interfaces`): `GraphEdge.msg{to_row, to_col, cost(float64)}`, `GraphNode.msg{edges:GraphEdge[]}`, `GraphRow.msg{nodes:GraphNode[]}`, `MapGraph.msg{rows:GraphRow[]}`, `MoveToPosition.srv{row,column → bool success}`. Feldnamen passen 1:1 zu `dijkstra.cpp` (`row`/`column`, `to_row`/`to_col`/`cost`, `rows`/`nodes`/`edges`) — sollte kompilieren, sobald Amin neu builded (rosidl-Interfaces für diese Typen sind im aktuellen `build/`-Verzeichnis noch nicht generiert)
+- `Pose.msg` auf Pi == `Assignment3/map_and_messages/Pose.msg` (row/column/orientation, RIGHT=0/UP=1/LEFT=2/DOWN=3) ✓ — `localization_v2.cpp`/`localization.cpp` publishen bereits auf Topic `pose` mit genau diesem Typ
+- **`map_graph_builder.cpp`** (neu, Pi-only, jetzt gespiegelt): subscribed `/map` (Grid von publish_map.py), baut Graph + publisht `MapGraph` auf `/map_graph`. Edges nicht nur zu Nachbarzellen: pro Richtung werden alle erreichbaren Zellen entlang einer Geraden verkettet (Kosten via `costForDistance = 1.0 + 0.5*(distance-1)`, also 1.0/1.5/2.0/2.5/…) **plus** L-förmige 90°-Turn-Kombis (Kosten fix `2.0`). Bereits in `CMakeLists.txt` als Executable registriert (`add_dependencies(map_graph_builder ${PROJECT_NAME}__cpp)`)
+- **Cost-Type-Bug gefixt (lokal, 2026-06-14)**: `GraphEdge.cost` ist `float64`, aber `dijkstra.cpp` hatte `dist[][]`/`QueueNode::cost`/`new_cost` als `int` → `int new_cost = current_cost + edge.cost` truncierte die fraktionalen Kosten von `map_graph_builder` (1.5/2.5/…) bei jedem Schritt und konnte den kürzesten Pfad verfälschen. Gefixt: alle auf `double`, `INT_MAX`-Sentinel → `std::numeric_limits<double>::max()`, Log-Format `%d`→`%.2f`. **Noch nicht auf Pi deployt.**
+- **Pfad→Aktionssequenz-Übersetzung + Ausführung vorhanden**: `pathToPlan()`/`unitDirection()`/`decomposeSegment()` übersetzen die Dijkstra-Knotensequenz in Map-Frame-absolute Single-Cell-Moves (RIGHT=0/UP=1/LEFT=2/DOWN=3); `move_to_position_callback` führt den Plan aus und setzt `response->success` korrekt auf das tatsächliche Ergebnis (kein unconditional `true` mehr)
+- **`planning.launch.py`** existiert bereits (`Assignment4/launch/planning.launch.py`): startet `publish_map.py` + `map_graph_builder` + `dijkstra` + `full.launch.py` (Localize+Drive-Stack via `ros2 launch ... full.launch.py`), startet keine create_fundamentals-Nodes
+- **Orientierungs-Bug gefixt (2026-06-14)**: Amin meldete "Roboter fährt, aber Ausrichtung scheint nicht ordentlich getrackt". Ursache: `dijkstra.cpp` rief `drive_segment` (smooth_trajectory_node, STN-internes Frame) **direkt** auf und schickte Map-Frame-absolute Headings aus `unitDirection()`. `drive_segment` interpretiert diese aber relativ zu STN's eigenem `current_direction_` (hardcoded Start=1=UP) — startet der Roboter nicht mit Map-Heading=UP, entsteht ein konstanter unkompensierter Offset zwischen STN-Frame und Map-Frame → falsche Drehungen bei jedem Move. **Fix**: Service-Client zeigt jetzt auf `execute_plan` (localization_v2, Task 2 public Service) — gleiches `ExecutePlan.srv`-Format, aber `execute_plan_callback` berechnet `rt = (d_map_target - candidates_[0].heading) % 4` (auf Basis der echten getrackten Map-Heading) und konvertiert via `plan_exec_belief_` korrekt ins STN-Frame; zusätzlich Wand-Check vor jedem Move + `/pose`-Update nach jeder Zelle + Lost-Detection "for free". Ein-Zeilen-Fix in `Assignment4/dijkstra.cpp:31` (`drive_client_ = create_client<ExecutePlanSrv>("execute_plan", ...)`) + Kommentare/Log-Strings angepasst. Per scp auf Pi deployt, **noch nicht gebaut**.
+
+### ❌ Fehlt / Probleme
+- **Falscher Service-Name**: Aufgabe fordert `/move_to_position`, Node advertised aktuell `plan_path`
+- **Kein Sound** bei Plan-Erfolg/Fehlschlag (A4-Task-1-Pflicht)
+- **Pose-Tracking bei Teil-Fehlschlag**: `pose_callback` ignoriert alle Updates nach dem ersten (`if (starting_position_received_) return;`); `move_to_position_callback` aktualisiert `starting_position_.row/.column` nur wenn `drive_success == true`. Bricht `execute_plan` MITTEN im Plan ab (z.B. Wand erkannt), hat sich der Roboter trotzdem schon bewegt — `starting_position_` zeigt dann auf die falsche (alte) Zelle für den nächsten `/move_to_position`-Call. `.orientation` wird nie aktualisiert, wird von dijkstra aktuell aber auch nicht gebraucht (Pathplanning nutzt nur row/col).
+
+**Kurzfassung:** Dijkstra-Kern + Cost-Fix + Pfad→Aktions-Übersetzung + Ausführung (über `execute_plan`, inkl. Orientierungs-Fix) + `planning.launch.py` sind fertig. Msg/Srv-Defs + Map→Graph-Konverter existieren (Pi, ungebaut). Für die A4-Lösung fehlt noch: Service-Name `/move_to_position`, Sound, Pose-Tracking bei Teil-Fehlschlag. Task 2 (Challenge Dry-Run) ist noch gar nicht angefangen.
+
+### Neue Challenge-Daten (Task 2, seit 2026-06-14 in `Assignment4/`)
+- `gold.txt`: Liste der Gold-Locations als `[row,col]`, z.B. `[[0,1], [3,1], [1,5], [4,4], [5,0]]` (5 Stück)
+- `pickup.txt`: Liste der Pickup-Sites als `[row,col]`, z.B. `[[1,0], [3,5]]` (2 Stück)
+- `map.txt`: **6×6-Maze** (deutlich größer als die 3×3-Testkarte aus A3!) — pro Zelle eine Wand-Liste aus `{T,L,R,B}`, äußere Liste = Zeilen
+- Noch ungeklärt: Koordinatensystem-Mapping (`[row,col]` in den Dateien vs. `x`/`y` im `/move_to_position`-Aufruf laut Aufgabe), Parser für diese Dateien fehlt noch
+
 ## Assignment 3 — Fundament (abgeschlossen, wird von A4 weiterverwendet)
 
 1. **Global Localization (10P)** — Roboter startet irgendwo, alignt + lokalisiert sich, dann stop + Sound + `/pose` publishen ✅

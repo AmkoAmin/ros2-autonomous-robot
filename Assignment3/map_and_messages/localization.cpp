@@ -301,9 +301,12 @@ class LocalizationNode : public rclcpp::Node {
         }
 
         // ----Task 2: Tracking----
-        // Public execute_plan-Service. Faehrt den (im Map-Frame absoluten) Plan zelle-
-        // fuer-zelle ab, publisht nach JEDER Zelle /pose, faehrt nie in eine Wand und
-        // behandelt Lost (Sound + abort/failure + Relokalisierung). Blockiert bis fertig.
+        // Public execute_plan-Service. Konvertiert den (im Map-Frame absoluten) Plan
+        // mit EINEM konstanten Offset ins STN-Frame (siehe unten) und schickt ihn als
+        // EINEN drive_segment-Aufruf -> smooth, mehrzellige Fahrt statt Stop-and-Go
+        // pro Zelle. Vorab-Wandcheck laeuft komplett auf der Map (kein Sensor
+        // notwendig); nach der Fahrt EINE Messung zur Verifikation + Pose-Update.
+        // Bei Mismatch/Timeout: Lost (Sound + Relokalisierung). Blockiert bis fertig.
         void execute_plan_callback(
                 const std::shared_ptr<ExecutePlan::Request> request,
                 std::shared_ptr<ExecutePlan::Response> response) {
@@ -314,84 +317,101 @@ class LocalizationNode : public rclcpp::Node {
                 return;
             }
 
+            if (request->plan.empty()) {
+                response->success = true;
+                return;
+            }
+
+            const int rows = static_cast<int>(latest_map_.rows.size());
+            const int cols = static_cast<int>(latest_map_.rows[0].cells.size());
+
+            // Pfad komplett auf der Map simulieren: keine bekannte Wand, Map nicht
+            // verlassen. Ergebnis ist die erwartete (row,col,heading) am Plan-Ende.
+            Candidate sim = candidates_[0];
+            for (int32_t d : request->plan) {
+                auto& walls = latest_map_.rows[sim.row].cells[sim.col].walls;
+                if (std::find(walls.begin(), walls.end(), d) != walls.end()) {
+                    RCLCPP_WARN(this->get_logger(),
+                        "Plan would drive into wall (dir=%d at %d,%d) – rejecting plan.",
+                        d, sim.row, sim.col);
+                    response->success = false;
+                    return;
+                }
+                auto [di, dj] = direction_to_index(d);
+                sim.row += di;
+                sim.col += dj;
+                sim.heading = d;
+                if (sim.row < 0 || sim.row >= rows || sim.col < 0 || sim.col >= cols) {
+                    RCLCPP_WARN(this->get_logger(), "Plan leaves the map – rejecting plan.");
+                    response->success = false;
+                    return;
+                }
+            }
+
+            // Map-Frame -> STN-Frame: (plan_exec_belief_ - candidate.heading) ist ueber
+            // den GESAMTEN Plan konstant (jeder relative Turn aendert beide Seiten
+            // gleich) -> ein Offset reicht fuer alle Schritte.
+            const int offset = ((plan_exec_belief_ - candidates_[0].heading) % 4 + 4) % 4;
+            std::vector<int32_t> stn_plan;
+            stn_plan.reserve(request->plan.size());
+            for (int32_t d : request->plan) {
+                stn_plan.push_back((d + offset) % 4);
+            }
+
             mode_ = Mode::TRACKING;
             RCLCPP_INFO(this->get_logger(),
-                "Tracking: executing plan of %zu step(s)", request->plan.size());
+                "Tracking: executing plan of %zu step(s) as one smooth segment", request->plan.size());
 
-            for (int32_t d : request->plan) {
-                const Candidate cur = candidates_[0];
-
-                // Sicherheit: niemals in eine bekannte Wand fahren. Pose bleibt gueltig,
-                // wir lehnen nur den schlechten Plan ab (kein Lost/Relocalize noetig).
-                auto& cur_walls = latest_map_.rows[cur.row].cells[cur.col].walls;
-                if (std::find(cur_walls.begin(), cur_walls.end(), d) != cur_walls.end()) {
-                    RCLCPP_WARN(this->get_logger(),
-                        "Plan would drive into wall (dir=%d at %d,%d) – aborting plan.",
-                        d, cur.row, cur.col);
-                    stop_motors();
-                    mode_ = Mode::LOCALIZED;
-                    response->success = false;
-                    return;
-                }
-
-                // Map-Richtung d -> relative Drehung gegenueber aktuellem Heading.
-                const int rt = (static_cast<int>(d) - cur.heading + 4) % 4;
-
-                if (!drive_one_cell_blocking(rt)) {
-                    RCLCPP_WARN(this->get_logger(),
-                        "drive_segment failed/blocked – restarting stack.");
-                    response->success = false;
-                    request_restart();         // Prozess beenden -> Launch relauncht amin.launch.py
-                    return;
-                }
-
-                if (!measure_and_wait()) {
-                    RCLCPP_WARN(this->get_logger(),
-                        "No cell measurement after move – treating as lost.");
-                    on_lost();
-                    response->success = false;
-                    return;
-                }
-
-                update_candidates();           // nutzt last_relative_turn_ = rt
-                if (candidates_.size() != 1) {
-                    RCLCPP_WARN(this->get_logger(),
-                        "Observation mismatch after move (%zu candidates) – lost.",
-                        candidates_.size());
-                    on_lost();
-                    response->success = false;
-                    return;
-                }
-
-                publish_pose();                // Pose-Update nach jeder Zelle
+            if (!drive_segment_client_->wait_for_service(std::chrono::seconds(1))) {
+                RCLCPP_WARN(this->get_logger(), "drive_segment service unavailable");
+                mode_ = Mode::LOCALIZED;
+                response->success = false;
+                return;
             }
+
+            auto req = std::make_shared<ExecutePlan::Request>();
+            req->plan = stn_plan;
+            auto future = drive_segment_client_->async_send_request(req);
+            if (future.wait_for(std::chrono::seconds(120)) != std::future_status::ready) {
+                RCLCPP_WARN(this->get_logger(), "drive_segment timed out – restarting stack.");
+                response->success = false;
+                request_restart();
+                return;
+            }
+
+            if (!future.get()->success) {
+                RCLCPP_WARN(this->get_logger(), "drive_segment failed/blocked – restarting stack.");
+                response->success = false;
+                request_restart();
+                return;
+            }
+
+            plan_exec_belief_ = stn_plan.back();
+            first_move_done_  = true;
+
+            if (!measure_and_wait()) {
+                RCLCPP_WARN(this->get_logger(),
+                    "No cell measurement after plan – treating as lost.");
+                on_lost();
+                response->success = false;
+                return;
+            }
+
+            auto& target_walls = latest_map_.rows[sim.row].cells[sim.col].walls;
+            if (!cell_matches(current_cell_.walls, sim.heading, target_walls)) {
+                RCLCPP_WARN(this->get_logger(), "Observation mismatch after plan – lost.");
+                on_lost();
+                response->success = false;
+                return;
+            }
+
+            candidates_ = {sim};
+            publish_pose();
 
             mode_ = Mode::LOCALIZED;
             response->success = true;
-            RCLCPP_INFO(this->get_logger(), "Tracking: plan completed successfully.");
-        }
-
-        // Faehrt genau eine Zelle (relative Drehung rt) und blockiert bis der Fahr-
-        // Knoten zurueckmeldet. Spiegelt plan_exec_belief_/last_relative_turn_ wie send_move.
-        bool drive_one_cell_blocking(int relative_turn) {
-            const int d_map = (plan_exec_belief_ + relative_turn) % 4;
-            last_relative_turn_ = relative_turn;
-            plan_exec_belief_   = d_map;
-            first_move_done_    = true;
-            path_.push_back(d_map);
-
-            if (!drive_segment_client_->wait_for_service(std::chrono::seconds(1))) {
-                RCLCPP_WARN(this->get_logger(), "drive_segment unavailable");
-                return false;
-            }
-            auto req = std::make_shared<ExecutePlan::Request>();
-            req->plan = {d_map};
-            auto future = drive_segment_client_->async_send_request(req);
-            if (future.wait_for(std::chrono::seconds(60)) != std::future_status::ready) {
-                RCLCPP_WARN(this->get_logger(), "drive_segment timed out");
-                return false;
-            }
-            return future.get()->success;
+            RCLCPP_INFO(this->get_logger(),
+                "Tracking: plan completed successfully (smooth, %zu step(s)).", request->plan.size());
         }
 
         // Fordert eine Messung an und blockiert bis die zugehoerige Cell da ist
