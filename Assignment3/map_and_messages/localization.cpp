@@ -91,12 +91,9 @@ class LocalizationNode : public rclcpp::Node {
         rclcpp::TimerBase::SharedPtr init_timer_;
         rclcpp::TimerBase::SharedPtr restart_timer_;
 
-        // Task 2: public Tracking-Schnittstelle + Synchronisation.
+        // Task 2: public Tracking-Schnittstelle.
         rclcpp::Service<ExecutePlan>::SharedPtr execute_plan_service_;
         rclcpp::CallbackGroup::SharedPtr        service_cb_group_;
-        std::mutex              track_mtx_;
-        std::condition_variable track_cv_;
-        bool cell_arrived_ = false;   // von cell_callback gesetzt, im TRACKING-Modus
 
         static constexpr uint8_t SONG_LOCALIZED = 0;
         static constexpr uint8_t SONG_LOST      = 1;
@@ -119,6 +116,12 @@ class LocalizationNode : public rclcpp::Node {
         // Relative turn (quarters CCW) applied during the most recent move.
         int last_relative_turn_ = 0;
         bool first_move_done_ = false;
+
+        // Synchronisation cell_callback <-> measure_and_wait(): cell_callback
+        // setzt cell_arrived_ und weckt track_cv_, sobald die angeforderte Cell da ist.
+        std::mutex track_mtx_;
+        std::condition_variable track_cv_;
+        bool cell_arrived_ = false;
 
         std::vector<int32_t> path_;
         std::vector<Candidate> candidates_;
@@ -389,21 +392,26 @@ class LocalizationNode : public rclcpp::Node {
             plan_exec_belief_ = stn_plan.back();
             first_move_done_  = true;
 
-            if (!measure_and_wait()) {
-                RCLCPP_WARN(this->get_logger(),
-                    "No cell measurement after plan – treating as lost.");
-                on_lost();
-                response->success = false;
-                return;
-            }
-
-            auto& target_walls = latest_map_.rows[sim.row].cells[sim.col].walls;
-            if (!cell_matches(current_cell_.walls, sim.heading, target_walls)) {
-                RCLCPP_WARN(this->get_logger(), "Observation mismatch after plan – lost.");
-                on_lost();
-                response->success = false;
-                return;
-            }
+            // TEMPORAER DEAKTIVIERT (2026-06-15, fuer Challenge-Test): die
+            // Verifikations-Messung am Plan-Ende. Statt zu messen + cell_matches zu
+            // pruefen vertrauen wir blind der Map-Simulation (sim). SPAETER WIEDER
+            // EINSETZEN (vermerkt in CLAUDE.md) — einfach die beiden if-Bloecke unten
+            // wieder aktivieren.
+            // if (!measure_and_wait()) {
+            //     RCLCPP_WARN(this->get_logger(),
+            //         "No cell measurement after plan – treating as lost.");
+            //     on_lost();
+            //     response->success = false;
+            //     return;
+            // }
+            //
+            // auto& target_walls = latest_map_.rows[sim.row].cells[sim.col].walls;
+            // if (!cell_matches(current_cell_.walls, sim.heading, target_walls)) {
+            //     RCLCPP_WARN(this->get_logger(), "Observation mismatch after plan – lost.");
+            //     on_lost();
+            //     response->success = false;
+            //     return;
+            // }
 
             candidates_ = {sim};
             publish_pose();

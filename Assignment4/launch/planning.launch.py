@@ -10,6 +10,18 @@ def generate_launch_description():
         name='publish_map',
     )
 
+    # Gold-Locations + Pickup-Sites publishen (analog publish_map.py): liest
+    # gold.txt/pickup.txt aus dem Package-Share und published sie als
+    # std_msgs/Int32MultiArray auf den Topics gold + pickup, die dijkstra (Challenge)
+    # abonniert. EINZIGE Gold/Pickup-Quelle -> gold.txt/pickup.txt editieren wirkt direkt.
+    # NICHT zusaetzlich publish_gold_pickup.py starten (das ruft plan_path direkt auf
+    # und faehrt parallel zur Challenge -> doppelte Fahrt).
+    publish_gold = Node(
+        package='lilac_fundamentals',
+        executable='publish_gold.py',
+        name='publish_gold',
+    )
+
     map_graph_builder = Node(
         package='lilac_fundamentals',
         executable='map_graph_builder',
@@ -32,6 +44,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         publish_map,
+        publish_gold,
         map_graph_builder,
         dijkstra,
         localization_stack,
