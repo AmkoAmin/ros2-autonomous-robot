@@ -3,6 +3,12 @@
 A ROS 2 software stack for an autonomous differential-drive robot (iRobot Create + 2D Lidar)
 that **localizes itself in a grid maze, plans the shortest path, and drives there autonomously**.
 
+<p align="center">
+  <img src="docs/robot.jpg" width="420" alt="The robot: an iRobot Create base with a 2D Lidar and onboard computer">
+  <br>
+  <em>The platform: an iRobot Create base with a 2D Lidar and onboard compute, running the full ROS 2 stack.</em>
+</p>
+
 Built as a team project for the *Robotics Fundamentals* course at TU Berlin (Team *lilac*).
 
 > **My focus in the team:** integration & orchestration of the full stack — bringing the
