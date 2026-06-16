@@ -1,3 +1,11 @@
 __pycache__/
 laptop_build.sh
 CLAUDE.md
+
+# Python / ROS2 build artifacts
+__pycache__/
+*.pyc
+build/
+install/
+log/
+CLAUDE.md
